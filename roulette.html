@@ -10,16 +10,16 @@
 
 body{
  margin:0;
- background:#07140e;
+ padding:12px;
+ background:#07110c;
  color:white;
  font-family:Arial,sans-serif;
- padding:15px;
 }
 
-header{text-align:center;padding:15px}
+header{text-align:center;padding:12px}
 
 .logo{
- font-size:34px;
+ font-size:32px;
  font-weight:900;
  color:#ffd36b;
  letter-spacing:4px;
@@ -27,150 +27,293 @@ header{text-align:center;padding:15px}
 
 .subtitle{
  color:#aaa;
- letter-spacing:3px;
  font-size:11px;
+ letter-spacing:3px;
 }
 
 .balance{
- max-width:1100px;
- margin:15px auto;
- padding:15px;
- background:#151d18;
+ max-width:1200px;
+ margin:12px auto;
+ padding:13px;
  border:1px solid #c99b3c;
  border-radius:10px;
  text-align:center;
+ background:#151d18;
  color:#ffd36b;
  font-weight:bold;
 }
 
-.game{
- max-width:1100px;
+.layout{
+ max-width:1200px;
  margin:auto;
- padding:18px;
+ display:grid;
+ grid-template-columns:190px minmax(0,1fr);
+ gap:14px;
+}
+
+.history{
+ background:#030504;
+ border:2px solid #b88c35;
+ border-radius:12px;
+ padding:14px;
+ min-height:350px;
+}
+
+.history h3{
+ color:#ffd36b;
+ text-align:center;
+ font-size:15px;
+}
+
+.history-item{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:10px;
+ margin:7px 0;
+ border-radius:5px;
+ background:#191d1a;
+ font-weight:bold;
+}
+
+.history-number{
+ width:32px;
+ height:32px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+}
+
+.red{background:#bd1729}
+.black{background:#111;border:1px solid #555}
+.green{background:#08743d}
+
+.game{
+ min-width:0;
+ padding:15px;
  background:#10251a;
  border:2px solid #c99b3c;
- border-radius:18px;
+ border-radius:14px;
 }
 
-.top{
+.timer-box{
+ text-align:center;
+ background:#050906;
+ border:1px solid #d3a64b;
+ border-radius:9px;
+ padding:12px;
+}
+
+.timer{
+ font-size:34px;
+ font-weight:900;
+ color:#ffd36b;
+}
+
+.status{
+ color:#aaa;
+ font-size:13px;
+ margin-top:5px;
+}
+
+.wheel-area{
  display:flex;
  align-items:center;
- justify-content:space-between;
+ justify-content:center;
  flex-wrap:wrap;
  gap:15px;
+ padding:15px 0;
 }
-
-.heading h2{color:#ffd36b}
 
 .wheel-box{
- width:270px;
- height:270px;
- margin:auto;
+ width:min(270px,65vw);
+ aspect-ratio:1;
 }
 
-canvas{
+#wheel{
  width:100%;
  height:100%;
 }
 
-.table{
- margin-top:20px;
- padding:15px;
- background:#07502f;
- border:5px ridge #d2a64d;
+.result-screen{
+ width:180px;
+ min-height:145px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ background:#030504;
+ border:3px solid #d4a64b;
  border-radius:12px;
+ text-align:center;
+ padding:12px;
 }
 
-.table-title{
- text-align:center;
- color:#ffe18b;
- margin-bottom:15px;
+.result-screen small{
+ color:#ffd36b;
+ letter-spacing:2px;
+}
+
+.result-number{
+ font-size:54px;
+ font-weight:900;
+ margin:8px;
+}
+
+.result-color{
+ color:#aaa;
  font-weight:bold;
- letter-spacing:3px;
+}
+
+.section-title{
+ text-align:center;
+ color:#ffd36b;
+ margin:18px 0 10px;
+ font-size:14px;
+ letter-spacing:2px;
+}
+
+.chips{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px;
+}
+
+.chip{
+ min-width:55px;
+ height:48px;
+ padding:5px;
+ border-radius:50%;
+ border:3px solid #e8c46e;
+ background:radial-gradient(circle,#292929,#080808);
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.chip.active{
+ background:radial-gradient(circle,#ffe59c,#a66b13);
+ color:#111;
+ outline:3px solid white;
+}
+
+.selected-chip{
+ text-align:center;
+ color:#ffe08b;
+ font-size:13px;
+ margin-top:10px;
 }
 
 .numbers{
  display:grid;
- grid-template-columns:repeat(12,1fr);
+ grid-template-columns:repeat(12,minmax(0,1fr));
  gap:5px;
 }
 
 .num{
+ min-width:0;
  height:42px;
- color:white;
- border:1px solid #d9c078;
+ border:1px solid #d6b66a;
  border-radius:4px;
+ color:white;
  font-weight:bold;
  cursor:pointer;
 }
 
-.red{background:#bd1729}
-.black{background:#111}
-.green{background:#08743d}
-
-.selected{
+.num.selected{
  outline:3px solid #ffe28a;
+ box-shadow:0 0 9px #ffe28a;
  transform:scale(1.04);
 }
 
-.choices{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:10px;
- margin-top:12px;
+.predictions{
+ margin-top:15px;
+ padding:12px;
+ background:#030805;
+ border:1px solid #b98d39;
+ border-radius:9px;
 }
 
-.choice{
- padding:14px 5px;
- color:white;
- border:2px solid #e4c56e;
- border-radius:6px;
- font-weight:bold;
- cursor:pointer;
-}
-
-.spin{
- width:100%;
- padding:17px;
- margin-top:20px;
- background:linear-gradient(90deg,#b47a16,#ffe28b,#b47a16);
- border:0;
- border-radius:8px;
- font-size:19px;
- font-weight:900;
- cursor:pointer;
-}
-
-.spin:disabled{opacity:.5}
-
-.result{
+.predictions h3{
  text-align:center;
- color:#ffdc7c;
+ color:#ffd36b;
+}
+
+.prediction-list{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ justify-content:center;
+}
+
+.prediction{
+ padding:8px 11px;
+ border-radius:6px;
+ background:#25352a;
+ border:1px solid #c49b43;
+ font-size:12px;
+}
+
+.score{
+ text-align:center;
+ padding:15px;
+ margin-top:12px;
+ background:#171b17;
+ border-radius:8px;
+}
+
+.score strong{
+ color:#ffd36b;
  font-size:21px;
+}
+
+.message{
+ text-align:center;
+ color:#ffd36b;
+ min-height:30px;
+ margin-top:12px;
  font-weight:bold;
- padding:20px 5px;
- min-height:60px;
 }
 
 .note{
  text-align:center;
  color:#aaa;
- font-size:12px;
+ font-size:11px;
  line-height:1.7;
+ margin-top:15px;
 }
 
 .back{
  display:block;
  text-align:center;
- color:#ffd36b;
  margin:20px;
+ color:#ffd36b;
  text-decoration:none;
 }
 
-@media(max-width:500px){
+button:disabled{
+ opacity:.45;
+ cursor:not-allowed;
+}
+
+@media(max-width:650px){
+ .layout{grid-template-columns:1fr}
+ .history{min-height:0}
+ .history-list{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:5px;
+ }
+ .history-item{
+  justify-content:center;
+  padding:5px;
+ }
+ .history-item span:last-child{display:none}
  .numbers{gap:3px}
- .num{height:35px;font-size:11px}
- .wheel-box{width:230px;height:230px}
+ .num{height:36px;font-size:11px}
+ .wheel-box{width:210px}
+ .result-screen{width:140px;min-height:125px}
 }
 </style>
 </head>
@@ -183,50 +326,91 @@ canvas{
 </header>
 
 <div class="balance">
- 🪙 VIRTUAL COINS:
+ 🪙 VIRTUAL COIN BALANCE:
  <span id="balance">Loading...</span>
 </div>
 
-<main class="game">
+<div class="layout">
 
- <div class="top">
-  <div class="heading">
-   <h2>🎡 ROULETTE</h2>
-   <p>Select your lucky number or colour.</p>
-   <p>Selection: <span id="selection">None</span></p>
+ <!-- LEFT HISTORY -->
+
+ <aside class="history">
+  <h3>LAST 8 RESULTS</h3>
+  <div class="history-list" id="history"></div>
+ </aside>
+
+ <!-- MAIN GAME -->
+
+ <main class="game">
+
+  <div class="timer-box">
+   <div class="timer" id="timer">24</div>
+   <div class="status" id="status">
+    NUMBER SELECTION OPEN
+   </div>
   </div>
 
-  <div class="wheel-box">
-   <canvas id="wheel" width="600" height="600"></canvas>
-  </div>
- </div>
+  <div class="wheel-area">
 
- <section class="table">
-  <div class="table-title">ROULETTE TABLE 0–36</div>
+   <div class="wheel-box">
+    <canvas id="wheel" width="600" height="600"></canvas>
+   </div>
+
+   <div class="result-screen">
+    <small>WINNING RESULT</small>
+    <div class="result-number" id="resultNumber">--</div>
+    <div class="result-color" id="resultColor">
+     WAITING
+    </div>
+   </div>
+
+  </div>
+
+  <div class="section-title">
+   SELECT PRACTICE CHIP VALUE
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="selected-chip" id="selectedChip">
+   Selected chip: 10
+  </div>
+
+  <div class="section-title">
+   SELECT MULTIPLE NUMBERS
+  </div>
 
   <div class="numbers" id="numbers"></div>
 
-  <div class="choices">
-   <button class="choice red" data-color="red">RED</button>
-   <button class="choice black" data-color="black">BLACK</button>
-   <button class="choice green" data-color="green">GREEN</button>
+  <div class="predictions">
+   <h3>YOUR NUMBER PREDICTIONS</h3>
+   <div class="prediction-list" id="predictionList">
+    No numbers selected
+   </div>
   </div>
- </section>
 
- <button class="spin" id="spin">🎡 SPIN ROULETTE</button>
+  <div class="score">
+   Hypothetical winning score (17.5×):<br>
+   <strong id="score">0</strong>
+  </div>
 
- <div class="result" id="result">
-  WELCOME TO YOUR LUCK!
- </div>
+  <div class="message" id="message">
+   Select a chip and your numbers!
+  </div>
 
- <div class="note">
- FREE ENTERTAINMENT SIMULATION<br>
- No coins are wagered, deducted or awarded.
- </div>
+  <div class="note">
+   30-SECOND FREE-PLAY ROUNDS<br>
+   First 24 seconds: selection open.<br>
+   Last 6 seconds: selections locked and wheel spins.<br>
+   Practice scores do not change coin balances.
+  </div>
 
-</main>
+ </main>
+</div>
 
-<a href="player.html" class="back">← PLAYER DASHBOARD</a>
+<a href="player.html" class="back">
+ ← PLAYER DASHBOARD
+</a>
 
 <script>
 const API="https://your-luck-api.onrender.com";
@@ -244,18 +428,57 @@ const reds=[
 19,21,23,25,27,30,32,34,36
 ];
 
+const chipValues=[
+2,5,10,50,100,500,1000,3000,5000
+];
+
 function getColor(n){
  if(n===0)return "green";
  return reds.includes(n)?"red":"black";
 }
 
-/* NUMBER SELECTION */
+/* GAME STATE */
 
-let selectedNumber=null;
-let selectedColor=null;
-let spinning=false;
+let selectedChip=10;
+let predictions={};
+let remaining=24;
+let roundState="open";
+let history=[];
+let winner=null;
+let spinStarted=0;
+let spinStartRotation=0;
+let rotation=0;
 
-const numbers=document.getElementById("numbers");
+/* CHIP BUTTONS */
+
+const chipContainer=document.getElementById("chips");
+
+chipValues.forEach(value=>{
+ const btn=document.createElement("button");
+
+ btn.className="chip"+(value===10?" active":"");
+ btn.textContent=value;
+
+ btn.onclick=()=>{
+  if(roundState!=="open")return;
+
+  selectedChip=value;
+
+  document.querySelectorAll(".chip")
+  .forEach(x=>x.classList.remove("active"));
+
+  btn.classList.add("active");
+
+  document.getElementById("selectedChip").textContent=
+  "Selected chip: "+value;
+ };
+
+ chipContainer.appendChild(btn);
+});
+
+/* NUMBER BUTTONS */
+
+const numberContainer=document.getElementById("numbers");
 
 for(let n=0;n<=36;n++){
  const btn=document.createElement("button");
@@ -264,95 +487,107 @@ for(let n=0;n<=36;n++){
  btn.textContent=n;
 
  btn.onclick=()=>{
-  if(spinning)return;
+  if(roundState!=="open"){
+   document.getElementById("message").textContent=
+   "Selections are locked!";
+   return;
+  }
 
-  selectedNumber=n;
-  selectedColor=null;
+  if(predictions[n]){
+   delete predictions[n];
+  }else{
+   predictions[n]=selectedChip;
+  }
 
-  clearSelection();
-  btn.classList.add("selected");
-
-  document.getElementById("selection").textContent=
-  "Number "+n;
+  updatePredictions();
  };
 
- numbers.appendChild(btn);
+ numberContainer.appendChild(btn);
 }
 
-function clearSelection(){
- document.querySelectorAll(".num,.choice")
- .forEach(b=>b.classList.remove("selected"));
+/* UPDATE PREDICTIONS */
+
+function updatePredictions(){
+
+ document.querySelectorAll(".num").forEach(btn=>{
+  const n=Number(btn.textContent);
+
+  btn.classList.toggle("selected",!!predictions[n]);
+ });
+
+ const list=document.getElementById("predictionList");
+ list.innerHTML="";
+
+ const entries=Object.entries(predictions);
+
+ if(entries.length===0){
+  list.textContent="No numbers selected";
+ }else{
+  entries.forEach(([number,value])=>{
+   const item=document.createElement("div");
+   item.className="prediction";
+   item.textContent=
+   number+" | Practice value: "+value;
+   list.appendChild(item);
+  });
+ }
+
+ const total=entries.reduce(
+  (sum,item)=>sum+Number(item[1]),0
+ );
+
+ document.getElementById("score").textContent=
+ (total*17.5).toLocaleString("en-IN");
 }
 
-/* COLOUR SELECTION */
-
-document.querySelectorAll(".choice").forEach(btn=>{
- btn.onclick=()=>{
-  if(spinning)return;
-
-  selectedColor=btn.dataset.color;
-  selectedNumber=null;
-
-  clearSelection();
-  btn.classList.add("selected");
-
-  document.getElementById("selection").textContent=
-  selectedColor.toUpperCase();
- };
-});
-
-/* ROULETTE WHEEL */
+/* WHEEL */
 
 const canvas=document.getElementById("wheel");
 const ctx=canvas.getContext("2d");
 
-let rotation=0;
-
 function drawWheel(){
+
  const cx=300;
  const cy=300;
- const radius=265;
+ const radius=260;
  const slice=Math.PI*2/37;
 
  ctx.clearRect(0,0,600,600);
 
- // Outer gold rim
  ctx.beginPath();
- ctx.arc(cx,cy,radius+15,0,Math.PI*2);
+ ctx.arc(cx,cy,285,0,Math.PI*2);
  ctx.fillStyle="#d5a642";
  ctx.fill();
 
- ctx.beginPath();
- ctx.arc(cx,cy,radius,0,Math.PI*2);
- ctx.fillStyle="#181818";
- ctx.fill();
-
  order.forEach((n,i)=>{
+
   const start=rotation+i*slice;
   const end=start+slice;
 
   ctx.beginPath();
   ctx.moveTo(cx,cy);
-  ctx.arc(cx,cy,radius-15,start,end);
+  ctx.arc(cx,cy,radius,start,end);
   ctx.closePath();
 
   ctx.fillStyle=
    getColor(n)==="red"?"#c51d2d":
-   getColor(n)==="green"?"#078143":"#111";
+   getColor(n)==="green"?"#087b40":"#111";
 
   ctx.fill();
 
-  ctx.strokeStyle="#d9b45a";
+  ctx.strokeStyle="#d8b85e";
   ctx.lineWidth=2;
   ctx.stroke();
 
   const angle=start+slice/2;
 
   ctx.save();
+
   ctx.translate(
    cx+Math.cos(angle)*205,
    cy+Math.sin(angle)*205
   );
+
   ctx.rotate(angle+Math.PI/2);
 
   ctx.fillStyle="white";
@@ -363,13 +598,12 @@ function drawWheel(){
   ctx.restore();
  });
 
- // Center
  const gradient=ctx.createRadialGradient(
-  cx-30,cy-30,5,cx,cy,100
+  270,270,5,300,300,100
  );
 
  gradient.addColorStop(0,"#ffe9a4");
- gradient.addColorStop(0.4,"#c18b25");
+ gradient.addColorStop(0.5,"#c18b25");
  gradient.addColorStop(1,"#59360a");
 
  ctx.beginPath();
@@ -378,13 +612,12 @@ function drawWheel(){
  ctx.fill();
 
  ctx.beginPath();
- ctx.arc(cx,cy,24,0,Math.PI*2);
+ ctx.arc(cx,cy,23,0,Math.PI*2);
  ctx.fillStyle="#f5d17b";
  ctx.fill();
 
- // Pointer
  ctx.beginPath();
- ctx.moveTo(300,4);
+ ctx.moveTo(300,3);
  ctx.lineTo(280,48);
  ctx.lineTo(320,48);
  ctx.closePath();
@@ -394,77 +627,173 @@ function drawWheel(){
 
 drawWheel();
 
-/* SPIN GAME */
+/* HISTORY */
 
-document.getElementById("spin").onclick=()=>{
- if(spinning)return;
+function renderHistory(){
 
- if(selectedNumber===null&&selectedColor===null){
-  document.getElementById("result").textContent=
-  "Please select a number or colour first!";
+ const container=document.getElementById("history");
+ container.innerHTML="";
+
+ if(history.length===0){
+  container.textContent="No results yet";
   return;
  }
 
- spinning=true;
+ history.forEach(n=>{
+  const item=document.createElement("div");
+  item.className="history-item";
 
- const button=document.getElementById("spin");
- const result=document.getElementById("result");
+  const number=document.createElement("div");
+  number.className="history-number "+getColor(n);
+  number.textContent=n;
 
- button.disabled=true;
- result.textContent="🎡 WHEEL SPINNING...";
+  const label=document.createElement("span");
+  label.textContent=getColor(n).toUpperCase();
 
- const winnerIndex=Math.floor(Math.random()*37);
- const winner=order[winnerIndex];
+  item.appendChild(number);
+  item.appendChild(label);
+  container.appendChild(item);
+ });
+}
 
- const start=performance.now();
- const duration=5000;
- const initialRotation=rotation;
- const extraRotation=Math.PI*2*8;
+/* ROUND SYSTEM */
 
- function animate(now){
-  const progress=Math.min((now-start)/duration,1);
+function startRound(){
+ predictions={};
+ remaining=24;
+ roundState="open";
+ winner=null;
+
+ updatePredictions();
+
+ document.getElementById("timer").textContent="24";
+ document.getElementById("status").textContent=
+ "NUMBER SELECTION OPEN";
+
+ document.getElementById("message").textContent=
+ "New round! Select your numbers.";
+
+ document.querySelectorAll(".num,.chip").forEach(btn=>{
+  btn.disabled=false;
+ });
+
+}
+
+function lockRound(){
+
+ roundState="spinning";
+
+ document.getElementById("status").textContent=
+ "SELECTION CLOSED - WHEEL SPINNING";
+
+ document.getElementById("message").textContent=
+ "No more selections. Good luck!";
+
+ document.querySelectorAll(".num,.chip").forEach(btn=>{
+  btn.disabled=true;
+ });
+
+ winner=order[Math.floor(Math.random()*37)];
+
+ spinStartRotation=rotation;
+ spinStarted=performance.now();
+
+}
+
+/* FINISH ROUND */
+
+function finishRound(){
+
+ roundState="finished";
+
+ const winnerColor=getColor(winner);
+
+ document.getElementById("resultNumber").textContent=winner;
+ document.getElementById("resultColor").textContent=
+ winnerColor.toUpperCase();
+
+ history.unshift(winner);
+ history=history.slice(0,8);
+
+ renderHistory();
+
+ const selected=predictions[winner];
+
+ if(selected!==undefined){
+  document.getElementById("message").textContent=
+  "⭐ MATCH! Hypothetical score: "+
+  (selected*17.5).toLocaleString("en-IN");
+ }else{
+  document.getElementById("message").textContent=
+  "Winning number: "+winner+" | No matching prediction.";
+ }
+
+}
+
+/* MAIN TIMER */
+
+let lastTick=Date.now();
+
+function gameLoop(){
+
+ const now=Date.now();
+
+ if(roundState==="open"){
+
+  remaining-=Math.max(0,(now-lastTick)/1000);
+
+  if(remaining<=0){
+   remaining=0;
+   document.getElementById("timer").textContent="00";
+   lockRound();
+  }else{
+   document.getElementById("timer").textContent=
+   Math.ceil(remaining);
+  }
+
+ }
+
+ else if(roundState==="spinning"){
+
+  const elapsed=(performance.now()-spinStarted)/1000;
+  const duration=6;
+  const progress=Math.min(elapsed/duration,1);
 
   const ease=1-Math.pow(1-progress,4);
 
-  rotation=initialRotation+extraRotation*ease;
+  rotation=spinStartRotation+
+  Math.PI*2*8*ease;
 
   drawWheel();
 
-  if(progress<1){
-   requestAnimationFrame(animate);
-  }else{
-   showResult(winner);
+  const timeLeft=Math.max(0,6-elapsed);
+
+  document.getElementById("timer").textContent=
+  Math.ceil(timeLeft);
+
+  if(progress>=1){
+   finishRound();
+   startRound();
   }
+
  }
 
- requestAnimationFrame(animate);
-};
+ lastTick=now;
 
-function showResult(winner){
- const winnerColor=getColor(winner);
-
- const matched=
-  (selectedNumber!==null&&selectedNumber===winner)||
-  (selectedColor!==null&&selectedColor===winnerColor);
-
- document.getElementById("result").textContent=
- "🎡 RESULT: "+winner+
- " - "+winnerColor.toUpperCase()+
- (matched?" | ⭐ MATCH!":" | TRY AGAIN!");
-
- spinning=false;
- document.getElementById("spin").disabled=false;
+ requestAnimationFrame(gameLoop);
 }
 
-/* PLAYER BALANCE */
+/* LOGIN AND BALANCE */
 
 async function loadBalance(){
+
  if(!token){
   location.href="login.html";
   return;
  }
 
  try{
+
   const response=await fetch(API+"/me",{
    headers:{
     Authorization:"Bearer "+token
@@ -480,13 +809,22 @@ async function loadBalance(){
   document.getElementById("balance").textContent=
   user.coin_balance??0;
 
- }catch(error){
+ }catch(e){
+
   document.getElementById("balance").textContent=
   "Unavailable";
+
  }
+
 }
 
+/* START */
+
 loadBalance();
+renderHistory();
+startRound();
+requestAnimationFrame(gameLoop);
+
 </script>
 
 </body>

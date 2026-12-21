@@ -1,274 +1,452 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YOUR LUCK - Roulette</title><style>
+<title>YOUR LUCK | Premium Roulette</title>
+
+<style>
 *{box-sizing:border-box}
+
+:root{
+ --gold:#e5bd68;
+ --gold2:#a77b2e;
+ --dark:#090b0a;
+ --panel:#151916;
+ --muted:#9b9b91;
+}
 
 body{
  margin:0;
- background:#07110d;
- color:white;
+ color:#fff;
  font-family:Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 50% 10%,#263629 0%,#101912 45%,#050706 100%);
 }
 
 header{
- background:#111b16;
- border-bottom:1px solid #c9a447;
- padding:16px;
+ padding:17px 20px;
  display:flex;
  justify-content:space-between;
  align-items:center;
+ background:linear-gradient(110deg,#090b09,#20271e,#090b09);
+ border-bottom:1px solid var(--gold2);
 }
 
 .logo{
- color:#e5bd60;
- font-size:23px;
- font-weight:bold;
+ color:var(--gold);
+ font-size:24px;
+ font-weight:900;
+ letter-spacing:2px;
+ text-shadow:0 2px 12px #a77b2e66;
 }
 
 .back{
- color:#e5bd60;
+ color:var(--gold);
  text-decoration:none;
+ font-size:14px;
 }
 
 .container{
- max-width:1100px;
+ max-width:1150px;
  margin:auto;
- padding:15px;
+ padding:18px;
+}
+
+.topline{
+ text-align:center;
+ margin:12px 0 20px;
+}
+
+.topline h1{
+ color:var(--gold);
+ font-size:25px;
+ letter-spacing:3px;
+ margin:5px;
+}
+
+.topline p{
+ color:var(--muted);
+ font-size:12px;
+ letter-spacing:2px;
 }
 
 .layout{
  display:grid;
- grid-template-columns:230px 1fr;
- gap:15px;
+ grid-template-columns:245px minmax(0,1fr);
+ gap:18px;
 }
 
 .panel{
- background:#142019;
- border:1px solid #594b2a;
- border-radius:12px;
- padding:15px;
+ background:linear-gradient(145deg,#202820,#101510);
+ border:1px solid #80612d;
+ border-radius:13px;
+ padding:17px;
+ box-shadow:0 8px 25px #0008,inset 0 1px #ffffff0b;
  margin-bottom:15px;
 }
 
 h3{
- color:#e5bd60;
- margin-top:0;
+ color:var(--gold);
+ font-size:14px;
+ letter-spacing:1.5px;
+ margin:0 0 15px;
 }
 
 .history-item{
  display:flex;
- justify-content:space-between;
  align-items:center;
- padding:9px;
- border-bottom:1px solid #344138;
+ justify-content:space-between;
+ padding:9px 3px;
+ border-bottom:1px solid #ffffff12;
+ font-size:12px;
 }
 
-.history-number{
- font-weight:bold;
- width:30px;
- height:30px;
- display:flex;
+.ball{
+ display:inline-flex;
  align-items:center;
  justify-content:center;
+ width:32px;
+ height:32px;
  border-radius:50%;
+ font-weight:bold;
+ border:2px solid #ffffff55;
+ box-shadow:inset 0 2px 4px #ffffff35,0 2px 6px #000;
 }
 
-.red{background:#b52323}
-.black{background:#222}
-.green{background:#078b48}
+.red{background:linear-gradient(145deg,#e63c32,#75120f)}
+.black{background:linear-gradient(145deg,#555,#080808)}
+.green{background:linear-gradient(145deg,#25bb70,#07572f)}
 
-.game{
+.balance{
+ font-size:27px;
+ color:var(--gold);
+ font-weight:bold;
+}
+
+.game-panel{
  text-align:center;
 }
 
 .timer-box{
- background:#101a14;
- border:1px solid #796333;
+ background:linear-gradient(135deg,#090c09,#242b21,#090c09);
+ border:1px solid #92713a;
  border-radius:10px;
- padding:14px;
- margin-bottom:12px;
+ padding:13px;
+ margin-bottom:15px;
 }
 
 .timer{
- font-size:34px;
- color:#e5bd60;
+ color:var(--gold);
+ font-size:35px;
  font-weight:bold;
+ text-shadow:0 0 15px #d5a74766;
 }
 
 .status{
- color:#c9a447;
- margin-top:6px;
+ font-size:11px;
+ color:#d8c18d;
+ letter-spacing:2px;
+ margin-top:5px;
 }
 
 .wheel-area{
  display:flex;
  justify-content:center;
- padding:10px;
+ padding:12px 0 20px;
 }
 
 .wheel-box{
- width:min(270px,75vw);
- aspect-ratio:1;
  position:relative;
+ width:min(340px,82vw);
+ aspect-ratio:1;
+ border-radius:50%;
+ padding:9px;
+ background:linear-gradient(145deg,#fff0b2,#8c6120,#f5d77e,#5b3a0b,#f8dc91);
+ box-shadow:
+ 0 0 0 4px #30200d,
+ 0 0 0 7px #bd913d,
+ 0 15px 30px #000,
+ 0 0 35px #d1a04435;
 }
 
 canvas{
+ display:block;
  width:100%;
  height:100%;
+ border-radius:50%;
+ background:#101010;
 }
 
 .pointer{
  position:absolute;
- top:-5px;
+ z-index:3;
+ top:-7px;
  left:50%;
  transform:translateX(-50%);
  width:0;
  height:0;
- border-left:12px solid transparent;
- border-right:12px solid transparent;
- border-top:25px solid #f1d17a;
- z-index:2;
+ border-left:14px solid transparent;
+ border-right:14px solid transparent;
+ border-top:30px solid #ffe5a0;
+ filter:drop-shadow(0 3px 3px #000);
 }
 
-.result-screen{
- padding:12px;
- background:#101a14;
+.wheel-center{
+ position:absolute;
+ width:22%;
+ height:22%;
+ top:39%;
+ left:39%;
+ border-radius:50%;
+ background:radial-gradient(circle at 35% 25%,#fff1b0,#bd8732 45%,#38220b 100%);
+ border:5px solid #f3d17d;
+ box-shadow:0 0 0 4px #35220c,0 4px 12px #000;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#281907;
+ font-weight:900;
+ font-size:11px;
+ letter-spacing:1px;
+ pointer-events:none;
+}
+
+.result-box{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:15px;
+ padding:14px;
+ background:linear-gradient(120deg,#090c09,#293126,#090c09);
+ border:1px solid #80612d;
  border-radius:10px;
- margin:10px 0;
+ margin-bottom:20px;
 }
 
 .result-number{
  font-size:38px;
- font-weight:bold;
- color:#e5bd60;
+ font-weight:900;
+ color:var(--gold);
+}
+
+.result-label{
+ text-align:left;
+ font-size:11px;
+ color:var(--muted);
+ line-height:1.8;
 }
 
 .chips{
  display:flex;
- justify-content:center;
  flex-wrap:wrap;
- gap:8px;
- margin:15px 0;
+ justify-content:center;
+ gap:10px;
+ margin:12px 0 22px;
 }
 
 .chip{
- background:#242c27;
- color:#e5bd60;
- border:1px solid #a88a42;
+ width:53px;
+ height:53px;
  border-radius:50%;
- width:48px;
- height:48px;
+ border:4px dashed #ffffffb0;
+ outline:2px solid #d6b45e;
+ color:white;
+ font-size:12px;
  font-weight:bold;
  cursor:pointer;
+ box-shadow:0 4px 7px #0009,inset 0 0 8px #fff5;
+ text-shadow:0 1px 3px #000;
 }
 
+.chip:nth-child(1){background:#2572c2}
+.chip:nth-child(2){background:#bd2929}
+.chip:nth-child(3){background:#268a51}
+.chip:nth-child(4){background:#262626}
+.chip:nth-child(5){background:#b27b27}
+.chip:nth-child(6){background:#733e9c}
+.chip:nth-child(7){background:#237d89}
+.chip:nth-child(8){background:#8d4c2c}
+.chip:nth-child(9){background:#a48a30}
+
 .chip.selected{
- background:#c9a447;
- color:#111;
+ transform:translateY(-5px);
+ box-shadow:0 0 0 3px var(--gold),0 8px 12px #000;
+}
+
+.table-title{
+ color:var(--gold);
+ letter-spacing:2px;
+ font-size:13px;
+ margin:15px 0;
 }
 
 .numbers{
  display:grid;
- grid-template-columns:repeat(12,1fr);
+ grid-template-columns:repeat(12,minmax(0,1fr));
  gap:5px;
 }
 
 .num{
- min-height:36px;
- border:0;
- border-radius:5px;
+ min-height:39px;
+ color:white;
+ font-weight:bold;
+ border:1px solid #ffffff42;
+ border-radius:4px;
+ cursor:pointer;
+ box-shadow:inset 0 1px #ffffff35,0 2px 3px #0008;
+}
+
+.num.red{background:linear-gradient(#d63a32,#77130f)}
+.num.black{background:linear-gradient(#454545,#090909)}
+.num.green{background:linear-gradient(#22a961,#07502b)}
+
+.num.selected{
+ outline:2px solid var(--gold);
+ transform:scale(.95);
+ box-shadow:0 0 12px #e5bd6880;
+}
+
+button:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+
+.actions{
+ margin:15px 0;
+}
+
+.clear-btn{
+ padding:12px 25px;
+ border-radius:6px;
+ border:1px solid #b38b44;
+ background:linear-gradient(145deg,#a52b24,#681510);
  color:white;
  font-weight:bold;
  cursor:pointer;
 }
 
-.num:disabled,.chip:disabled{
- opacity:.45;
- cursor:not-allowed;
-}
-
-.cancel-btn{
- margin:15px;
- background:#8c2525;
- color:white;
- border:0;
- border-radius:7px;
- padding:11px 18px;
- cursor:pointer;
-}
-
 .predictions{
- text-align:left;
- margin-top:12px;
  color:#ddd;
+ font-size:13px;
+ margin-top:14px;
 }
 
 .message{
- min-height:24px;
- color:#e5bd60;
+ color:var(--gold);
+ min-height:20px;
+ margin-top:12px;
+ font-size:13px;
 }
 
 .note{
- color:#999;
- font-size:12px;
- line-height:1.5;
- margin-top:20px;
+ color:#858b82;
+ font-size:11px;
+ line-height:1.7;
+ margin-top:22px;
 }
 
-@media(max-width:650px){
+@media(max-width:700px){
  .layout{grid-template-columns:1fr}
  .history-panel{order:2}
  .game-panel{order:1}
- .numbers{grid-template-columns:repeat(6,1fr)}
+ .numbers{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .container{padding:10px}
+ .panel{padding:13px}
 }
-</style></head><body><header>
- <div class="logo">YOUR LUCK 🎡</div>
- <a class="back" href="player.html">← Dashboard</a>
-</header><div class="container"><div class="layout"><div class="history-panel"><div class="panel">
-<h3>🏆 Last 8 Results</h3>
-<div id="history">Loading history...</div>
-</div><div class="panel">
-<h3>Account Balance</h3>
-<div id="balance">Loading...</div>
-</div></div><div class="game-panel"><div class="panel game"><h3>EUROPEAN ROULETTE</h3><div class="timer-box">
-<div class="timer" id="timer">--</div>
-<div class="status" id="status">Connecting to server...</div>
-</div><div class="wheel-area">
-<div class="wheel-box">
-<div class="pointer"></div>
-<canvas id="wheel" width="600" height="600"></canvas>
-</div>
-</div><div class="result-screen">
-<div>Winning Number</div>
-<div class="result-number" id="resultNumber">--</div>
-<div id="resultColor">Waiting for result</div>
-</div><h3>Practice Chips</h3>
-<div class="chips" id="chips"></div><h3>Select Numbers</h3>
-<div class="numbers" id="numbers"></div><button class="cancel-btn" id="clearButton">CLEAR SELECTION</button>
+</style>
+</head>
 
-<div class="predictions">
-<h3>Your Selections</h3>
-<div id="predictions">No numbers selected</div>
-</div><div class="message" id="message"></div><p class="note">
-32.5-second shared free-play rounds.<br>
-First 24 seconds: selection open.<br>
-Next 6 seconds: wheel spins.<br>
-Final 2.5 seconds: result displayed.<br><br>
-Practice chips are for entertainment only.
-No coins are wagered, deducted, awarded or transferred.
-</p></div>
-</div>
-</div>
-</div><script>
+<body>
 
+<header>
+ <div class="logo">YOUR LUCK</div>
+ <a class="back" href="player.html">← DASHBOARD</a>
+</header>
+
+<div class="container">
+
+<div class="topline">
+ <h1>EUROPEAN ROULETTE</h1>
+ <p>YOUR GAME. YOUR LUCK.</p>
+</div>
+
+<div class="layout">
+
+<aside class="history-panel">
+
+<div class="panel">
+ <h3>LAST 8 RESULTS</h3>
+ <div id="history">Loading history...</div>
+</div>
+
+<div class="panel">
+ <h3>YOUR BALANCE</h3>
+ <div class="balance">🪙 <span id="balance">...</span></div>
+ <p style="font-size:11px;color:#999">Entertainment points</p>
+</div>
+
+</aside>
+
+<section class="game-panel">
+
+<div class="panel">
+
+ <div class="timer-box">
+  <div class="timer" id="timer">--</div>
+  <div class="status" id="status">CONNECTING TO TABLE</div>
+ </div>
+
+ <div class="wheel-area">
+  <div class="wheel-box">
+   <div class="pointer"></div>
+   <canvas id="wheel" width="700" height="700"></canvas>
+   <div class="wheel-center">YOUR LUCK</div>
+  </div>
+ </div>
+
+ <div class="result-box">
+  <div class="result-number" id="resultNumber">--</div>
+  <div class="result-label">
+   LAST WINNING NUMBER<br>
+   <span id="resultColor">WAITING FOR RESULT</span>
+  </div>
+ </div>
+
+ <div class="table-title">SELECT A PRACTICE CHIP</div>
+ <div class="chips" id="chips"></div>
+
+ <div class="table-title">NUMBER TABLE</div>
+ <div class="numbers" id="numbers"></div>
+
+ <div class="actions">
+  <button class="clear-btn" id="clearButton">CLEAR SELECTION</button>
+ </div>
+
+ <div class="predictions" id="predictions">
+  No numbers selected
+ </div>
+
+ <div class="message" id="message"></div>
+
+ <p class="note">
+  SHARED SERVER ROUNDS · 32.5 SECONDS<br>
+  24 SECONDS SELECTION · 6 SECONDS SPIN · 2.5 SECONDS RESULT<br>
+  Free entertainment simulation only. No wagering, coin deductions,
+  payouts or transfers.
+ </p>
+
+</div>
+</section>
+
+</div>
+</div>
+
+<script>
 const API="https://your-luck-api.onrender.com";
 const token=sessionStorage.getItem("yourluck_token");
 
-if(!token){
- window.location.href="login.html";
-}
+if(!token) location.href="login.html";
 
 const order=[
 0,32,15,19,4,21,2,25,17,34,
@@ -282,18 +460,17 @@ const reds=[
 19,21,23,25,27,30,32,34,36
 ];
 
-const chipValues=[2,5,10,50,100,500,1000,3000,5000];
+const chips=[2,5,10,50,100,500,1000,3000,5000];
 
 const canvas=document.getElementById("wheel");
 const ctx=canvas.getContext("2d");
-
 const SLICE=Math.PI*2/37;
 
 let rotation=0;
-let selectedChip=2;
-let selections=[];
 let currentRound=null;
 let currentPhase=null;
+let selectedChip=2;
+let selections=[];
 let phaseDeadline=0;
 let serverOffset=0;
 let spinningRound=null;
@@ -307,107 +484,112 @@ function colorOf(n){
 
 function drawWheel(){
 
- ctx.clearRect(0,0,600,600);
+ const cx=350,cy=350,r=325;
+ ctx.clearRect(0,0,700,700);
 
- const cx=300;
- const cy=300;
- const radius=285;
+ // Outer wooden and metal rings
+ ctx.beginPath();
+ ctx.arc(cx,cy,337,0,Math.PI*2);
+ ctx.fillStyle="#8d682d";
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.arc(cx,cy,328,0,Math.PI*2);
+ ctx.fillStyle="#d5ad59";
+ ctx.fill();
 
  for(let i=0;i<37;i++){
 
   const start=rotation+i*SLICE;
   const end=start+SLICE;
+  const n=order[i];
 
   ctx.beginPath();
   ctx.moveTo(cx,cy);
-  ctx.arc(cx,cy,radius,start,end);
+  ctx.arc(cx,cy,r,start,end);
   ctx.closePath();
 
-  const n=order[i];
-
-  ctx.fillStyle=
-   n===0?"#078b48":
-   reds.includes(n)?"#b52323":"#171717";
+  ctx.fillStyle=n===0?"#087441":
+   reds.includes(n)?"#a81c20":"#111313";
 
   ctx.fill();
 
-  ctx.strokeStyle="#d5b45e";
+  ctx.strokeStyle="#d9b96f";
   ctx.lineWidth=2;
   ctx.stroke();
 
-  const angle=start+SLICE/2;
+  const a=start+SLICE/2;
 
   ctx.save();
-  ctx.translate(
-   cx+Math.cos(angle)*235,
-   cy+Math.sin(angle)*235
-  );
+  ctx.translate(cx+Math.cos(a)*277,cy+Math.sin(a)*277);
+  ctx.rotate(a+Math.PI/2);
 
-  ctx.rotate(angle+Math.PI/2);
-  ctx.fillStyle="white";
-  ctx.font="bold 21px Arial";
+  ctx.fillStyle="#fff1c9";
+  ctx.font="bold 22px Arial";
   ctx.textAlign="center";
   ctx.textBaseline="middle";
   ctx.fillText(n,0,0);
+
   ctx.restore();
  }
 
+ // Inner gold circle
  ctx.beginPath();
- ctx.arc(cx,cy,65,0,Math.PI*2);
- ctx.fillStyle="#d4af37";
+ ctx.arc(cx,cy,92,0,Math.PI*2);
+ ctx.fillStyle="#aa7b2f";
  ctx.fill();
 
- ctx.fillStyle="#111";
- ctx.font="bold 24px Arial";
+ ctx.beginPath();
+ ctx.arc(cx,cy,80,0,Math.PI*2);
+ ctx.fillStyle="#191a15";
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.arc(cx,cy,65,0,Math.PI*2);
+ ctx.strokeStyle="#e7c36e";
+ ctx.lineWidth=4;
+ ctx.stroke();
+
+ ctx.fillStyle="#e5bd68";
+ ctx.font="bold 19px Arial";
  ctx.textAlign="center";
  ctx.textBaseline="middle";
- ctx.fillText("YOUR",300,290);
- ctx.fillText("LUCK",300,320);
+ ctx.fillText("YOUR LUCK",cx,cy);
 }
 
 function targetRotation(number){
-
  const index=order.indexOf(number);
-
  return -Math.PI/2-(index+0.5)*SLICE;
 }
 
-function normaliseAngle(angle){
- return ((angle%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
+function normalise(a){
+ return ((a%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
 }
 
-function startSpin(roundNumber,number,remaining){
+function startSpin(round,number,remaining){
 
- if(spinningRound===roundNumber)return;
+ if(spinningRound===round)return;
 
- spinningRound=roundNumber;
+ spinningRound=round;
 
- if(spinAnimation){
-  cancelAnimationFrame(spinAnimation);
- }
+ if(spinAnimation)cancelAnimationFrame(spinAnimation);
 
  const target=targetRotation(number);
-
  const start=rotation;
- const current=normaliseAngle(start);
- const desired=normaliseAngle(target);
-
- const extra=8*Math.PI*2;
- const difference=normaliseAngle(desired-current);
-
- const finish=start+extra+difference;
+ const difference=normalise(target-normalise(start));
+ const finish=start+8*Math.PI*2+difference;
  const duration=Math.max(100,remaining);
  const startTime=performance.now();
 
  function animate(now){
 
-  const progress=Math.min(1,(now-startTime)/duration);
-  const eased=1-Math.pow(1-progress,4);
+  const p=Math.min(1,(now-startTime)/duration);
+  const eased=1-Math.pow(1-p,4);
 
   rotation=start+(finish-start)*eased;
   drawWheel();
 
-  if(progress<1){
+  if(p<1){
    spinAnimation=requestAnimationFrame(animate);
   }else{
    rotation=target;
@@ -419,28 +601,23 @@ function startSpin(roundNumber,number,remaining){
  spinAnimation=requestAnimationFrame(animate);
 }
 
-function showResult(number){
+function showResult(n){
 
- document.getElementById("resultNumber").textContent=number;
+ const color=colorOf(n);
+ const number=document.getElementById("resultNumber");
 
- const color=colorOf(number);
+ number.textContent=n;
+ number.style.color=color==="red"?"#ff6b65":
+  color==="black"?"#fff":"#42db8a";
 
  document.getElementById("resultColor").textContent=
   color.toUpperCase();
-
- document.getElementById("resultNumber").style.color=
-  color==="red"?"#ff5555":
-  color==="black"?"white":"#36d98b";
 }
 
 function setInputs(enabled){
 
- document.querySelectorAll(".num").forEach(button=>{
-  button.disabled=!enabled;
- });
-
- document.querySelectorAll(".chip").forEach(button=>{
-  button.disabled=!enabled;
+ document.querySelectorAll(".num,.chip").forEach(b=>{
+  b.disabled=!enabled;
  });
 
  document.getElementById("clearButton").disabled=!enabled;
@@ -448,96 +625,74 @@ function setInputs(enabled){
 
 function renderSelections(){
 
- const output=document.getElementById("predictions");
+ document.querySelectorAll(".num").forEach(b=>{
+  b.classList.toggle("selected",selections.includes(Number(b.textContent)));
+ });
 
- if(selections.length===0){
-  output.textContent="No numbers selected";
-  return;
- }
-
- output.textContent=
-  selections.map(n=>n).join(", ");
+ document.getElementById("predictions").textContent=
+  selections.length
+   ?"Selected numbers: "+selections.join(", ")
+   :"No numbers selected";
 }
 
 function buildGame(){
 
  const chipArea=document.getElementById("chips");
 
- chipValues.forEach(value=>{
+ chips.forEach(value=>{
 
-  const button=document.createElement("button");
+  const b=document.createElement("button");
+  b.className="chip";
+  b.textContent=value;
 
-  button.className="chip";
-  button.textContent=value;
+  if(value===selectedChip)b.classList.add("selected");
 
-  if(value===selectedChip){
-   button.classList.add("selected");
-  }
-
-  button.onclick=()=>{
+  b.onclick=()=>{
 
    selectedChip=value;
 
-   document.querySelectorAll(".chip").forEach(chip=>{
-    chip.classList.remove("selected");
+   document.querySelectorAll(".chip").forEach(c=>{
+    c.classList.remove("selected");
    });
 
-   button.classList.add("selected");
-
+   b.classList.add("selected");
   };
 
-  chipArea.appendChild(button);
-
+  chipArea.appendChild(b);
  });
 
  const numberArea=document.getElementById("numbers");
 
  for(let n=0;n<=36;n++){
 
-  const button=document.createElement("button");
+  const b=document.createElement("button");
+  b.className="num "+colorOf(n);
+  b.textContent=n;
 
-  button.className="num";
-  button.textContent=n;
-  button.style.background=
-   n===0?"#078b48":
-   reds.includes(n)?"#b52323":"#222";
-
-  button.onclick=()=>{
-
-   if(!selections.includes(n)){
-    selections.push(n);
-   }
-
+  b.onclick=()=>{
+   if(!selections.includes(n))selections.push(n);
    renderSelections();
-
   };
 
-  numberArea.appendChild(button);
-
+  numberArea.appendChild(b);
  }
 
  document.getElementById("clearButton").onclick=()=>{
   selections=[];
   renderSelections();
-  document.getElementById("message").textContent=
-   "Selections cleared.";
+  document.getElementById("message").textContent="Selection cleared.";
  };
-
 }
 
 async function apiGet(path){
 
  const response=await fetch(API+path,{
-  headers:{
-   "Authorization":"Bearer "+token
-  }
+  headers:{Authorization:"Bearer "+token}
  });
 
  const data=await response.json();
 
- if(!response.ok){
-  throw new Error(data.error||"Server request failed");
- }
+ if(!response.ok)throw new Error(data.error||"Request failed");
 
  return data;
 }
@@ -545,18 +700,12 @@ async function apiGet(path){
 async function loadBalance(){
 
  try{
-
   const data=await apiGet("/me");
-
   document.getElementById("balance").textContent=
    Number(data.user.coin_balance).toLocaleString();
-
- }catch(error){
-
+ }catch(e){
   document.getElementById("balance").textContent="Unavailable";
-
  }
-
 }
 
 async function loadHistory(){
@@ -568,47 +717,37 @@ async function loadHistory(){
   const rows=Array.isArray(data)?data:
    data.history||data.results||data.rounds||[];
 
-  const history=document.getElementById("history");
+  const box=document.getElementById("history");
+  box.innerHTML="";
 
-  history.innerHTML="";
-
-  if(rows.length===0){
-   history.textContent="No completed results yet.";
+  if(!rows.length){
+   box.textContent="No completed results yet.";
    return;
   }
 
   rows.slice(0,8).forEach(item=>{
 
-   const number=Number(
-    item.winning_number??item.winningNumber
-   );
-
+   const n=Number(item.winning_number??item.winningNumber);
    const round=item.round_number??item.roundNumber;
 
    const row=document.createElement("div");
    row.className="history-item";
 
-   const roundText=document.createElement("span");
-   roundText.textContent="Round "+round;
+   const label=document.createElement("span");
+   label.textContent="ROUND "+round;
 
-   const numberText=document.createElement("span");
-   numberText.className="history-number "+colorOf(number);
-   numberText.textContent=number;
+   const ball=document.createElement("span");
+   ball.className="ball "+colorOf(n);
+   ball.textContent=n;
 
-   row.appendChild(roundText);
-   row.appendChild(numberText);
-
-   history.appendChild(row);
-
+   row.append(label,ball);
+   box.appendChild(row);
   });
 
- }catch(error){
-
+ }catch(e){
   document.getElementById("history").textContent=
    "History unavailable. Retrying...";
-
  }
-
 }
 
 async function syncRound(){
@@ -621,11 +760,11 @@ async function syncRound(){
    serverOffset=Date.parse(data.serverTime)-Date.now();
   }
 
-  const roundNumber=data.roundNumber;
+  const round=data.roundNumber;
 
-  if(roundNumber!==currentRound){
+  if(round!==currentRound){
 
-   currentRound=roundNumber;
+   currentRound=round;
    currentPhase=null;
    spinningRound=null;
    selections=[];
@@ -634,45 +773,31 @@ async function syncRound(){
 
    document.getElementById("resultNumber").textContent="--";
    document.getElementById("resultColor").textContent=
-    "Waiting for result";
+    "WAITING FOR RESULT";
 
    document.getElementById("message").textContent=
-    "Round "+roundNumber+" started.";
-
+    "Round "+round+" started.";
   }
 
   currentPhase=data.phase;
 
-  phaseDeadline=Date.now()+
-   Number(data.remainingMilliseconds||0);
+  phaseDeadline=Date.now()+Number(data.remainingMilliseconds||0);
 
   if(data.phase==="selection"){
 
    setInputs(true);
-
-   document.getElementById("status").textContent=
-    "SELECTION OPEN";
-
+   document.getElementById("status").textContent="SELECTION OPEN";
   }
 
   if(data.phase==="spinning"){
 
    setInputs(false);
+   document.getElementById("status").textContent="WHEEL SPINNING";
 
-   document.getElementById("status").textContent=
-    "WHEEL SPINNING...";
-
-   if(data.wheelNumber!==undefined &&
-      data.wheelNumber!==null){
-
-    startSpin(
-     roundNumber,
-     Number(data.wheelNumber),
-     Number(data.remainingMilliseconds||0)
-    );
-
+   if(data.wheelNumber!==undefined&&data.wheelNumber!==null){
+    startSpin(round,Number(data.wheelNumber),
+     Number(data.remainingMilliseconds||0));
    }
-
   }
 
   if(data.phase==="result"){
@@ -684,54 +809,41 @@ async function syncRound(){
     spinAnimation=null;
    }
 
-   if(data.winningNumber!==undefined &&
-      data.winningNumber!==null){
+   if(data.winningNumber!==undefined&&data.winningNumber!==null){
 
     rotation=targetRotation(Number(data.winningNumber));
     drawWheel();
     showResult(Number(data.winningNumber));
-
    }
 
-   document.getElementById("status").textContent=
-    "ROUND RESULT";
+   document.getElementById("status").textContent="ROUND RESULT";
 
-   if(lastHistoryRound!==roundNumber){
-    lastHistoryRound=roundNumber;
+   if(lastHistoryRound!==round){
+    lastHistoryRound=round;
     loadHistory();
    }
-
   }
 
- }catch(error){
+ }catch(e){
 
-  document.getElementById("status").textContent=
-   "SERVER CONNECTION ERROR";
-
-  document.getElementById("message").textContent=
-   error.message;
-
+  document.getElementById("status").textContent="SERVER CONNECTION ERROR";
+  document.getElementById("message").textContent=e.message;
  }
-
 }
 
 function updateTimer(){
 
  if(!currentPhase)return;
 
- const remaining=Math.max(
-  0,
-  phaseDeadline-(Date.now()+serverOffset)
- );
+ const remaining=Math.max(0,
+  phaseDeadline-(Date.now()+serverOffset));
 
  document.getElementById("timer").textContent=
   (remaining/1000).toFixed(1)+"s";
-
 }
 
 buildGame();
 drawWheel();
-
 loadBalance();
 loadHistory();
 syncRound();
@@ -739,6 +851,7 @@ syncRound();
 setInterval(syncRound,1000);
 setInterval(updateTimer,100);
 setInterval(loadHistory,5000);
+</script>
 
-</script></body>
+</body>
 </html>

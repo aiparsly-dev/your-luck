@@ -145,6 +145,26 @@ async function loadPlayers(){
 }
 
 checkAdmin();
+<hr style="border:1px solid #d4af37;margin:25px 0;">
+
+<h2 style="color:#d4af37;">💰 Manage Player Coins</h2>
+
+<select id="coinPlayer" style="padding:12px;width:100%;margin:10px 0;">
+  <option value="">Select Player</option>
+</select>
+
+<input id="coinAmount" type="number" min="1"
+placeholder="Enter coin amount"
+style="padding:12px;width:100%;margin:10px 0;">
+
+<input id="coinNote" type="text"
+placeholder="Reason (optional)"
+style="padding:12px;width:100%;margin:10px 0;">
+
+<button onclick="manageCoins('add')">➕ Add Coins</button>
+<button onclick="manageCoins('deduct')">➖ Deduct Coins</button>
+
+<p id="coinMessage" style="color:#d4af37;"></p>
 </script>
 </body>
 </html>

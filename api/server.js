@@ -201,6 +201,45 @@ app.get("/admin/users", auth, adminOnly, async (req, res) => {
   res.json({ users: data });
 });
 
-app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
+
+// Admin adds or deducts player virtual coins
+app.post("/admin/coins", auth, adminOnly, async (req, res) => {
+  try {
+    const { playerId, amount, action, note = "" } = req.body || {};
+
+    if (
+      typeof playerId !== "string" ||
+      !/^[0-9a-f-]{36}$/i.test(playerId) ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      !["add", "deduct"].includes(action) ||
+      typeof note !== "string"
+    ) {
+      return res.status(400).json({
+        error: "Invalid coin management details."
+      });
+    }
+
+    const { data, error } = await db.rpc("manage_player_coins", {
+      p_user_id: playerId,
+      p_amount: amount,
+      p_type: action === "add" ? "admin_add" : "admin_deduct",
+      p_note: note.slice(0, 200)
+    });
+
+    if (error) throw error;
+
+    res.json({
+      success: true,
+      message: "Coins updated successfully.",
+      newBalance: data
+    });
+  } catch (error) {
+    res.status(400).json({
+      error: "Could not update coins. Check player ID and balance."
+    });
+  }
+});
+app.listen(process.env.PORT || 3000, "0.0.0.0", () => { 
   console.log("YOUR LUCK API is running.");
 });

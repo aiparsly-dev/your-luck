@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOUR LUCK - Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#151515;border-bottom:1px solid #c49a42}
+header h2{color:#e4bd60;margin:0}
+main{max-width:950px;margin:auto;padding:20px}
+.card{background:#171717;border:1px solid #665027;border-radius:12px;padding:20px;margin:20px 0}
+h3{color:#e4bd60;margin-top:0}
+input{width:100%;padding:13px;margin:8px 0;background:#080808;color:white;border:1px solid #555;border-radius:7px}
+button{padding:13px 18px;background:#d4aa4c;color:#111;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.5}
+.player{padding:13px;border-bottom:1px solid #444;line-height:1.7}
+#message{color:#e4bd60;white-space:pre-wrap}
+</style>
+</head>
+<body>
+
+<header>
+<h2>YOUR LUCK | ADMIN</h2>
+<small>YOUR GAME. YOUR LUCK.</small>
+</header>
+
+<main>
+<div class="card">
+<h3>Admin Account</h3>
+<p id="adminName">Checking login...</p>
+<button onclick="logout()">LOGOUT</button>
+</div>
+
+<div class="card">
+<h3>Create Player Account</h3>
+<form id="createForm">
+<input id="newId" placeholder="New Player User ID" required>
+<input id="newName" placeholder="Player Name" required>
+<input id="newPassword" type="password"
+placeholder="Password (minimum 12 characters)" minlength="12" required>
+<button type="submit">CREATE PLAYER</button>
+</form>
+</div>
+
+<div class="card">
+<h3>All Players</h3>
+<button onclick="loadPlayers()">REFRESH PLAYERS</button>
+<div id="players">Loading players...</div>
+</div>
+
+<p id="message"></p>
+</main>
+
+<script>
+const API="https://your-luck-api.onrender.com";
+const token=sessionStorage.getItem("yourluck_token");
+let currentUser=null;
+
+function logout(){
+ sessionStorage.removeItem("yourluck_token");
+ sessionStorage.removeItem("yourluck_user");
+ location.href="login.html";
+}
+
+async function request(path,options={}){
+ const response=await fetch(API+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token,
+   ...(options.headers||{})
+  }
+ });
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error||"Request failed");
+ return data;
+}
+
+async function checkAdmin(){
+ if(!token){location.href="login.html";return;}
+ try{
+  const data=await request("/me");
+  currentUser=data.user;
+  if(currentUser.role!=="admin"){
+   alert("Admin access only.");
+   logout();
+   return;
+  }
+  document.getElementById("adminName").textContent=
+   "Welcome, "+currentUser.display_name;
+  loadPlayers();
+ }catch(error){
+  alert(error.message);
+  logout();
+ }
+}
+
+document.getElementById("createForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const message=document.getElementById("message");
+ message.textContent="Creating account...";
+ try{
+  const data=await request("/admin/users",{
+   method:"POST",
+   body:JSON.stringify({
+    userId:document.getElementById("newId").value.trim(),
+    displayName:document.getElementById("newName").value.trim(),
+    password:document.getElementById("newPassword").value
+   })
+  });
+  message.textContent="Player created successfully: "+data.user.user_id;
+  this.reset();
+  loadPlayers();
+ }catch(error){
+  message.textContent=error.message;
+ }
+});
+
+async function loadPlayers(){
+ const area=document.getElementById("players");
+ area.textContent="Loading...";
+ try{
+  const data=await request("/admin/users");
+  area.replaceChildren();
+  if(!data.users.length){
+   area.textContent="No players created yet.";
+   return;
+  }
+  data.users.forEach(user=>{
+   const item=document.createElement("div");
+   item.className="player";
+   item.textContent=
+    "ID: "+user.user_id+
+    " | Name: "+user.display_name+
+    " | Coins: "+user.coin_balance+
+    " | Status: "+(user.active?"Active":"Blocked");
+   area.appendChild(item);
+  });
+ }catch(error){
+  area.textContent=error.message;
+ }
+}
+
+checkAdmin();
+</script>
+</body>
+</html>

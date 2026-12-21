@@ -1,113 +1,127 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YOUR LUCK - Slot Machine</title>
 <style>
-body {
-  margin:0;
-  background:#090909;
-  color:white;
-  font-family:Arial;
-  text-align:center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:white;
+ font-family:Arial;text-align:center;
 }
-h1 {color:#e5bd55;margin-top:35px}
-.machine {
-  max-width:380px;
-  margin:35px auto;
-  padding:25px;
-  border:2px solid #d6aa42;
-  border-radius:20px;
-  background:#181818;
+header{padding:20px;background:#171717;border-bottom:1px solid #d4af37}
+h2{color:#e5bd60}
+.container{max-width:500px;margin:35px auto;padding:20px}
+.box{
+ background:#191919;border:2px solid #d4af37;
+ border-radius:18px;padding:25px;
 }
-.reels {
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  margin:25px 0;
+.balance{color:#e5bd60;font-size:24px;font-weight:bold}
+.reels{
+ display:flex;justify-content:center;gap:10px;
+ margin:30px 0;
 }
-.reel {
-  background:#fff;
-  color:#111;
-  font-size:48px;
-  width:85px;
-  height:85px;
-  line-height:85px;
-  border-radius:12px;
+.reel{
+ background:#fff;color:#111;
+ width:90px;height:100px;
+ border-radius:12px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:48px;
 }
-button {
-  background:#d6aa42;
-  color:#111;
-  border:0;
-  padding:15px 35px;
-  border-radius:10px;
-  font-size:18px;
-  font-weight:bold;
-  cursor:pointer;
+button{
+ background:#d4af37;color:#111;
+ border:0;border-radius:9px;
+ padding:15px 30px;font-size:17px;
+ font-weight:bold;cursor:pointer;
 }
-#result {color:#e5bd55;font-size:20px}
-a {color:#e5bd55}
+button:disabled{opacity:.5}
+#result{color:#e5bd60;font-size:23px;min-height:30px}
+.small{color:#aaa;font-size:13px}
+a{color:#e5bd60}
 </style>
 </head>
-<body>
+<body><header>
+<h2>YOUR LUCK 🎰</h2>
+<small>YOUR GAME. YOUR LUCK.</small>
+</header><div class="container">
+<div class="box"><h2>🎰 SLOT MACHINE</h2><p>YOUR VIRTUAL COINS</p>
+<div class="balance" id="balance">Loading...</div><div class="reels">
+<div class="reel" id="r1">🍒</div>
+<div class="reel" id="r2">⭐</div>
+<div class="reel" id="r3">🍋</div>
+</div><button id="spin" onclick="spin()">SPIN FREE</button>
 
-<h1>👑 YOUR LUCK</h1>
-<h2>🎰 SLOT MACHINE</h2>
+<p id="result">Ready to play?</p><p class="small">
+Free entertainment game. Spins do not deduct coins.
+No cash prizes or withdrawals.
+</p><p><a href="player.html">← Back to Dashboard</a></p></div>
+</div><script>
+const API="https://your-luck-api.onrender.com";
+const token=sessionStorage.getItem("yourluck_token");
 
-<div class="machine">
-  <p>Try your luck!</p>
+const symbols=["🍒","🍋","⭐","🍇","💎","🔔"];
 
-  <div class="reels">
-    <div class="reel" id="r1">🍒</div>
-    <div class="reel" id="r2">⭐</div>
-    <div class="reel" id="r3">7️⃣</div>
-  </div>
+async function loadBalance(){
+ if(!token){
+  location.href="login.html";
+  return;
+ }
+ try{
+  const response=await fetch(API+"/me",{
+   headers:{"Authorization":"Bearer "+token}
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error("Login expired");
+  if(data.user.role!=="member"){
+   location.href="admin.html";
+   return;
+  }
+  document.getElementById("balance").textContent=
+   Number(data.user.coin_balance).toLocaleString()+" 🪙";
+ }catch(error){
+  document.getElementById("balance").textContent=error.message;
+ }
+}
 
-  <button id="spin">SPIN</button>
-  <h3 id="result">Ready to play?</h3>
-  <p>Free entertainment game · No betting</p>
-</div>
+function spin(){
+ const button=document.getElementById("spin");
+ const result=document.getElementById("result");
 
-<p><a href="index.html">← Back to Home</a></p>
+ button.disabled=true;
+ result.textContent="Spinning...";
 
-<script>
-const symbols = ["🍒","⭐","🍋","🔔","7️⃣","💎"];
-const spinButton = document.getElementById("spin");
+ let count=0;
 
-spinButton.addEventListener("click", function() {
-  spinButton.disabled = true;
-  document.getElementById("result").textContent = "Spinning...";
+ const timer=setInterval(()=>{
+  document.getElementById("r1").textContent=
+   symbols[Math.floor(Math.random()*symbols.length)];
+  document.getElementById("r2").textContent=
+   symbols[Math.floor(Math.random()*symbols.length)];
+  document.getElementById("r3").textContent=
+   symbols[Math.floor(Math.random()*symbols.length)];
 
-  let count = 0;
-  const timer = setInterval(() => {
-    document.getElementById("r1").textContent =
-      symbols[Math.floor(Math.random()*symbols.length)];
-    document.getElementById("r2").textContent =
-      symbols[Math.floor(Math.random()*symbols.length)];
-    document.getElementById("r3").textContent =
-      symbols[Math.floor(Math.random()*symbols.length)];
+  count++;
 
-    count++;
+  if(count>=15){
+   clearInterval(timer);
 
-    if(count >= 15) {
-      clearInterval(timer);
+   const a=document.getElementById("r1").textContent;
+   const b=document.getElementById("r2").textContent;
+   const c=document.getElementById("r3").textContent;
 
-      const a = document.getElementById("r1").textContent;
-      const b = document.getElementById("r2").textContent;
-      const c = document.getElementById("r3").textContent;
+   if(a===b&&b===c){
+    result.textContent="🎉 JACKPOT! AMAZING MATCH!";
+   }else if(a===b||b===c||a===c){
+    result.textContent="⭐ NICE MATCH!";
+   }else{
+    result.textContent="TRY AGAIN! 😊";
+   }
 
-      document.getElementById("result").textContent =
-        a === b && b === c ? "🎉 JACKPOT!" :
-        a === b || b === c || a === c ? "✨ NICE MATCH!" :
-        "TRY AGAIN!";
+   button.disabled=false;
+  }
+ },100);
+}
 
-      spinButton.disabled = false;
-    }
-  },100);
-});
-</script>
-
-</body>
+loadBalance();
+</script></body>
 </html>

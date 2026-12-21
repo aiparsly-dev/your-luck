@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
 <title>YOUR LUCK - Login</title>
 
@@ -10,111 +10,58 @@
 *{box-sizing:border-box}
 body{
  margin:0;min-height:100vh;background:#080808;color:white;
- font-family:Arial,sans-serif;display:flex;
- justify-content:center;align-items:center;padding:20px
+ font-family:Arial;display:flex;align-items:center;
+ justify-content:center;padding:20px
 }
-.login-box{
- width:100%;max-width:390px;padding:35px 25px;
- background:#151515;border:1px solid #b18a35;
- border-radius:20px;text-align:center;
- box-shadow:0 0 30px #000
+.box{
+ width:100%;max-width:390px;background:#151515;
+ border:1px solid #b18a35;border-radius:20px;
+ padding:35px 25px;text-align:center
 }
-.crown{font-size:55px;color:#e8bd58}
-h1{color:#e8bd58;letter-spacing:4px;margin:10px 0}
-.subtitle{color:#aaa;font-size:13px;margin-bottom:30px}
+.crown{font-size:60px}
+h1{color:#e8bd58;letter-spacing:4px}
+p{color:#aaa;font-size:13px}
 input{
  width:100%;padding:15px;margin:10px 0;
- border:1px solid #555;border-radius:9px;
- background:#080808;color:white;font-size:16px;
- outline:none
+ background:#080808;color:white;border:1px solid #555;
+ border-radius:9px;font-size:16px
 }
-input:focus{border-color:#e8bd58}
 button{
  width:100%;padding:15px;margin-top:18px;
  background:linear-gradient(90deg,#a87822,#f5d77c);
- color:#111;border:0;border-radius:9px;
- font-size:16px;font-weight:bold;cursor:pointer
+ border:0;border-radius:9px;font-weight:bold;font-size:16px
 }
-button:disabled{opacity:.6}
-#message{color:#ff7777;font-size:14px;margin-top:15px}
-.note{color:#888;font-size:12px;margin-top:25px}
+#message{color:#ff7777;margin-top:15px}
 </style>
 </head>
 
 <body>
-
-<div class="login-box">
+<div class="box">
  <div class="crown">♛</div>
  <h1>YOUR LUCK</h1>
- <div class="subtitle">YOUR GAME. YOUR LUCK.</div>
+ <p>YOUR GAME. YOUR LUCK.</p>
 
  <form id="loginForm">
-  <input
-   type="text"
-   id="userId"
-   placeholder="Enter User ID"
-   autocomplete="username"
-   required
-  >
+  <input id="userId" placeholder="Enter User ID"
+   autocomplete="username" required>
 
-  <input
-   type="password"
-   id="password"
+  <input id="password" type="password"
    placeholder="Enter Password"
-   autocomplete="current-password"
-   required
-  >
+   autocomplete="current-password" required>
 
-  <button type="submit" id="loginButton">LOGIN</button>
+  <button id="loginButton">LOGIN</button>
  </form>
 
  <div id="message"></div>
- <div class="note">Your account is created by the administrator.</div>
+ <p>Account provided by administrator.</p>
 </div>
 
 <script>
-const API = "https://your-luck-api.onrender.com";
-
-// Move an existing session to persistent storage.
-const oldToken = sessionStorage.getItem("yourluck_token");
-if(oldToken && !localStorage.getItem("yourluck_token")){
- localStorage.setItem("yourluck_token",oldToken);
- const oldUser=sessionStorage.getItem("yourluck_user");
- if(oldUser) localStorage.setItem("yourluck_user",oldUser);
-}
-
-// Check whether the player is already logged in.
-async function checkLogin(){
- const token=localStorage.getItem("yourluck_token");
- if(!token) return;
-
- try{
-  const response=await fetch(API+"/me",{
-   headers:{"Authorization":"Bearer "+token}
-  });
-
-  const data=await response.json();
-
-  if(response.ok && data.user){
-   if(data.user.role==="admin"){
-    location.replace("admin.html");
-   }else{
-    location.replace("player.html");
-   }
-  }else{
-   localStorage.removeItem("yourluck_token");
-   localStorage.removeItem("yourluck_user");
-  }
- }catch(error){
-  console.log("Login check unavailable:",error);
- }
-}
+const API="https://your-luck-api.onrender.com";
 
 document.getElementById("loginForm").addEventListener("submit",async function(e){
  e.preventDefault();
 
- const userId=document.getElementById("userId").value.trim();
- const password=document.getElementById("password").value;
  const button=document.getElementById("loginButton");
  const message=document.getElementById("message");
 
@@ -126,20 +73,23 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
   const response=await fetch(API+"/auth/login",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({userId,password})
+   body:JSON.stringify({
+    userId:document.getElementById("userId").value.trim(),
+    password:document.getElementById("password").value
+   })
   });
 
   const data=await response.json();
 
   if(!response.ok || !data.token || !data.user){
-   throw new Error(data.error || "Login failed. Check your details.");
+   throw new Error(data.error || "Invalid login details");
   }
 
-  localStorage.setItem("yourluck_token",data.token);
-  localStorage.setItem("yourluck_user",JSON.stringify(data.user));
+  sessionStorage.setItem("yourluck_token",data.token);
+  sessionStorage.setItem("yourluck_user",JSON.stringify(data.user));
 
-  sessionStorage.removeItem("yourluck_token");
-  sessionStorage.removeItem("yourluck_user");
+  localStorage.removeItem("yourluck_token");
+  localStorage.removeItem("yourluck_user");
 
   if(data.user.role==="admin"){
    location.replace("admin.html");
@@ -148,14 +98,11 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
   }
 
  }catch(error){
-  message.textContent=error.message || "Unable to connect. Try again.";
+  message.textContent=error.message;
   button.disabled=false;
   button.textContent="LOGIN";
  }
 });
-
-checkLogin();
 </script>
-
 </body>
 </html>

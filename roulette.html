@@ -1,831 +1,442 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YOUR LUCK - Roulette</title>
-
-<style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- padding:12px;
- background:#07110c;
- color:white;
- font-family:Arial,sans-serif;
-}
-
-header{text-align:center;padding:12px}
-
-.logo{
- font-size:32px;
- font-weight:900;
- color:#ffd36b;
- letter-spacing:4px;
-}
-
-.subtitle{
- color:#aaa;
- font-size:11px;
- letter-spacing:3px;
-}
-
-.balance{
- max-width:1200px;
- margin:12px auto;
- padding:13px;
- border:1px solid #c99b3c;
- border-radius:10px;
- text-align:center;
- background:#151d18;
- color:#ffd36b;
- font-weight:bold;
-}
-
-.layout{
- max-width:1200px;
- margin:auto;
- display:grid;
- grid-template-columns:190px minmax(0,1fr);
- gap:14px;
-}
-
-.history{
- background:#030504;
- border:2px solid #b88c35;
- border-radius:12px;
- padding:14px;
- min-height:350px;
-}
-
-.history h3{
- color:#ffd36b;
- text-align:center;
- font-size:15px;
-}
-
-.history-item{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:10px;
- margin:7px 0;
- border-radius:5px;
- background:#191d1a;
- font-weight:bold;
-}
-
-.history-number{
- width:32px;
- height:32px;
- border-radius:50%;
- display:grid;
- place-items:center;
-}
-
-.red{background:#bd1729}
-.black{background:#111;border:1px solid #555}
-.green{background:#08743d}
-
-.game{
- min-width:0;
- padding:15px;
- background:#10251a;
- border:2px solid #c99b3c;
- border-radius:14px;
-}
-
-.timer-box{
- text-align:center;
- background:#050906;
- border:1px solid #d3a64b;
- border-radius:9px;
- padding:12px;
-}
-
-.timer{
- font-size:34px;
- font-weight:900;
- color:#ffd36b;
-}
-
-.status{
- color:#aaa;
- font-size:13px;
- margin-top:5px;
-}
-
-.wheel-area{
- display:flex;
- align-items:center;
- justify-content:center;
- flex-wrap:wrap;
- gap:15px;
- padding:15px 0;
-}
-
-.wheel-box{
- width:min(270px,65vw);
- aspect-ratio:1;
-}
-
-#wheel{
- width:100%;
- height:100%;
-}
-
-.result-screen{
- width:180px;
- min-height:145px;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- background:#030504;
- border:3px solid #d4a64b;
- border-radius:12px;
- text-align:center;
- padding:12px;
-}
-
-.result-screen small{
- color:#ffd36b;
- letter-spacing:2px;
-}
-
-.result-number{
- font-size:54px;
- font-weight:900;
- margin:8px;
-}
-
-.result-color{
- color:#aaa;
- font-weight:bold;
-}
-
-.section-title{
- text-align:center;
- color:#ffd36b;
- margin:18px 0 10px;
- font-size:14px;
- letter-spacing:2px;
-}
-
-.chips{
- display:flex;
- flex-wrap:wrap;
- justify-content:center;
- gap:8px;
-}
-
-.chip{
- min-width:55px;
- height:48px;
- padding:5px;
- border-radius:50%;
- border:3px solid #e8c46e;
- background:radial-gradient(circle,#292929,#080808);
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-
-.chip.active{
- background:radial-gradient(circle,#ffe59c,#a66b13);
- color:#111;
- outline:3px solid white;
-}
-
-.selected-chip{
- text-align:center;
- color:#ffe08b;
- font-size:13px;
- margin-top:10px;
-}
-
-.numbers{
- display:grid;
- grid-template-columns:repeat(12,minmax(0,1fr));
- gap:5px;
-}
-
-.num{
- min-width:0;
- height:42px;
- border:1px solid #d6b66a;
- border-radius:4px;
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-
-.num.selected{
- outline:3px solid #ffe28a;
- box-shadow:0 0 9px #ffe28a;
- transform:scale(1.04);
-}
-
-.predictions{
- margin-top:15px;
- padding:12px;
- background:#030805;
- border:1px solid #b98d39;
- border-radius:9px;
-}
-
-.predictions h3{
- text-align:center;
- color:#ffd36b;
-}
-
-.prediction-list{
- display:flex;
- flex-wrap:wrap;
- gap:7px;
- justify-content:center;
-}
-
-.prediction{
- padding:8px 11px;
- border-radius:6px;
- background:#25352a;
- border:1px solid #c49b43;
- font-size:12px;
-}
-
-.score{
- text-align:center;
- padding:15px;
- margin-top:12px;
- background:#171b17;
- border-radius:8px;
-}
-
-.score strong{
- color:#ffd36b;
- font-size:21px;
-}
-
-.message{
- text-align:center;
- color:#ffd36b;
- min-height:30px;
- margin-top:12px;
- font-weight:bold;
-}
-
-.note{
- text-align:center;
- color:#aaa;
- font-size:11px;
- line-height:1.7;
- margin-top:15px;
-}
-
-.back{
- display:block;
- text-align:center;
- margin:20px;
- color:#ffd36b;
- text-decoration:none;
-}
-
-button:disabled{
- opacity:.45;
- cursor:not-allowed;
-}
-
-@media(max-width:650px){
- .layout{grid-template-columns:1fr}
- .history{min-height:0}
- .history-list{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:5px;
- }
- .history-item{
-  justify-content:center;
-  padding:5px;
- }
- .history-item span:last-child{display:none}
- .numbers{gap:3px}
- .num{height:36px;font-size:11px}
- .wheel-box{width:210px}
- .result-screen{width:140px;min-height:125px}
-}
-</style>
-</head>
-
-<body>
-
-<header>
- <div class="logo">YOUR LUCK</div>
- <div class="subtitle">YOUR GAME. YOUR LUCK.</div>
-</header>
-
-<div class="balance">
- 🪙 VIRTUAL COIN BALANCE:
- <span id="balance">Loading...</span>
-</div>
-
-<div class="layout">
-
- <!-- LEFT HISTORY -->
-
- <aside class="history">
-  <h3>LAST 8 RESULTS</h3>
-  <div class="history-list" id="history"></div>
- </aside>
-
- <!-- MAIN GAME -->
-
- <main class="game">
-
-  <div class="timer-box">
-   <div class="timer" id="timer">24</div>
-   <div class="status" id="status">
-    NUMBER SELECTION OPEN
-   </div>
-  </div>
-
-  <div class="wheel-area">
-
-   <div class="wheel-box">
-    <canvas id="wheel" width="600" height="600"></canvas>
-   </div>
-
-   <div class="result-screen">
-    <small>WINNING RESULT</small>
-    <div class="result-number" id="resultNumber">--</div>
-    <div class="result-color" id="resultColor">
-     WAITING
-    </div>
-   </div>
-
-  </div>
-
-  <div class="section-title">
-   SELECT PRACTICE CHIP VALUE
-  </div>
-
-  <div class="chips" id="chips"></div>
-
-  <div class="selected-chip" id="selectedChip">
-   Selected chip: 10
-  </div>
-
-  <div class="section-title">
-   SELECT MULTIPLE NUMBERS
-  </div>
-
-  <div class="numbers" id="numbers"></div>
-
-  <div class="predictions">
-   <h3>YOUR NUMBER PREDICTIONS</h3>
-   <div class="prediction-list" id="predictionList">
-    No numbers selected
-   </div>
-  </div>
-
-  <div class="score">
-   Hypothetical winning score (17.5×):<br>
-   <strong id="score">0</strong>
-  </div>
-
-  <div class="message" id="message">
-   Select a chip and your numbers!
-  </div>
-
-  <div class="note">
-   30-SECOND FREE-PLAY ROUNDS<br>
-   First 24 seconds: selection open.<br>
-   Last 6 seconds: selections locked and wheel spins.<br>
-   Practice scores do not change coin balances.
-  </div>
-
- </main>
-</div>
-
-<a href="player.html" class="back">
- ← PLAYER DASHBOARD
-</a>
-
 <script>
-const API="https://your-luck-api.onrender.com";
-const token=sessionStorage.getItem("yourluck_token");
+const API = "https://your-luck-api.onrender.com";
+const token = sessionStorage.getItem("yourluck_token");
 
-const order=[
-0,32,15,19,4,21,2,25,17,34,
-6,27,13,36,11,30,8,23,10,5,
-24,16,33,1,20,14,31,9,22,18,
-29,7,28,12,35,3,26
+const order = [
+  0,32,15,19,4,21,2,25,17,34,
+  6,27,13,36,11,30,8,23,10,5,
+  24,16,33,1,20,14,31,9,22,18,
+  29,7,28,12,35,3,26
 ];
 
-const reds=[
-1,3,5,7,9,12,14,16,18,
-19,21,23,25,27,30,32,34,36
+const reds = [
+  1,3,5,7,9,12,14,16,18,
+  19,21,23,25,27,30,32,34,36
 ];
 
-const chipValues=[
-2,5,10,50,100,500,1000,3000,5000
-];
+const chips = [2,5,10,50,100,500,1000,3000,5000];
 
-function getColor(n){
- if(n===0)return "green";
- return reds.includes(n)?"red":"black";
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+let rotation = 0;
+let selectedChip = 10;
+let predictions = {};
+let history = [];
+
+let state = "open";
+let phaseStart = 0;
+let spinStartRotation = 0;
+let targetRotation = 0;
+let winner = null;
+let lastWinner = null;
+
+const TWO_PI = Math.PI * 2;
+const SLICE = TWO_PI / 37;
+
+function getColor(n) {
+  if (n === 0) return "green";
+  return reds.includes(n) ? "red" : "black";
 }
 
-/* GAME STATE */
+/* RANDOM NUMBER */
 
-let selectedChip=10;
-let predictions={};
-let remaining=24;
-let roundState="open";
-let history=[];
-let winner=null;
-let spinStarted=0;
-let spinStartRotation=0;
-let rotation=0;
+function randomNumber() {
+  const randomArray = new Uint32Array(1);
+  crypto.getRandomValues(randomArray);
+
+  return randomArray[0] % 37;
+}
+
+function chooseWinner() {
+  let number = randomNumber();
+
+  // Prevent the immediately previous result repeating.
+  if (lastWinner !== null && number === lastWinner) {
+    number = (number + 1 + randomNumber() % 36) % 37;
+  }
+
+  lastWinner = number;
+  return number;
+}
+
+/* DRAW WHEEL */
+
+function drawWheel() {
+  const cx = 300;
+  const cy = 300;
+  const radius = 260;
+
+  ctx.clearRect(0, 0, 600, 600);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 285, 0, TWO_PI);
+  ctx.fillStyle = "#d5a642";
+  ctx.fill();
+
+  order.forEach((number, index) => {
+    const start = rotation + index * SLICE;
+    const end = start + SLICE;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, start, end);
+    ctx.closePath();
+
+    ctx.fillStyle =
+      getColor(number) === "red" ? "#c51d2d" :
+      getColor(number) === "green" ? "#087b40" : "#111";
+
+    ctx.fill();
+
+    ctx.strokeStyle = "#d8b85e";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const angle = start + SLICE / 2;
+
+    ctx.save();
+    ctx.translate(
+      cx + Math.cos(angle) * 205,
+      cy + Math.sin(angle) * 205
+    );
+    ctx.rotate(angle + Math.PI / 2);
+
+    ctx.fillStyle = "white";
+    ctx.font = "bold 19px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(number, 0, 7);
+
+    ctx.restore();
+  });
+
+  const gradient = ctx.createRadialGradient(
+    270, 270, 5, 300, 300, 100
+  );
+
+  gradient.addColorStop(0, "#ffe9a4");
+  gradient.addColorStop(0.5, "#c18b25");
+  gradient.addColorStop(1, "#59360a");
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 95, 0, TWO_PI);
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 23, 0, TWO_PI);
+  ctx.fillStyle = "#f5d17b";
+  ctx.fill();
+
+  // Fixed pointer at the top.
+  ctx.beginPath();
+  ctx.moveTo(300, 3);
+  ctx.lineTo(280, 48);
+  ctx.lineTo(320, 48);
+  ctx.closePath();
+  ctx.fillStyle = "#ffe28a";
+  ctx.fill();
+}
+
+/* MAKE WINNING NUMBER LAND UNDER POINTER */
+
+function calculateTarget(number) {
+  const index = order.indexOf(number);
+
+  const desired =
+    -Math.PI / 2 - (index + 0.5) * SLICE;
+
+  const minimumRotation = rotation + TWO_PI * 8;
+
+  const turns = Math.ceil(
+    (minimumRotation - desired) / TWO_PI
+  );
+
+  return desired + turns * TWO_PI;
+}
 
 /* CHIP BUTTONS */
 
-const chipContainer=document.getElementById("chips");
+const chipContainer = document.getElementById("chips");
+chipContainer.innerHTML = "";
 
-chipValues.forEach(value=>{
- const btn=document.createElement("button");
+chips.forEach(value => {
+  const btn = document.createElement("button");
 
- btn.className="chip"+(value===10?" active":"");
- btn.textContent=value;
+  btn.className = "chip" + (value === 10 ? " active" : "");
+  btn.textContent = value;
 
- btn.onclick=()=>{
-  if(roundState!=="open")return;
+  btn.onclick = () => {
+    if (state !== "open") return;
 
-  selectedChip=value;
+    selectedChip = value;
 
-  document.querySelectorAll(".chip")
-  .forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".chip").forEach(button => {
+      button.classList.remove("active");
+    });
 
-  btn.classList.add("active");
+    btn.classList.add("active");
 
-  document.getElementById("selectedChip").textContent=
-  "Selected chip: "+value;
- };
+    document.getElementById("selectedChip").textContent =
+      "Selected chip: " + value;
+  };
 
- chipContainer.appendChild(btn);
+  chipContainer.appendChild(btn);
 });
 
 /* NUMBER BUTTONS */
 
-const numberContainer=document.getElementById("numbers");
+const numberContainer = document.getElementById("numbers");
+numberContainer.innerHTML = "";
 
-for(let n=0;n<=36;n++){
- const btn=document.createElement("button");
+for (let n = 0; n <= 36; n++) {
+  const btn = document.createElement("button");
 
- btn.className="num "+getColor(n);
- btn.textContent=n;
+  btn.className = "num " + getColor(n);
+  btn.textContent = n;
 
- btn.onclick=()=>{
-  if(roundState!=="open"){
-   document.getElementById("message").textContent=
-   "Selections are locked!";
-   return;
-  }
+  btn.onclick = () => {
+    if (state !== "open") return;
 
-  if(predictions[n]){
-   delete predictions[n];
-  }else{
-   predictions[n]=selectedChip;
-  }
+    if (predictions[n] !== undefined) {
+      delete predictions[n];
+    } else {
+      predictions[n] = selectedChip;
+    }
 
-  updatePredictions();
- };
+    updatePredictions();
+  };
 
- numberContainer.appendChild(btn);
+  numberContainer.appendChild(btn);
 }
 
-/* UPDATE PREDICTIONS */
+/* UPDATE SELECTIONS */
 
-function updatePredictions(){
+function updatePredictions() {
+  document.querySelectorAll(".num").forEach(btn => {
+    const n = Number(btn.textContent);
 
- document.querySelectorAll(".num").forEach(btn=>{
-  const n=Number(btn.textContent);
-
-  btn.classList.toggle("selected",!!predictions[n]);
- });
-
- const list=document.getElementById("predictionList");
- list.innerHTML="";
-
- const entries=Object.entries(predictions);
-
- if(entries.length===0){
-  list.textContent="No numbers selected";
- }else{
-  entries.forEach(([number,value])=>{
-   const item=document.createElement("div");
-   item.className="prediction";
-   item.textContent=
-   number+" | Practice value: "+value;
-   list.appendChild(item);
+    btn.classList.toggle(
+      "selected",
+      predictions[n] !== undefined
+    );
   });
- }
 
- const total=entries.reduce(
-  (sum,item)=>sum+Number(item[1]),0
- );
+  const list = document.getElementById("predictionList");
+  list.innerHTML = "";
 
- document.getElementById("score").textContent=
- (total*17.5).toLocaleString("en-IN");
-}
+  const entries = Object.entries(predictions);
 
-/* WHEEL */
+  if (entries.length === 0) {
+    list.textContent = "No numbers selected";
+  } else {
+    entries.forEach(([number, value]) => {
+      const item = document.createElement("div");
+      item.className = "prediction";
+      item.textContent =
+        number + " | Practice value: " + value;
 
-const canvas=document.getElementById("wheel");
-const ctx=canvas.getContext("2d");
+      list.appendChild(item);
+    });
+  }
 
-function drawWheel(){
-
- const cx=300;
- const cy=300;
- const radius=260;
- const slice=Math.PI*2/37;
-
- ctx.clearRect(0,0,600,600);
-
- ctx.beginPath();
- ctx.arc(cx,cy,285,0,Math.PI*2);
- ctx.fillStyle="#d5a642";
- ctx.fill();
-
- order.forEach((n,i)=>{
-
-  const start=rotation+i*slice;
-  const end=start+slice;
-
-  ctx.beginPath();
-  ctx.moveTo(cx,cy);
-  ctx.arc(cx,cy,radius,start,end);
-  ctx.closePath();
-
-  ctx.fillStyle=
-   getColor(n)==="red"?"#c51d2d":
-   getColor(n)==="green"?"#087b40":"#111";
-
-  ctx.fill();
-
-  ctx.strokeStyle="#d8b85e";
-  ctx.lineWidth=2;
-  ctx.stroke();
-
-  const angle=start+slice/2;
-
-  ctx.save();
-
-  ctx.translate(
-   cx+Math.cos(angle)*205,
-   cy+Math.sin(angle)*205
+  const total = entries.reduce(
+    (sum, item) => sum + Number(item[1]), 0
   );
 
-  ctx.rotate(angle+Math.PI/2);
-
-  ctx.fillStyle="white";
-  ctx.font="bold 19px Arial";
-  ctx.textAlign="center";
-  ctx.fillText(n,0,7);
-
-  ctx.restore();
- });
-
- const gradient=ctx.createRadialGradient(
-  270,270,5,300,300,100
- );
-
- gradient.addColorStop(0,"#ffe9a4");
- gradient.addColorStop(0.5,"#c18b25");
- gradient.addColorStop(1,"#59360a");
-
- ctx.beginPath();
- ctx.arc(cx,cy,95,0,Math.PI*2);
- ctx.fillStyle=gradient;
- ctx.fill();
-
- ctx.beginPath();
- ctx.arc(cx,cy,23,0,Math.PI*2);
- ctx.fillStyle="#f5d17b";
- ctx.fill();
-
- ctx.beginPath();
- ctx.moveTo(300,3);
- ctx.lineTo(280,48);
- ctx.lineTo(320,48);
- ctx.closePath();
- ctx.fillStyle="#ffe28a";
- ctx.fill();
+  document.getElementById("score").textContent =
+    (total * 17.5).toLocaleString("en-IN");
 }
 
-drawWheel();
+/* LOCK SELECTIONS */
+
+function lockSelections() {
+  state = "spinning";
+
+  document.getElementById("status").textContent =
+    "SELECTION CLOSED - WHEEL SPINNING";
+
+  document.getElementById("message").textContent =
+    "Selections locked. Wheel spinning!";
+
+  document.querySelectorAll(".num, .chip").forEach(btn => {
+    btn.disabled = true;
+  });
+
+  winner = chooseWinner();
+
+  spinStartRotation = rotation;
+  targetRotation = calculateTarget(winner);
+
+  phaseStart = performance.now();
+}
+
+/* FINISH SPIN */
+
+function finishSpin() {
+  // Set exact final rotation to avoid animation rounding errors.
+  rotation = targetRotation;
+  drawWheel();
+
+  state = "result";
+
+  document.getElementById("resultNumber").textContent = winner;
+  document.getElementById("resultColor").textContent =
+    getColor(winner).toUpperCase();
+
+  history.unshift(winner);
+  history = history.slice(0, 8);
+
+  renderHistory();
+
+  if (predictions[winner] !== undefined) {
+    const score = predictions[winner] * 17.5;
+
+    document.getElementById("message").textContent =
+      "MATCH! Hypothetical practice score: " +
+      score.toLocaleString("en-IN");
+  } else {
+    document.getElementById("message").textContent =
+      "Winning number: " + winner;
+  }
+
+  document.getElementById("status").textContent =
+    "ROUND COMPLETED";
+}
 
 /* HISTORY */
 
-function renderHistory(){
+function renderHistory() {
+  const container = document.getElementById("history");
+  container.innerHTML = "";
 
- const container=document.getElementById("history");
- container.innerHTML="";
+  history.forEach(number => {
+    const item = document.createElement("div");
+    item.className = "history-item";
 
- if(history.length===0){
-  container.textContent="No results yet";
-  return;
- }
+    const ball = document.createElement("div");
+    ball.className = "history-number " + getColor(number);
+    ball.textContent = number;
 
- history.forEach(n=>{
-  const item=document.createElement("div");
-  item.className="history-item";
+    const label = document.createElement("span");
+    label.textContent = getColor(number).toUpperCase();
 
-  const number=document.createElement("div");
-  number.className="history-number "+getColor(n);
-  number.textContent=n;
+    item.appendChild(ball);
+    item.appendChild(label);
 
-  const label=document.createElement("span");
-  label.textContent=getColor(n).toUpperCase();
-
-  item.appendChild(number);
-  item.appendChild(label);
-  container.appendChild(item);
- });
-}
-
-/* ROUND SYSTEM */
-
-function startRound(){
- predictions={};
- remaining=24;
- roundState="open";
- winner=null;
-
- updatePredictions();
-
- document.getElementById("timer").textContent="24";
- document.getElementById("status").textContent=
- "NUMBER SELECTION OPEN";
-
- document.getElementById("message").textContent=
- "New round! Select your numbers.";
-
- document.querySelectorAll(".num,.chip").forEach(btn=>{
-  btn.disabled=false;
- });
-
-}
-
-function lockRound(){
-
- roundState="spinning";
-
- document.getElementById("status").textContent=
- "SELECTION CLOSED - WHEEL SPINNING";
-
- document.getElementById("message").textContent=
- "No more selections. Good luck!";
-
- document.querySelectorAll(".num,.chip").forEach(btn=>{
-  btn.disabled=true;
- });
-
- winner=order[Math.floor(Math.random()*37)];
-
- spinStartRotation=rotation;
- spinStarted=performance.now();
-
-}
-
-/* FINISH ROUND */
-
-function finishRound(){
-
- roundState="finished";
-
- const winnerColor=getColor(winner);
-
- document.getElementById("resultNumber").textContent=winner;
- document.getElementById("resultColor").textContent=
- winnerColor.toUpperCase();
-
- history.unshift(winner);
- history=history.slice(0,8);
-
- renderHistory();
-
- const selected=predictions[winner];
-
- if(selected!==undefined){
-  document.getElementById("message").textContent=
-  "⭐ MATCH! Hypothetical score: "+
-  (selected*17.5).toLocaleString("en-IN");
- }else{
-  document.getElementById("message").textContent=
-  "Winning number: "+winner+" | No matching prediction.";
- }
-
-}
-
-/* MAIN TIMER */
-
-let lastTick=Date.now();
-
-function gameLoop(){
-
- const now=Date.now();
-
- if(roundState==="open"){
-
-  remaining-=Math.max(0,(now-lastTick)/1000);
-
-  if(remaining<=0){
-   remaining=0;
-   document.getElementById("timer").textContent="00";
-   lockRound();
-  }else{
-   document.getElementById("timer").textContent=
-   Math.ceil(remaining);
-  }
-
- }
-
- else if(roundState==="spinning"){
-
-  const elapsed=(performance.now()-spinStarted)/1000;
-  const duration=6;
-  const progress=Math.min(elapsed/duration,1);
-
-  const ease=1-Math.pow(1-progress,4);
-
-  rotation=spinStartRotation+
-  Math.PI*2*8*ease;
-
-  drawWheel();
-
-  const timeLeft=Math.max(0,6-elapsed);
-
-  document.getElementById("timer").textContent=
-  Math.ceil(timeLeft);
-
-  if(progress>=1){
-   finishRound();
-   startRound();
-  }
-
- }
-
- lastTick=now;
-
- requestAnimationFrame(gameLoop);
-}
-
-/* LOGIN AND BALANCE */
-
-async function loadBalance(){
-
- if(!token){
-  location.href="login.html";
-  return;
- }
-
- try{
-
-  const response=await fetch(API+"/me",{
-   headers:{
-    Authorization:"Bearer "+token
-   }
+    container.appendChild(item);
   });
-
-  const data=await response.json();
-
-  if(!response.ok)throw new Error();
-
-  const user=data.user||data;
-
-  document.getElementById("balance").textContent=
-  user.coin_balance??0;
-
- }catch(e){
-
-  document.getElementById("balance").textContent=
-  "Unavailable";
-
- }
-
 }
 
-/* START */
+/* START NEW ROUND */
+
+function startRound() {
+  predictions = {};
+  winner = null;
+
+  state = "open";
+  phaseStart = performance.now();
+
+  updatePredictions();
+
+  document.getElementById("timer").textContent = "24";
+  document.getElementById("status").textContent =
+    "NUMBER SELECTION OPEN";
+
+  document.getElementById("resultNumber").textContent = "--";
+  document.getElementById("resultColor").textContent = "WAITING";
+
+  document.getElementById("message").textContent =
+    "New round! Select your numbers.";
+
+  document.querySelectorAll(".num, .chip").forEach(btn => {
+    btn.disabled = false;
+  });
+}
+
+/* GAME LOOP */
+
+function gameLoop() {
+  const now = performance.now();
+  const elapsed = (now - phaseStart) / 1000;
+
+  if (state === "open") {
+    const remaining = Math.max(0, 24 - elapsed);
+
+    document.getElementById("timer").textContent =
+      Math.ceil(remaining);
+
+    if (remaining <= 0) {
+      lockSelections();
+    }
+  }
+
+  else if (state === "spinning") {
+    const progress = Math.min(elapsed / 6, 1);
+
+    // Smooth deceleration.
+    const eased = 1 - Math.pow(1 - progress, 5);
+
+    rotation =
+      spinStartRotation +
+      (targetRotation - spinStartRotation) * eased;
+
+    drawWheel();
+
+    document.getElementById("timer").textContent =
+      Math.ceil(Math.max(0, 6 - elapsed));
+
+    if (progress >= 1) {
+      finishSpin();
+      phaseStart = performance.now();
+    }
+  }
+
+  else if (state === "result") {
+    // Briefly show the winning result.
+    if (elapsed >= 2.5) {
+      startRound();
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+/* LOAD PLAYER BALANCE */
+
+async function loadBalance() {
+  if (!token) {
+    location.href = "login.html";
+    return;
+  }
+
+  try {
+    const response = await fetch(API + "/me", {
+      headers: {
+        Authorization: "Bearer " + token
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error();
+
+    const user = data.user || data;
+
+    document.getElementById("balance").textContent =
+      user.coin_balance ?? 0;
+
+  } catch {
+    document.getElementById("balance").textContent =
+      "Unavailable";
+  }
+}
+
+/* INITIALIZE */
 
 loadBalance();
-renderHistory();
+drawWheel();
 startRound();
 requestAnimationFrame(gameLoop);
 
 </script>
-
-</body>
-</html>

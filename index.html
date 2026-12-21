@@ -2,112 +2,90 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YOUR LUCK</title>
-
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="YOUR GAME. YOUR LUCK. Free entertainment games.">
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #080808;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial,sans-serif;text-align:center
 }
-
-header {
-  padding: 22px;
-  color: #e5bd55;
-  font-size: 28px;
-  font-weight: bold;
-  border-bottom: 1px solid #8d6b25;
+#splash{
+ position:fixed;inset:0;background:#080808;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;z-index:9999;
+ animation:hide 1s ease 2.5s forwards
 }
-
-.hero { padding: 65px 15px; }
-
-h1 {
-  color: #e5bd55;
-  font-size: 42px;
+.crown{font-size:75px;color:#e8bd58}
+.logo{
+ color:#e8bd58;font-size:43px;font-weight:900;
+ letter-spacing:5px;margin:15px
 }
-
-p { color: #bbb; }
-
-.games {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
-  gap: 15px;
-  padding: 20px;
-  max-width: 750px;
-  margin: auto;
+.tagline{color:#aaa;letter-spacing:3px}
+.loader{
+ width:130px;height:3px;background:#333;
+ margin-top:35px;overflow:hidden
 }
-
-.game {
-  background: linear-gradient(145deg,#222,#101010);
-  border: 1px solid #b18a35;
-  border-radius: 14px;
-  padding: 25px 10px;
-  font-size: 18px;
-  color: white;
+.loader:after{
+ content:"";display:block;height:100%;width:40%;
+ background:#e8bd58;animation:load 2s linear infinite
 }
-
-.game span {
-  display: block;
-  font-size: 35px;
-  margin-bottom: 12px;
+@keyframes load{from{transform:translateX(-100%)}
+to{transform:translateX(350%)}}
+@keyframes hide{to{opacity:0;visibility:hidden}}
+header{padding:22px;color:#e8bd58;font-size:27px;font-weight:bold}
+.hero{padding:45px 15px}
+h1{color:#e8bd58;font-size:36px}
+p{color:#bbb}
+.btn{
+ display:inline-block;background:linear-gradient(90deg,#a87822,#f5d77c);
+ color:#111;padding:15px 35px;border-radius:30px;
+ text-decoration:none;font-weight:bold;margin-top:20px
 }
-
-.login-btn {
-  display: inline-block;
-  background: linear-gradient(90deg,#b18a35,#f5d77c);
-  color: #111;
-  padding: 15px 35px;
-  border-radius: 30px;
-  text-decoration: none;
-  font-weight: bold;
-  margin-top: 20px;
+.games{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:15px;padding:20px;max-width:650px;margin:auto
 }
-
-footer {
-  padding: 25px;
-  color: #888;
-  font-size: 12px;
+.game{
+ background:#171717;border:1px solid #b18a35;
+ border-radius:14px;padding:25px 8px;font-size:17px
 }
+.game span{display:block;font-size:35px;margin-bottom:12px}
+footer{padding:25px;color:#888;font-size:12px}
 </style>
 </head>
 
 <body>
 
+<div id="splash">
+ <div class="crown">♛</div>
+ <div class="logo">YOUR LUCK</div>
+ <div class="tagline">YOUR GAME. YOUR LUCK.</div>
+ <div class="loader"></div>
+</div>
+
 <header>👑 YOUR LUCK</header>
 
 <section class="hero">
-  <h1>YOUR GAME. YOUR LUCK.</h1>
-  <p>Welcome to your online gaming world!</p>
-  <p>Enjoy free entertainment games.</p>
-
-  <a class="login-btn" href="login.html">ENTER YOUR LUCK</a>
+ <h1>YOUR GAME. YOUR LUCK.</h1>
+ <p>Welcome to your entertainment gaming world.</p>
+ <a class="btn" href="login.html">ENTER YOUR LUCK</a>
 </section>
 
 <section class="games">
+ <a href="slot.html" style="text-decoration:none;color:white">
+ <div class="game"><span>🎰</span>Slot Machine</div></a>
 
-  <a href="slot.html" style="text-decoration:none">
-    <div class="game"><span>🎰</span>Slot Machine</div>
-  </a>
+ <a href="roulette.html" style="text-decoration:none;color:white">
+ <div class="game"><span>🎡</span>Roulette</div></a>
 
-  <a href="roulette.html" style="text-decoration:none">
-    <div class="game"><span>🎡</span>Roulette</div>
-  </a>
-
-  <div class="game"><span>🎲</span>Dice Challenge</div>
-  <div class="game"><span>🃏</span>Card Games</div>
-  <div class="game"><span>🧠</span>Memory Match</div>
-  <div class="game"><span>🔢</span>Number Puzzle</div>
-
+ <div class="game"><span>🎲</span>Dice Challenge</div>
+ <div class="game"><span>🃏</span>Card Games</div>
+ <div class="game"><span>🧠</span>Memory Match</div>
+ <div class="game"><span>🔢</span>Number Puzzle</div>
 </section>
 
 <footer>
@@ -116,11 +94,10 @@ Free entertainment games. Virtual points only.
 </footer>
 
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js")
-      .catch(error => console.error("App setup error:", error));
-  });
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+ navigator.serviceWorker.register("/service-worker.js");
+ });
 }
 </script>
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YOUR LUCK | 3D Roulette</title>
 
 <style>
@@ -11,7 +11,7 @@
 body{
  margin:0;
  padding:15px;
- background:radial-gradient(circle at top,#254b37,#06140d 75%);
+ background:radial-gradient(ellipse at top,#263b31,#07100d 75%);
  color:white;
  font-family:Arial,sans-serif;
 }
@@ -21,7 +21,7 @@ header{text-align:center;padding:15px}
  font-size:34px;
  font-weight:900;
  letter-spacing:4px;
- color:#ffd76a;
+ color:#ffd36b;
  text-shadow:0 0 18px #d69a25;
 }
 .subtitle{color:#aaa;font-size:11px;letter-spacing:3px}
@@ -41,98 +41,172 @@ header{text-align:center;padding:15px}
 .game{
  max-width:1100px;
  margin:auto;
- padding:18px;
+ padding:15px;
  border:2px solid #b98a32;
  border-radius:20px;
  background:linear-gradient(145deg,#172a20,#07100c);
+ box-shadow:0 0 35px #000;
 }
 
 .top{
  display:flex;
  align-items:center;
  justify-content:space-between;
- flex-wrap:wrap;
  gap:15px;
+ flex-wrap:wrap;
 }
 
-.info{flex:1;min-width:180px}
-.info h2{color:#ffd36b}
+.info{flex:1;min-width:150px}
+.info h2{color:#ffd36b;font-size:25px}
+.info p{color:#b8c7bb;line-height:1.6}
 
 .wheel-box{
- width:min(440px,90vw);
+ width:min(310px,75vw);
  aspect-ratio:1;
- margin:10px auto;
  position:relative;
+ margin:10px auto;
+ perspective:900px;
 }
 
-#roulette3d{
+.wheel-shadow{
+ position:absolute;
+ inset:3%;
+ border-radius:50%;
+ background:#050505;
+ box-shadow:0 15px 25px #000;
+}
+
+.wheel{
+ position:absolute;
+ inset:5%;
+ border-radius:50%;
+ border:10px ridge #d6a746;
+ background:radial-gradient(circle,#b88b32 0%,#352516 12%,#111 16%,#4a3016 85%,#d6a746 100%);
+ box-shadow:inset 0 0 25px #000,0 0 25px #d29c38;
+ transform:rotateX(12deg);
+ transition:transform 6s cubic-bezier(.12,.75,.12,1);
+}
+
+#wheelCanvas{
  width:100%;
  height:100%;
- display:block;
  border-radius:50%;
 }
 
+.ball-track{
+ position:absolute;
+ inset:12%;
+ border:2px solid #d8b75d;
+ border-radius:50%;
+ pointer-events:none;
+}
+
+.ball{
+ position:absolute;
+ width:12px;
+ height:12px;
+ left:50%;
+ top:11%;
+ margin-left:-6px;
+ border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,white,#bbb,#555);
+ box-shadow:0 0 8px white;
+ z-index:3;
+}
+
+.wheel-center{
+ position:absolute;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ width:21%;
+ aspect-ratio:1;
+ border-radius:50%;
+ background:radial-gradient(circle,#ffe08a,#93651d,#30200c);
+ border:4px ridge #ffe08a;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#261707;
+ font-weight:900;
+ font-size:12px;
+ box-shadow:0 0 15px #000;
+}
+
 .table{
- margin-top:20px;
+ margin:20px auto;
  padding:15px;
  border:5px ridge #d4a43b;
  border-radius:15px;
- background:radial-gradient(ellipse,#12633e,#064329);
+ background:radial-gradient(ellipse,#12633e,#064329 70%,#032b1b);
+ box-shadow:inset 0 0 35px #001c10,0 10px 25px #000;
 }
 
 .table-title{
  color:#f9d77c;
- text-align:center;
- letter-spacing:3px;
  font-weight:bold;
+ letter-spacing:3px;
  margin-bottom:15px;
 }
 
-.numbers{
+.number-layout{
  display:grid;
- grid-template-columns:repeat(12,minmax(0,1fr));
- gap:5px;
+ grid-template-columns:repeat(13,minmax(0,1fr));
+ gap:4px;
 }
 
 .num{
  min-width:0;
- min-height:42px;
+ min-height:48px;
  border:1px solid #e4c56e;
  border-radius:4px;
  color:white;
  font-weight:bold;
+ background:#111;
  cursor:pointer;
+ font-size:clamp(10px,2vw,15px);
 }
 
-.red{background:#bd1729}
-.black{background:#101010}
-.green{background:#08743d}
+.num.red{background:#bd1729}
+.num.black{background:#101010}
+.num.green{background:#08743d}
 
-.num.selected,.choice.selected{
+.num.selected{
  outline:3px solid #ffe28a;
- transform:scale(1.04);
+ transform:scale(1.05);
+ z-index:2;
 }
 
-.choices{
+.zero{
+ grid-column:span 1;
+ grid-row:span 3;
+}
+
+.options{
  display:grid;
  grid-template-columns:repeat(3,1fr);
  gap:8px;
  margin-top:12px;
 }
 
-.choice{
- padding:14px 5px;
+.option{
+ padding:15px 5px;
  border:2px solid #e0bd5b;
  border-radius:7px;
  color:white;
  font-weight:bold;
  cursor:pointer;
 }
+.option.red{background:#b81729}
+.option.black{background:#111}
+.option.green{background:#08743d}
+.option.selected{outline:3px solid #fff1a8}
 
 .spin{
+ display:block;
  width:100%;
  padding:17px;
- margin-top:20px;
+ margin:20px auto 10px;
  border:0;
  border-radius:10px;
  background:linear-gradient(90deg,#b47a16,#ffe28b,#b47a16);
@@ -141,15 +215,14 @@ header{text-align:center;padding:15px}
  font-weight:900;
  cursor:pointer;
 }
-
 .spin:disabled{opacity:.5}
 
 .result{
  text-align:center;
- min-height:60px;
+ min-height:65px;
  padding:15px;
  color:#ffdc7c;
- font-size:20px;
+ font-size:21px;
  font-weight:bold;
 }
 
@@ -168,10 +241,11 @@ header{text-align:center;padding:15px}
  text-decoration:none;
 }
 
-@media(max-width:500px){
- .game{padding:10px}
- .numbers{gap:3px}
- .num{min-height:34px;font-size:11px}
+@media(min-width:750px){
+ .top{flex-wrap:nowrap}
+ .wheel-box{width:310px;flex-shrink:0}
+ .info{text-align:left}
+ .game{padding:25px}
 }
 </style>
 </head>
@@ -190,27 +264,47 @@ header{text-align:center;padding:15px}
 <main class="game">
 
  <div class="top">
+
   <div class="info">
-   <h2>🎡 3D VEGAS ROULETTE</h2>
-   <p>Experience a realistic 3D roulette wheel with a moving ball and premium casino table.</p>
-   <p>Selection: <strong id="selection">Number 0</strong></p>
+   <h2>🎡 VEGAS ROULETTE</h2>
+   <p>
+    Experience the luxury of a Vegas-style roulette table.
+    Select a number or colour and spin the wheel.
+   </p>
+   <p>Selected: <strong id="selection">Number 0</strong></p>
   </div>
 
   <div class="wheel-box">
-   <canvas id="roulette3d"></canvas>
+   <div class="wheel-shadow"></div>
+
+   <div class="wheel" id="wheel">
+    <canvas id="wheelCanvas" width="700" height="700"></canvas>
+   </div>
+
+   <div class="ball-track"></div>
+   <div class="ball" id="ball"></div>
+
+   <div class="wheel-center">LUCK</div>
   </div>
+
  </div>
 
  <section class="table">
-  <div class="table-title">ROULETTE TABLE · 0–36</div>
 
-  <div class="numbers" id="numbers"></div>
+  <div class="table-title">ROULETTE TABLE • 0–36</div>
 
-  <div class="choices">
-   <button class="choice red" data-color="red">RED</button>
-   <button class="choice black" data-color="black">BLACK</button>
-   <button class="choice green" data-color="green">GREEN</button>
+  <div class="number-layout" id="numbers">
+
+   <button class="num green zero" data-number="0">0</button>
+
   </div>
+
+  <div class="options">
+   <button class="option red" data-color="red">RED</button>
+   <button class="option black" data-color="black">BLACK</button>
+   <button class="option green" data-color="green">GREEN</button>
+  </div>
+
  </section>
 
  <button class="spin" id="spin">🎡 SPIN WHEEL</button>
@@ -220,432 +314,146 @@ header{text-align:center;padding:15px}
  </div>
 
  <div class="note">
- FREE ENTERTAINMENT SIMULATION<br>
- Selections are for fun and scoring only.
- No coins are wagered or awarded.
- No real-money betting or cash prizes.
+  FREE ENTERTAINMENT SIMULATION<br>
+  Selections are for fun and scoring only.
+  No coins are wagered or awarded.
+  No real-money betting or cash prizes.
  </div>
 
 </main>
 
 <a href="player.html" class="back">← PLAYER DASHBOARD</a>
 
-<script type="module">
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-
+<script>
 const API="https://your-luck-api.onrender.com";
 const token=sessionStorage.getItem("yourluck_token");
 
-const order=[
-0,32,15,19,4,21,2,25,17,34,
-6,27,13,36,11,30,8,23,10,5,
-24,16,33,1,20,14,31,9,22,18,
-29,7,28,12,35,3,26
+const numbers=[
+ 0,32,15,19,4,21,2,25,17,34,
+ 6,27,13,36,11,30,8,23,10,5,
+ 24,16,33,1,20,14,31,9,22,18,
+ 29,7,28,12,35,3,26
 ];
 
-const reds=[
-1,3,5,7,9,12,14,16,18,
-19,21,23,25,27,30,32,34,36
+const redNumbers=[
+ 1,3,5,7,9,12,14,16,18,
+ 19,21,23,25,27,30,32,34,36
 ];
 
 function color(n){
  if(n===0)return "green";
- return reds.includes(n)?"red":"black";
+ return redNumbers.includes(n)?"red":"black";
 }
-
-/* TABLE */
 
 let selectedNumber=0;
 let selectedColor=null;
+let rotation=0;
 let spinning=false;
 
-const grid=document.getElementById("numbers");
+const canvas=document.getElementById("wheelCanvas");
+const ctx=canvas.getContext("2d");
 
-for(let n=0;n<=36;n++){
- const b=document.createElement("button");
- b.className="num "+color(n);
- b.textContent=n;
+function drawWheel(){
+ const cx=350,cy=350,r=335;
+ const slice=Math.PI*2/numbers.length;
 
- b.addEventListener("click",()=>{
-  if(spinning)return;
+ numbers.forEach((n,i)=>{
+  const start=-Math.PI/2+i*slice;
+  const end=start+slice;
 
-  selectedNumber=n;
-  selectedColor=null;
+  ctx.beginPath();
+  ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,r,start,end);
+  ctx.closePath();
 
-  document.querySelectorAll(".num,.choice")
-  .forEach(x=>x.classList.remove("selected"));
+  ctx.fillStyle=color(n)==="red"?"#bd1729":
+   color(n)==="green"?"#08743d":"#101010";
 
-  b.classList.add("selected");
+  ctx.fill();
+  ctx.strokeStyle="#d7b35d";
+  ctx.lineWidth=3;
+  ctx.stroke();
 
-  document.getElementById("selection").textContent=
-  "Number "+n;
+  const angle=start+slice/2;
+  const x=cx+Math.cos(angle)*270;
+  const y=cy+Math.sin(angle)*270;
+
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle+Math.PI/2);
+  ctx.fillStyle="white";
+  ctx.font="bold 23px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText(n,0,0);
+  ctx.restore();
  });
 
- grid.appendChild(b);
+ ctx.beginPath();
+ ctx.arc(cx,cy,75,0,Math.PI*2);
+ ctx.fillStyle="#d2a33e";
+ ctx.fill();
+ ctx.strokeStyle="#ffe18a";
+ ctx.lineWidth=8;
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(cx,cy,52,0,Math.PI*2);
+ ctx.fillStyle="#17251b";
+ ctx.fill();
+
+ ctx.fillStyle="#ffe18a";
+ ctx.font="bold 25px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("LUCK",cx,cy+9);
 }
 
-document.querySelectorAll(".choice").forEach(b=>{
- b.addEventListener("click",()=>{
+function createTable(){
+ const container=document.getElementById("numbers");
+
+ for(let n=1;n<=36;n++){
+  const button=document.createElement("button");
+
+  button.className="num "+color(n);
+  button.textContent=n;
+  button.dataset.number=n;
+
+  button.addEventListener("click",()=>{
+   if(spinning)return;
+
+   selectedNumber=n;
+   selectedColor=null;
+
+   document.querySelectorAll(".num,.option").forEach(b=>
+    b.classList.remove("selected")
+   );
+
+   button.classList.add("selected");
+   document.getElementById("selection").textContent=
+    "Number "+n;
+  });
+
+  container.appendChild(button);
+ }
+}
+
+document.querySelectorAll(".option").forEach(button=>{
+ button.addEventListener("click",()=>{
   if(spinning)return;
 
-  selectedColor=b.dataset.color;
+  selectedColor=button.dataset.color;
   selectedNumber=null;
 
-  document.querySelectorAll(".num,.choice")
-  .forEach(x=>x.classList.remove("selected"));
+  document.querySelectorAll(".num,.option").forEach(b=>
+   b.classList.remove("selected")
+  );
 
-  b.classList.add("selected");
+  button.classList.add("selected");
 
   document.getElementById("selection").textContent=
-  selectedColor.toUpperCase();
+   selectedColor.toUpperCase();
  });
 });
-
-/* 3D ENGINE */
-
-const canvas=document.getElementById("roulette3d");
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x10251a);
-
-const camera=new THREE.PerspectiveCamera(
- 38,1,0.1,100
-);
-camera.position.set(0,7.5,9);
-camera.lookAt(0,0,0);
-
-const renderer=new THREE.WebGLRenderer({
- canvas,
- antialias:true,
- alpha:false
-});
-
-renderer.setPixelRatio(
- Math.min(window.devicePixelRatio,2)
-);
-
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-
-const ambient=new THREE.HemisphereLight(
- 0xffe5bd,0x24140b,2.1
-);
-scene.add(ambient);
-
-const goldLight=new THREE.PointLight(
- 0xffc65a,85,20
-);
-goldLight.position.set(2,5,3);
-scene.add(goldLight);
-
-const whiteLight=new THREE.DirectionalLight(
- 0xffffff,2.2
-);
-whiteLight.position.set(-4,7,5);
-whiteLight.castShadow=true;
-scene.add(whiteLight);
-
-/* WOODEN BASE */
-
-const woodMaterial=new THREE.MeshStandardMaterial({
- color:0x54280f,
- roughness:0.28,
- metalness:0.18
-});
-
-const base=new THREE.Mesh(
- new THREE.CylinderGeometry(3.25,3.4,0.48,96),
- woodMaterial
-);
-base.position.y=-0.3;
-base.castShadow=true;
-base.receiveShadow=true;
-scene.add(base);
-
-/* GOLD RINGS */
-
-function torus(radius,tube,y,material){
- const mesh=new THREE.Mesh(
-  new THREE.TorusGeometry(radius,tube,12,100),
-  material
- );
- mesh.rotation.x=Math.PI/2;
- mesh.position.y=y;
- mesh.castShadow=true;
- scene.add(mesh);
- return mesh;
-}
-
-const gold=new THREE.MeshStandardMaterial({
- color:0xe7b84e,
- metalness:0.9,
- roughness:0.2
-});
-
-torus(3.05,0.12,-0.02,gold);
-torus(2.8,0.045,0.12,gold);
-torus(2.0,0.035,0.18,gold);
-
-/* ROTATING WHEEL */
-
-const wheel=new THREE.Group();
-wheel.position.y=0.2;
-scene.add(wheel);
-
-const bowl=new THREE.Mesh(
- new THREE.CylinderGeometry(2.85,2.5,0.24,96),
- new THREE.MeshStandardMaterial({
-  color:0x29221a,
-  metalness:0.65,
-  roughness:0.24
- })
-);
-bowl.position.y=0.1;
-wheel.add(bowl);
-
-/* POCKETS */
-
-const pocketMaterial=[
- new THREE.MeshStandardMaterial({
-  color:0x121212,metalness:0.5,roughness:0.3
- }),
- new THREE.MeshStandardMaterial({
-  color:0xb41424,metalness:0.35,roughness:0.3
- }),
- new THREE.MeshStandardMaterial({
-  color:0x087b40,metalness:0.3,roughness:0.3
- })
-];
-
-const segment=Math.PI*2/37;
-
-order.forEach((n,i)=>{
- const angle=i*segment;
-
- const pocket=new THREE.Mesh(
-  new THREE.BoxGeometry(0.34,0.075,0.42),
-  pocketMaterial[
-   color(n)==="red"?1:color(n)==="green"?2:0
-  ]
- );
-
- const radius=2.28;
-
- pocket.position.set(
-  Math.sin(angle)*radius,
-  0.29,
-  Math.cos(angle)*radius
- );
-
- pocket.rotation.y=angle;
- pocket.castShadow=true;
- wheel.add(pocket);
-});
-
-/* NUMBER LABELS */
-
-const labels=[];
-
-order.forEach((n,i)=>{
- const canvas2=document.createElement("canvas");
- canvas2.width=128;
- canvas2.height=128;
-
- const c=canvas2.getContext("2d");
- c.clearRect(0,0,128,128);
- c.fillStyle=color(n)==="red"?"#ff5555":
- color(n)==="green"?"#8cffaa":"#ffffff";
-
- c.font="bold 65px Arial";
- c.textAlign="center";
- c.textBaseline="middle";
- c.fillText(n,64,65);
-
- const texture=new THREE.CanvasTexture(canvas2);
-
- const sprite=new THREE.Sprite(
-  new THREE.SpriteMaterial({
-   map:texture,
-   transparent:true
-  })
- );
-
- const angle=i*segment;
- const radius=2.55;
-
- sprite.position.set(
-  Math.sin(angle)*radius,
-  0.38,
-  Math.cos(angle)*radius
- );
-
- sprite.scale.set(0.34,0.34,1);
- wheel.add(sprite);
- labels.push(sprite);
-});
-
-/* CENTER SPINDLE */
-
-const spindle=new THREE.Mesh(
- new THREE.CylinderGeometry(0.65,0.85,0.35,64),
- gold
-);
-spindle.position.y=0.34;
-wheel.add(spindle);
-
-const center=new THREE.Mesh(
- new THREE.CylinderGeometry(0.42,0.55,0.3,64),
- new THREE.MeshStandardMaterial({
-  color:0x542b12,
-  metalness:0.7,
-  roughness:0.25
- })
-);
-center.position.y=0.55;
-wheel.add(center);
-
-const topGold=new THREE.Mesh(
- new THREE.SphereGeometry(0.24,32,24),
- gold
-);
-topGold.position.y=0.76;
-wheel.add(topGold);
-
-/* ROLLING BALL */
-
-const ball=new THREE.Mesh(
- new THREE.SphereGeometry(0.105,32,32),
- new THREE.MeshStandardMaterial({
-  color:0xffffff,
-  metalness:0.65,
-  roughness:0.12
- })
-);
-
-ball.castShadow=true;
-scene.add(ball);
-
-let ballAngle=0;
-let ballRadius=2.7;
-let ballHeight=0.58;
-
-function moveBall(){
- ball.position.set(
-  Math.sin(ballAngle)*ballRadius,
-  ballHeight,
-  Math.cos(ballAngle)*ballRadius
- );
-}
-
-moveBall();
-
-/* RESPONSIVE RENDERING */
-
-function resize(){
- const width=canvas.clientWidth;
- const height=canvas.clientHeight;
-
- if(!width||!height)return;
-
- renderer.setSize(width,height,false);
- camera.aspect=width/height;
- camera.updateProjectionMatrix();
-}
-
-const observer=new ResizeObserver(resize);
-observer.observe(canvas);
-resize();
-
-/* ANIMATION */
-
-let last=0;
-let ballSpeed=0;
-let wheelSpeed=0;
-let animationActive=false;
-
-function animate(time){
- requestAnimationFrame(animate);
-
- const delta=Math.min((time-last)/1000,0.04);
- last=time;
-
- if(animationActive){
-  wheel.rotation.y+=wheelSpeed*delta;
-  ballAngle+=ballSpeed*delta;
-
-  wheelSpeed*=0.997;
-  ballSpeed*=0.997;
-
-  ballHeight=0.58+Math.sin(time*0.008)*0.035;
-  moveBall();
-
-  if(ballSpeed<0.15){
-   animationActive=false;
-  }
- }
-
- renderer.render(scene,camera);
-}
-
-requestAnimationFrame(animate);
-
-/* GAME */
-
-document.getElementById("spin").addEventListener("click",()=>{
- if(spinning)return;
-
- spinning=true;
-
- const button=document.getElementById("spin");
- const result=document.getElementById("result");
-
- button.disabled=true;
- result.textContent="🎡 WHEEL SPINNING...";
-
- const winnerIndex=Math.floor(Math.random()*37);
- const winner=order[winnerIndex];
-
- wheelSpeed=9;
- ballSpeed=-14;
- ballRadius=2.7;
- animationActive=true;
-
- const duration=6;
-
- setTimeout(()=>{
-  animationActive=false;
-
-  const slice=Math.PI*2/37;
-  const angle=winnerIndex*slice;
-
-  wheel.rotation.y=0;
-  ballAngle=-angle;
-  ballRadius=2.28;
-  ballHeight=0.4;
-  moveBall();
-
-  const winnerColor=color(winner);
-
-  let message="🎡 RESULT: "+winner+
-  " - "+winnerColor.toUpperCase();
-
-  const matched=
-   (selectedNumber!==null&&selectedNumber===winner)||
-   (selectedColor!==null&&selectedColor===winnerColor);
-
-  message+=matched?" | ⭐ MATCH!":" | TRY AGAIN!";
-
-  result.textContent=message;
-
-  button.disabled=false;
-  spinning=false;
-
- },duration*1000);
-});
-
-/* BALANCE */
 
 async function loadBalance(){
  if(!token){
@@ -660,18 +468,86 @@ async function loadBalance(){
 
   const data=await response.json();
 
-  if(!response.ok)throw new Error();
+  if(!response.ok)throw new Error("Login required");
 
   const user=data.user||data;
 
   document.getElementById("balance").textContent=
-  user.coin_balance??0;
+   user.coin_balance??0;
 
  }catch(e){
   document.getElementById("balance").textContent="Unavailable";
  }
 }
 
+document.getElementById("spin").addEventListener("click",()=>{
+ if(spinning)return;
+
+ spinning=true;
+
+ const button=document.getElementById("spin");
+ const result=document.getElementById("result");
+ const wheel=document.getElementById("wheel");
+ const ball=document.getElementById("ball");
+
+ button.disabled=true;
+ result.textContent="🎡 WHEEL SPINNING...";
+
+ const winnerIndex=Math.floor(Math.random()*numbers.length);
+ const winner=numbers[winnerIndex];
+
+ const slice=360/numbers.length;
+ const target=360-winnerIndex*slice-slice/2;
+
+ const current=rotation%360;
+ const difference=(target-current+360)%360;
+
+ rotation+=1800+difference;
+
+ wheel.style.transform=
+  "rotateX(12deg) rotate("+rotation+"deg)";
+
+ ball.animate([
+  {transform:"rotate(0deg) translateY(0)"},
+  {transform:"rotate(720deg) translateY(20px)"},
+  {transform:"rotate(1440deg) translateY(0)"}
+ ],{
+  duration:5100,
+  easing:"ease-out"
+ });
+
+ setTimeout(()=>{
+  const winnerColor=color(winner);
+
+  let message=
+   "🎡 RESULT: "+winner+" - "+winnerColor.toUpperCase();
+
+  let matched=false;
+
+  if(selectedNumber!==null && winner===selectedNumber){
+   matched=true;
+  }
+
+  if(selectedColor && winnerColor===selectedColor){
+   matched=true;
+  }
+
+  if(matched){
+   message+=" | ⭐ MATCH!";
+  }else{
+   message+=" | TRY AGAIN!";
+  }
+
+  result.textContent=message;
+
+  button.disabled=false;
+  spinning=false;
+
+ },6100);
+});
+
+drawWheel();
+createTable();
 loadBalance();
 </script>
 

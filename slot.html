@@ -1,127 +1,336 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YOUR LUCK - Slot Machine</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#090909;color:white;
- font-family:Arial;text-align:center;
+* {
+  box-sizing: border-box;
 }
-header{padding:20px;background:#171717;border-bottom:1px solid #d4af37}
-h2{color:#e5bd60}
-.container{max-width:500px;margin:35px auto;padding:20px}
-.box{
- background:#191919;border:2px solid #d4af37;
- border-radius:18px;padding:25px;
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
 }
-.balance{color:#e5bd60;font-size:24px;font-weight:bold}
-.reels{
- display:flex;justify-content:center;gap:10px;
- margin:30px 0;
+
+header {
+  color: #f5c542;
+  font-size: 30px;
+  font-weight: bold;
+  margin: 15px 0 5px;
 }
-.reel{
- background:#fff;color:#111;
- width:90px;height:100px;
- border-radius:12px;
- display:flex;align-items:center;justify-content:center;
- font-size:48px;
+
+.subtitle {
+  color: #aaa;
+  margin-bottom: 25px;
 }
-button{
- background:#d4af37;color:#111;
- border:0;border-radius:9px;
- padding:15px 30px;font-size:17px;
- font-weight:bold;cursor:pointer;
+
+.card {
+  max-width: 480px;
+  margin: auto;
+  padding: 25px 18px;
+  background: #151515;
+  border: 1px solid #b68b25;
+  border-radius: 18px;
+  box-shadow: 0 0 20px #a77b1833;
 }
-button:disabled{opacity:.5}
-#result{color:#e5bd60;font-size:23px;min-height:30px}
-.small{color:#aaa;font-size:13px}
-a{color:#e5bd60}
+
+.balance {
+  color: #f5c542;
+  font-size: 20px;
+  margin-bottom: 25px;
+}
+
+h2 {
+  color: #f5c542;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.level {
+  padding: 13px 4px;
+  background: #222;
+  color: white;
+  border: 1px solid #777;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.level.active {
+  background: #d6a72e;
+  color: black;
+  border-color: #ffe08a;
+}
+
+.reels {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.reel {
+  width: 90px;
+  height: 90px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #080808;
+  border: 2px solid #d6a72e;
+  border-radius: 12px;
+  font-size: 43px;
+}
+
+button {
+  font-size: 16px;
+}
+
+#playBtn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(90deg, #b88620, #ffe08a);
+  color: black;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#playBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#result {
+  min-height: 35px;
+  margin: 20px 0;
+  color: #f5c542;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.note {
+  color: #999;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 20px;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 20px;
+  color: #f5c542;
+  text-decoration: none;
+}
 </style>
 </head>
-<body><header>
-<h2>YOUR LUCK 🎰</h2>
-<small>YOUR GAME. YOUR LUCK.</small>
-</header><div class="container">
-<div class="box"><h2>🎰 SLOT MACHINE</h2><p>YOUR VIRTUAL COINS</p>
-<div class="balance" id="balance">Loading...</div><div class="reels">
-<div class="reel" id="r1">🍒</div>
-<div class="reel" id="r2">⭐</div>
-<div class="reel" id="r3">🍋</div>
-</div><button id="spin" onclick="spin()">SPIN FREE</button>
 
-<p id="result">Ready to play?</p><p class="small">
-Free entertainment game. Spins do not deduct coins.
-No cash prizes or withdrawals.
-</p><p><a href="player.html">← Back to Dashboard</a></p></div>
-</div><script>
-const API="https://your-luck-api.onrender.com";
-const token=sessionStorage.getItem("yourluck_token");
+<body>
 
-const symbols=["🍒","🍋","⭐","🍇","💎","🔔"];
+<header>YOUR LUCK</header>
+<div class="subtitle">YOUR GAME. YOUR LUCK.</div>
 
-async function loadBalance(){
- if(!token){
-  location.href="login.html";
-  return;
- }
- try{
-  const response=await fetch(API+"/me",{
-   headers:{"Authorization":"Bearer "+token}
+<div class="card">
+
+  <div class="balance">
+    🪙 Your Coins: <span id="balance">Loading...</span>
+  </div>
+
+  <h2>🎰 SLOT MACHINE</h2>
+
+  <p>Select Your Free-Play Level</p>
+
+  <div class="levels">
+    <button class="level active" data-level="10">10</button>
+    <button class="level" data-level="50">50</button>
+    <button class="level" data-level="100">100</button>
+    <button class="level" data-level="500">500</button>
+  </div>
+
+  <p id="selectedLevel">Selected Level: 10</p>
+
+  <div class="reels">
+    <div class="reel" id="reel1">🍒</div>
+    <div class="reel" id="reel2">⭐</div>
+    <div class="reel" id="reel3">💎</div>
+  </div>
+
+  <button id="playBtn">🎰 PLAY FREE ROUND</button>
+
+  <div id="result">Ready to Play!</div>
+
+  <div class="note">
+    FREE ENTERTAINMENT GAME<br>
+    Levels are for fun only. No coins are spent or awarded.
+    No real-money betting or cash prizes.
+  </div>
+
+</div>
+
+<a href="player.html" class="back">← Back to Dashboard</a>
+
+<script>
+const API = "https://your-luck-api.onrender.com";
+
+const token = sessionStorage.getItem("yourluck_token");
+
+const balanceElement = document.getElementById("balance");
+const resultElement = document.getElementById("result");
+const playButton = document.getElementById("playBtn");
+
+let selectedLevel = 10;
+let spinning = false;
+
+const symbols = ["🍒", "🍋", "🍇", "⭐", "💎", "🔔", "7️⃣"];
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token,
+      ...(options.headers || {})
+    }
   });
-  const data=await response.json();
-  if(!response.ok) throw new Error("Login expired");
-  if(data.user.role!=="member"){
-   location.href="admin.html";
-   return;
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong");
   }
-  document.getElementById("balance").textContent=
-   Number(data.user.coin_balance).toLocaleString()+" 🪙";
- }catch(error){
-  document.getElementById("balance").textContent=error.message;
- }
+
+  return data;
 }
 
-function spin(){
- const button=document.getElementById("spin");
- const result=document.getElementById("result");
-
- button.disabled=true;
- result.textContent="Spinning...";
-
- let count=0;
-
- const timer=setInterval(()=>{
-  document.getElementById("r1").textContent=
-   symbols[Math.floor(Math.random()*symbols.length)];
-  document.getElementById("r2").textContent=
-   symbols[Math.floor(Math.random()*symbols.length)];
-  document.getElementById("r3").textContent=
-   symbols[Math.floor(Math.random()*symbols.length)];
-
-  count++;
-
-  if(count>=15){
-   clearInterval(timer);
-
-   const a=document.getElementById("r1").textContent;
-   const b=document.getElementById("r2").textContent;
-   const c=document.getElementById("r3").textContent;
-
-   if(a===b&&b===c){
-    result.textContent="🎉 JACKPOT! AMAZING MATCH!";
-   }else if(a===b||b===c||a===c){
-    result.textContent="⭐ NICE MATCH!";
-   }else{
-    result.textContent="TRY AGAIN! 😊";
-   }
-
-   button.disabled=false;
+async function loadBalance() {
+  if (!token) {
+    window.location.href = "login.html";
+    return;
   }
- },100);
+
+  try {
+    const data = await apiRequest("/me");
+    const user = data.user || data;
+
+    balanceElement.textContent = user.coin_balance ?? 0;
+  } catch (error) {
+    balanceElement.textContent = "Error";
+    resultElement.textContent = error.message;
+  }
 }
+
+document.querySelectorAll(".level").forEach(button => {
+  button.addEventListener("click", () => {
+    if (spinning) return;
+
+    document.querySelectorAll(".level").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    selectedLevel = Number(button.dataset.level);
+
+    document.getElementById("selectedLevel").textContent =
+      "Selected Level: " + selectedLevel;
+
+    resultElement.textContent = "Level selected. Ready to play!";
+  });
+});
+
+function spinReels() {
+  return new Promise(resolve => {
+    let count = 0;
+
+    const timer = setInterval(() => {
+      document.getElementById("reel1").textContent =
+        symbols[Math.floor(Math.random() * symbols.length)];
+
+      document.getElementById("reel2").textContent =
+        symbols[Math.floor(Math.random() * symbols.length)];
+
+      document.getElementById("reel3").textContent =
+        symbols[Math.floor(Math.random() * symbols.length)];
+
+      count++;
+
+      if (count >= 20) {
+        clearInterval(timer);
+
+        const finalSymbols = [
+          symbols[Math.floor(Math.random() * symbols.length)],
+          symbols[Math.floor(Math.random() * symbols.length)],
+          symbols[Math.floor(Math.random() * symbols.length)]
+        ];
+
+        document.getElementById("reel1").textContent = finalSymbols[0];
+        document.getElementById("reel2").textContent = finalSymbols[1];
+        document.getElementById("reel3").textContent = finalSymbols[2];
+
+        if (finalSymbols[0] === finalSymbols[1] &&
+            finalSymbols[1] === finalSymbols[2]) {
+          resultElement.textContent = "🎉 AMAZING MATCH!";
+        } else if (
+          finalSymbols[0] === finalSymbols[1] ||
+          finalSymbols[1] === finalSymbols[2] ||
+          finalSymbols[0] === finalSymbols[2]
+        ) {
+          resultElement.textContent = "⭐ NICE MATCH!";
+        } else {
+          resultElement.textContent = "🎰 TRY AGAIN!";
+        }
+
+        resolve();
+      }
+    }, 100);
+  });
+}
+
+playButton.addEventListener("click", async () => {
+  if (spinning) return;
+
+  spinning = true;
+  playButton.disabled = true;
+  resultElement.textContent = "Starting free round...";
+
+  try {
+    await apiRequest("/games/slot/play", {
+      method: "POST",
+      body: JSON.stringify({
+        level: selectedLevel
+      })
+    });
+
+    resultElement.textContent = "🎰 Spinning...";
+
+    await spinReels();
+
+    await loadBalance();
+
+  } catch (error) {
+    resultElement.textContent = error.message;
+  }
+
+  spinning = false;
+  playButton.disabled = false;
+});
 
 loadBalance();
-</script></body>
+</script>
+
+</body>
 </html>

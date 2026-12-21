@@ -3,138 +3,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YOUR LUCK - Slot Machine</title>
+<title>YOUR LUCK | Vegas Slots</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:radial-gradient(circle at top,#25204b,#090911 65%);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ min-height:100vh;
+ padding:20px 12px;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #080808;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 20px;
+header{
+ font-size:34px;
+ font-weight:900;
+ letter-spacing:4px;
+ color:#ffd76a;
+ text-shadow:0 0 18px #ffb700;
+ margin:15px 0 5px;
 }
 
-header {
-  color: #f5c542;
-  font-size: 30px;
-  font-weight: bold;
-  margin: 15px 0 5px;
+.subtitle{
+ color:#aaa;
+ letter-spacing:3px;
+ font-size:11px;
 }
 
-.subtitle {
-  color: #aaa;
-  margin-bottom: 25px;
+.panel{
+ max-width:480px;
+ margin:25px auto;
+ padding:22px 15px;
+ border:2px solid #d6a52c;
+ border-radius:20px;
+ background:linear-gradient(145deg,#19192a,#090910);
+ box-shadow:0 0 30px #a56aff44;
 }
 
-.card {
-  max-width: 480px;
-  margin: auto;
-  padding: 25px 18px;
-  background: #151515;
-  border: 1px solid #b68b25;
-  border-radius: 18px;
-  box-shadow: 0 0 20px #a77b1833;
+.balance{
+ background:#080808;
+ padding:15px;
+ border-radius:12px;
+ border:1px solid #d6a52c;
+ color:#ffd76a;
+ font-size:20px;
+ font-weight:bold;
 }
 
-.balance {
-  color: #f5c542;
-  font-size: 20px;
-  margin-bottom: 25px;
+h2{
+ color:#ffd76a;
+ margin-top:25px;
 }
 
-h2 {
-  color: #f5c542;
+.machine{
+ padding:20px 10px;
+ margin:20px 0;
+ background:linear-gradient(145deg,#4b267c,#17152e);
+ border:3px solid #ffcf55;
+ border-radius:20px;
+ box-shadow:inset 0 0 25px #000,0 0 20px #a55cff;
 }
 
-.levels {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 20px 0;
+.reels{
+ display:flex;
+ justify-content:center;
+ gap:9px;
 }
 
-.level {
-  padding: 13px 4px;
-  background: #222;
-  color: white;
-  border: 1px solid #777;
-  border-radius: 9px;
-  font-weight: bold;
-  cursor: pointer;
+.reel{
+ width:29%;
+ height:100px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(#fff,#ddd,#aaa);
+ border:4px solid #ffcf55;
+ border-radius:13px;
+ color:#111;
+ font-size:48px;
+ box-shadow:inset 0 0 15px #555,0 0 12px #ffcf55;
 }
 
-.level.active {
-  background: #d6a72e;
-  color: black;
-  border-color: #ffe08a;
+.reel.spinning{
+ animation:shake .12s infinite;
 }
 
-.reels {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 25px 0;
+@keyframes shake{
+ 0%{transform:translateY(-3px)}
+ 50%{transform:translateY(3px)}
+ 100%{transform:translateY(-3px)}
 }
 
-.reel {
-  width: 90px;
-  height: 90px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #080808;
-  border: 2px solid #d6a72e;
-  border-radius: 12px;
-  font-size: 43px;
+.levels{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:8px;
+ margin:15px 0;
 }
 
-button {
-  font-size: 16px;
+.level{
+ padding:13px 2px;
+ border-radius:9px;
+ background:#242238;
+ color:white;
+ border:1px solid #777;
+ font-weight:bold;
+ cursor:pointer;
 }
 
-#playBtn {
-  width: 100%;
-  padding: 15px;
-  background: linear-gradient(90deg, #b88620, #ffe08a);
-  color: black;
-  border: none;
-  border-radius: 10px;
-  font-weight: bold;
-  font-size: 18px;
-  cursor: pointer;
+.level.active{
+ background:#ffd05b;
+ color:#111;
+ border-color:white;
 }
 
-#playBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.play{
+ width:100%;
+ padding:17px;
+ margin-top:15px;
+ border:0;
+ border-radius:12px;
+ background:linear-gradient(90deg,#ff9d00,#ffe17a);
+ color:#17100a;
+ font-size:19px;
+ font-weight:900;
+ cursor:pointer;
+ box-shadow:0 0 20px #ffb00077;
 }
 
-#result {
-  min-height: 35px;
-  margin: 20px 0;
-  color: #f5c542;
-  font-size: 19px;
-  font-weight: bold;
+.play:disabled{
+ opacity:.5;
 }
 
-.note {
-  color: #999;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-top: 20px;
+#result{
+ min-height:45px;
+ margin:20px 0 5px;
+ font-size:20px;
+ font-weight:bold;
+ color:#ffd76a;
 }
 
-.back {
-  display: inline-block;
-  margin-top: 20px;
-  color: #f5c542;
-  text-decoration: none;
+.small{
+ color:#999;
+ font-size:12px;
+ line-height:1.7;
+}
+
+.back{
+ display:inline-block;
+ color:#ffd76a;
+ text-decoration:none;
+ margin:15px;
+}
+
+.sound{
+ background:#29243c;
+ color:#ffd76a;
+ border:1px solid #d6a52c;
+ border-radius:8px;
+ padding:10px 15px;
+ cursor:pointer;
 }
 </style>
 </head>
@@ -144,189 +175,224 @@ button {
 <header>YOUR LUCK</header>
 <div class="subtitle">YOUR GAME. YOUR LUCK.</div>
 
-<div class="card">
+<div class="panel">
 
-  <div class="balance">
-    🪙 Your Coins: <span id="balance">Loading...</span>
-  </div>
+ <div class="balance">
+  🪙 VIRTUAL COINS:
+  <span id="balance">Loading...</span>
+ </div>
 
-  <h2>🎰 SLOT MACHINE</h2>
+ <h2>🎰 VEGAS SLOT MACHINE</h2>
 
-  <p>Select Your Free-Play Level</p>
+ <p>Select Game Level</p>
 
-  <div class="levels">
-    <button class="level active" data-level="10">10</button>
-    <button class="level" data-level="50">50</button>
-    <button class="level" data-level="100">100</button>
-    <button class="level" data-level="500">500</button>
-  </div>
+ <div class="levels">
+  <button class="level active" data-level="10">LEVEL 10</button>
+  <button class="level" data-level="50">LEVEL 50</button>
+  <button class="level" data-level="100">LEVEL 100</button>
+  <button class="level" data-level="500">LEVEL 500</button>
+ </div>
 
-  <p id="selectedLevel">Selected Level: 10</p>
-
+ <div class="machine">
   <div class="reels">
-    <div class="reel" id="reel1">🍒</div>
-    <div class="reel" id="reel2">⭐</div>
-    <div class="reel" id="reel3">💎</div>
+   <div class="reel" id="r1">🍒</div>
+   <div class="reel" id="r2">💎</div>
+   <div class="reel" id="r3">7️⃣</div>
   </div>
+ </div>
 
-  <button id="playBtn">🎰 PLAY FREE ROUND</button>
+ <button class="play" id="play">🎰 SPIN NOW</button>
 
-  <div id="result">Ready to Play!</div>
+ <div id="result">WELCOME TO YOUR LUCK!</div>
 
-  <div class="note">
-    FREE ENTERTAINMENT GAME<br>
-    Levels are for fun only. No coins are spent or awarded.
-    No real-money betting or cash prizes.
-  </div>
+ <button class="sound" id="sound">🔊 SOUND ON</button>
+
+ <p class="small">
+  Free entertainment simulation.<br>
+  Levels are for fun and do not spend or award coins.
+  No real-money betting or cash prizes.
+ </p>
 
 </div>
 
-<a href="player.html" class="back">← Back to Dashboard</a>
+<a href="player.html" class="back">← PLAYER DASHBOARD</a>
 
 <script>
-const API = "https://your-luck-api.onrender.com";
+const API="https://your-luck-api.onrender.com";
+const token=sessionStorage.getItem("yourluck_token");
 
-const token = sessionStorage.getItem("yourluck_token");
+const symbols=["🍒","🍋","🍇","⭐","💎","🔔","7️⃣"];
 
-const balanceElement = document.getElementById("balance");
-const resultElement = document.getElementById("result");
-const playButton = document.getElementById("playBtn");
+let level=10;
+let spinning=false;
+let soundOn=true;
+let audio;
 
-let selectedLevel = 10;
-let spinning = false;
+const balance=document.getElementById("balance");
+const result=document.getElementById("result");
+const play=document.getElementById("play");
 
-const symbols = ["🍒", "🍋", "🍇", "⭐", "💎", "🔔", "7️⃣"];
-
-async function apiRequest(path, options = {}) {
-  const response = await fetch(API + path, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
-      ...(options.headers || {})
-    }
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || "Something went wrong");
+async function request(path,options={}){
+ const response=await fetch(API+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token,
+   ...(options.headers||{})
   }
+ });
 
-  return data;
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.error||"Request failed");
+ }
+
+ return data;
 }
 
-async function loadBalance() {
-  if (!token) {
-    window.location.href = "login.html";
-    return;
-  }
+async function loadBalance(){
+ if(!token){
+  location.href="login.html";
+  return;
+ }
 
-  try {
-    const data = await apiRequest("/me");
-    const user = data.user || data;
-
-    balanceElement.textContent = user.coin_balance ?? 0;
-  } catch (error) {
-    balanceElement.textContent = "Error";
-    resultElement.textContent = error.message;
-  }
+ try{
+  const data=await request("/me");
+  const user=data.user||data;
+  balance.textContent=user.coin_balance??0;
+ }catch(error){
+  balance.textContent="Unavailable";
+  result.textContent=error.message;
+ }
 }
 
-document.querySelectorAll(".level").forEach(button => {
-  button.addEventListener("click", () => {
-    if (spinning) return;
+function beep(frequency=500,duration=.1){
+ if(!soundOn)return;
 
-    document.querySelectorAll(".level").forEach(b => {
-      b.classList.remove("active");
-    });
+ try{
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
 
-    button.classList.add("active");
+  const oscillator=audio.createOscillator();
+  const gain=audio.createGain();
 
-    selectedLevel = Number(button.dataset.level);
+  oscillator.frequency.value=frequency;
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
 
-    document.getElementById("selectedLevel").textContent =
-      "Selected Level: " + selectedLevel;
+  gain.gain.setValueAtTime(.08,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+   .001,audio.currentTime+duration
+  );
 
-    resultElement.textContent = "Level selected. Ready to play!";
-  });
+  oscillator.start();
+  oscillator.stop(audio.currentTime+duration);
+ }catch(e){}
+}
+
+document.querySelectorAll(".level").forEach(button=>{
+ button.addEventListener("click",()=>{
+  if(spinning)return;
+
+  document.querySelectorAll(".level").forEach(b=>
+   b.classList.remove("active")
+  );
+
+  button.classList.add("active");
+  level=Number(button.dataset.level);
+
+  result.textContent="LEVEL "+level+" SELECTED!";
+  beep(600);
+ });
 });
 
-function spinReels() {
-  return new Promise(resolve => {
-    let count = 0;
+document.getElementById("sound").addEventListener("click",()=>{
+ soundOn=!soundOn;
 
-    const timer = setInterval(() => {
-      document.getElementById("reel1").textContent =
-        symbols[Math.floor(Math.random() * symbols.length)];
+ document.getElementById("sound").textContent=
+ soundOn?"🔊 SOUND ON":"🔇 SOUND OFF";
+});
 
-      document.getElementById("reel2").textContent =
-        symbols[Math.floor(Math.random() * symbols.length)];
+function spin(){
+ return new Promise(resolve=>{
+  const reels=[
+   document.getElementById("r1"),
+   document.getElementById("r2"),
+   document.getElementById("r3")
+  ];
 
-      document.getElementById("reel3").textContent =
-        symbols[Math.floor(Math.random() * symbols.length)];
+  reels.forEach(r=>r.classList.add("spinning"));
 
-      count++;
+  let count=0;
 
-      if (count >= 20) {
-        clearInterval(timer);
+  const timer=setInterval(()=>{
+   reels.forEach(r=>{
+    r.textContent=symbols[
+     Math.floor(Math.random()*symbols.length)
+    ];
+   });
 
-        const finalSymbols = [
-          symbols[Math.floor(Math.random() * symbols.length)],
-          symbols[Math.floor(Math.random() * symbols.length)],
-          symbols[Math.floor(Math.random() * symbols.length)]
-        ];
+   beep(350,.04);
+   count++;
 
-        document.getElementById("reel1").textContent = finalSymbols[0];
-        document.getElementById("reel2").textContent = finalSymbols[1];
-        document.getElementById("reel3").textContent = finalSymbols[2];
+   if(count>=24){
+    clearInterval(timer);
 
-        if (finalSymbols[0] === finalSymbols[1] &&
-            finalSymbols[1] === finalSymbols[2]) {
-          resultElement.textContent = "🎉 AMAZING MATCH!";
-        } else if (
-          finalSymbols[0] === finalSymbols[1] ||
-          finalSymbols[1] === finalSymbols[2] ||
-          finalSymbols[0] === finalSymbols[2]
-        ) {
-          resultElement.textContent = "⭐ NICE MATCH!";
-        } else {
-          resultElement.textContent = "🎰 TRY AGAIN!";
-        }
+    const final=[
+     symbols[Math.floor(Math.random()*symbols.length)],
+     symbols[Math.floor(Math.random()*symbols.length)],
+     symbols[Math.floor(Math.random()*symbols.length)]
+    ];
 
-        resolve();
-      }
-    }, 100);
-  });
-}
-
-playButton.addEventListener("click", async () => {
-  if (spinning) return;
-
-  spinning = true;
-  playButton.disabled = true;
-  resultElement.textContent = "Starting free round...";
-
-  try {
-    await apiRequest("/games/slot/play", {
-      method: "POST",
-      body: JSON.stringify({
-        level: selectedLevel
-      })
+    reels.forEach((r,i)=>{
+     r.textContent=final[i];
+     r.classList.remove("spinning");
     });
 
-    resultElement.textContent = "🎰 Spinning...";
+    if(final[0]===final[1]&&final[1]===final[2]){
+     result.textContent="🎉 JACKPOT MATCH!";
+     beep(900,.4);
+    }else if(
+     final[0]===final[1]||
+     final[1]===final[2]||
+     final[0]===final[2]
+    ){
+     result.textContent="⭐ GREAT MATCH!";
+     beep(700,.2);
+    }else{
+     result.textContent="🎰 NO MATCH - TRY AGAIN!";
+     beep(250,.2);
+    }
 
-    await spinReels();
+    resolve();
+   }
+  },110);
+ });
+}
 
-    await loadBalance();
+play.addEventListener("click",async()=>{
+ if(spinning)return;
 
-  } catch (error) {
-    resultElement.textContent = error.message;
-  }
+ spinning=true;
+ play.disabled=true;
+ result.textContent="CONNECTING TO GAME...";
 
-  spinning = false;
-  playButton.disabled = false;
+ try{
+  await request("/games/slot/play",{
+   method:"POST",
+   body:JSON.stringify({level})
+  });
+
+  result.textContent="🎰 GOOD LUCK!";
+  await spin();
+  await loadBalance();
+
+ }catch(error){
+  result.textContent="ERROR: "+error.message;
+ }
+
+ spinning=false;
+ play.disabled=false;
 });
 
 loadBalance();

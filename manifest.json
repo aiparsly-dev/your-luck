@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "YOUR LUCK",
+  "short_name": "YOUR LUCK",
+  "description": "YOUR GAME. YOUR LUCK.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

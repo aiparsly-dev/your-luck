@@ -85,9 +85,11 @@ document.getElementById("loginForm")
     sessionStorage.setItem("yourluck_token", data.token);
     sessionStorage.setItem("yourluck_user", JSON.stringify(data.user));
 
-    message.textContent =
-      "Login successful! Welcome " + data.user.displayName +
-      " (" + data.user.role + ").";
+    if (data.user.role === "admin") {
+  window.location.href = "admin.html";
+} else {
+  window.location.href = "player.html";
+}
 
   } catch (error) {
     message.textContent = error.message;

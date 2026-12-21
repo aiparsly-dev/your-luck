@@ -4,19 +4,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YOUR LUCK - Player Dashboard</title><style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  background:#090909;
  color:white;
  font-family:Arial,sans-serif;
 }
+
 header{
  padding:22px;
  background:#171717;
  border-bottom:1px solid #d4af37;
 }
-header h2{color:#e5bd60;margin:0}
-main{max-width:900px;margin:auto;padding:20px}
+
+header h2{
+ color:#e5bd60;
+ margin:0;
+}
+
+main{
+ max-width:900px;
+ margin:auto;
+ padding:20px;
+}
+
 .card{
  background:#171717;
  border:1px solid #735c2e;
@@ -24,17 +36,21 @@ main{max-width:900px;margin:auto;padding:20px}
  padding:22px;
  margin:20px 0;
 }
+
 h3{color:#e5bd60}
+
 .balance{
  font-size:36px;
  color:#e5bd60;
  font-weight:bold;
 }
+
 .games{
  display:grid;
  grid-template-columns:repeat(2,1fr);
  gap:12px;
 }
+
 .game{
  background:#242424;
  border:1px solid #70592e;
@@ -44,12 +60,25 @@ h3{color:#e5bd60}
  color:white;
  text-decoration:none;
  font-size:17px;
+ transition:0.2s;
 }
+
+.game:hover{
+ background:#3a3020;
+ border-color:#e5bd60;
+ transform:translateY(-3px);
+}
+
 .game span{
  display:block;
  font-size:35px;
  margin-bottom:10px;
 }
+
+.game small{
+ color:#e5bd60;
+}
+
 button{
  background:#d4af37;
  color:#111;
@@ -59,7 +88,15 @@ button{
  font-weight:bold;
  cursor:pointer;
 }
+
 #status{color:#e5bd60}
+
+.note{
+ color:#aaa;
+ font-size:13px;
+ line-height:1.5;
+}
+
 @media(max-width:450px){
  .games{grid-template-columns:1fr}
 }
@@ -67,54 +104,54 @@ button{
 <h2>YOUR LUCK 🎮</h2>
 <small>YOUR GAME. YOUR LUCK.</small>
 </header><main><div class="card">
-<h3>Welcome, <span id="playerName">Player</span>!</h3>
-<p>Your virtual coin balance:</p>
-<div class="balance">
+<h3>Welcome, <span id="playerName">Player</span>!</h3><p>Your virtual coin balance:</p><div class="balance">
 🪙 <span id="coinBalance">Loading...</span>
-</div>
-<p>Free entertainment points only.</p>
-<button onclick="loadAccount()">REFRESH BALANCE</button>
-</div><div class="card">
-<h3>🎮 Available Games</h3><div class="games"><a class="game" href="slot.html">
+</div><p class="note">Free entertainment points only.</p><button onclick="loadAccount()">REFRESH BALANCE</button>
+
+</div><div class="card"><h3>🎮 Available Games</h3><div class="games"><a class="game" href="slot.html">
 <span>🎰</span>
 Slot Machine
-</a><div class="game">
+<small>Play Now</small>
+</a><a class="game" href="roulette.html">
 <span>🎡</span>
-Lucky Wheel
-<br><small>Coming Soon</small>
-</div><div class="game">
+Roulette
+<small>Play Now</small>
+</a><div class="game">
 <span>🎲</span>
 Dice Challenge
-<br><small>Coming Soon</small>
+<small>Coming Soon</small>
 </div><div class="game">
 <span>🃏</span>
 Card Games
-<br><small>Coming Soon</small>
+<small>Coming Soon</small>
 </div><div class="game">
 <span>🧠</span>
 Memory Match
-<br><small>Coming Soon</small>
+<small>Coming Soon</small>
 </div><div class="game">
 <span>🔢</span>
 Number Puzzle
-<br><small>Coming Soon</small>
+<small>Coming Soon</small>
 </div></div>
-</div><div class="card">
-<h3>👤 Account Information</h3>
-<p>User ID: <span id="userId">Loading...</span></p>
-<p>Account Status: Active</p>
-<p id="status"></p>
-</div><div class="card">
+</div><div class="card"><h3>👤 Account Information</h3><p>User ID: <span id="userId">Loading...</span></p><p>Account Status: Active</p><p id="status"></p></div><div class="card">
 <button onclick="logout()">LOGOUT</button>
-</div></main><script>
+</div><p class="note">
+YOUR LUCK is a free entertainment platform.
+Virtual points are for entertainment and progression only.
+No wagering, cash prizes or withdrawals.
+</p></main><script>
 
 const API="https://your-luck-api.onrender.com";
+
 const token=sessionStorage.getItem("yourluck_token");
 
 function logout(){
+
  sessionStorage.removeItem("yourluck_token");
  sessionStorage.removeItem("yourluck_user");
+
  window.location.href="login.html";
+
 }
 
 async function loadAccount(){
@@ -125,6 +162,7 @@ async function loadAccount(){
  }
 
  const status=document.getElementById("status");
+
  status.textContent="Loading account...";
 
  try{
@@ -164,7 +202,9 @@ async function loadAccount(){
   if(error.message==="Login expired"){
    logout();
   }
+
  }
+
 }
 
 loadAccount();

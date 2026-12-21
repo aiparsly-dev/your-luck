@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOUR LUCK - Slot Machine</title>
+<style>
+body {
+  margin:0;
+  background:#090909;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+h1 {color:#e5bd55;margin-top:35px}
+.machine {
+  max-width:380px;
+  margin:35px auto;
+  padding:25px;
+  border:2px solid #d6aa42;
+  border-radius:20px;
+  background:#181818;
+}
+.reels {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin:25px 0;
+}
+.reel {
+  background:#fff;
+  color:#111;
+  font-size:48px;
+  width:85px;
+  height:85px;
+  line-height:85px;
+  border-radius:12px;
+}
+button {
+  background:#d6aa42;
+  color:#111;
+  border:0;
+  padding:15px 35px;
+  border-radius:10px;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#result {color:#e5bd55;font-size:20px}
+a {color:#e5bd55}
+</style>
+</head>
+<body>
+
+<h1>👑 YOUR LUCK</h1>
+<h2>🎰 SLOT MACHINE</h2>
+
+<div class="machine">
+  <p>Try your luck!</p>
+
+  <div class="reels">
+    <div class="reel" id="r1">🍒</div>
+    <div class="reel" id="r2">⭐</div>
+    <div class="reel" id="r3">7️⃣</div>
+  </div>
+
+  <button id="spin">SPIN</button>
+  <h3 id="result">Ready to play?</h3>
+  <p>Free entertainment game · No betting</p>
+</div>
+
+<p><a href="index.html">← Back to Home</a></p>
+
+<script>
+const symbols = ["🍒","⭐","🍋","🔔","7️⃣","💎"];
+const spinButton = document.getElementById("spin");
+
+spinButton.addEventListener("click", function() {
+  spinButton.disabled = true;
+  document.getElementById("result").textContent = "Spinning...";
+
+  let count = 0;
+  const timer = setInterval(() => {
+    document.getElementById("r1").textContent =
+      symbols[Math.floor(Math.random()*symbols.length)];
+    document.getElementById("r2").textContent =
+      symbols[Math.floor(Math.random()*symbols.length)];
+    document.getElementById("r3").textContent =
+      symbols[Math.floor(Math.random()*symbols.length)];
+
+    count++;
+
+    if(count >= 15) {
+      clearInterval(timer);
+
+      const a = document.getElementById("r1").textContent;
+      const b = document.getElementById("r2").textContent;
+      const c = document.getElementById("r3").textContent;
+
+      document.getElementById("result").textContent =
+        a === b && b === c ? "🎉 JACKPOT!" :
+        a === b || b === c || a === c ? "✨ NICE MATCH!" :
+        "TRY AGAIN!";
+
+      spinButton.disabled = false;
+    }
+  },100);
+});
+</script>
+
+</body>
+</html>

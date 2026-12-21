@@ -1,19 +1,26 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>YOUR LUCK</title>
+
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="YOUR GAME. YOUR LUCK. Free entertainment games.">
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
-  background: #090909;
+  background: #080808;
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
 }
+
 header {
   padding: 22px;
   color: #e5bd55;
@@ -21,12 +28,16 @@ header {
   font-weight: bold;
   border-bottom: 1px solid #8d6b25;
 }
+
 .hero { padding: 65px 15px; }
+
 h1 {
   color: #e5bd55;
   font-size: 42px;
 }
+
 p { color: #bbb; }
+
 .games {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
@@ -35,18 +46,33 @@ p { color: #bbb; }
   max-width: 750px;
   margin: auto;
 }
+
 .game {
-  background: #191919;
-  border: 1px solid #8d6b25;
+  background: linear-gradient(145deg,#222,#101010);
+  border: 1px solid #b18a35;
   border-radius: 14px;
   padding: 25px 10px;
   font-size: 18px;
+  color: white;
 }
+
 .game span {
   display: block;
   font-size: 35px;
   margin-bottom: 12px;
 }
+
+.login-btn {
+  display: inline-block;
+  background: linear-gradient(90deg,#b18a35,#f5d77c);
+  color: #111;
+  padding: 15px 35px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
 footer {
   padding: 25px;
   color: #888;
@@ -54,6 +80,7 @@ footer {
 }
 </style>
 </head>
+
 <body>
 
 <header>👑 YOUR LUCK</header>
@@ -61,24 +88,41 @@ footer {
 <section class="hero">
   <h1>YOUR GAME. YOUR LUCK.</h1>
   <p>Welcome to your online gaming world!</p>
-  <p>Choose your favourite game.</p>
+  <p>Enjoy free entertainment games.</p>
+
+  <a class="login-btn" href="login.html">ENTER YOUR LUCK</a>
 </section>
 
 <section class="games">
-  <a href="slot.html" style="text-decoration:none;color:white;">
-  <div class="game"><span>🎰</span>Slot Machine</div>
-</a>
-  <div class="game"><span>🎡</span>Lucky Wheel</div>
+
+  <a href="slot.html" style="text-decoration:none">
+    <div class="game"><span>🎰</span>Slot Machine</div>
+  </a>
+
+  <a href="roulette.html" style="text-decoration:none">
+    <div class="game"><span>🎡</span>Roulette</div>
+  </a>
+
   <div class="game"><span>🎲</span>Dice Challenge</div>
   <div class="game"><span>🃏</span>Card Games</div>
   <div class="game"><span>🧠</span>Memory Match</div>
   <div class="game"><span>🔢</span>Number Puzzle</div>
+
 </section>
 
 <footer>
-  YOUR LUCK © 2026<br>
-  Free entertainment games. Virtual points only.
+YOUR LUCK © 2026<br>
+Free entertainment games. Virtual points only.
 </footer>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .catch(error => console.error("App setup error:", error));
+  });
+}
+</script>
 
 </body>
 </html>

@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOUR LUCK - Player</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#151515;border-bottom:1px solid #c49a42}
+header h2{color:#e4bd60;margin:0}
+main{max-width:900px;margin:auto;padding:20px}
+.card{background:#171717;border:1px solid #665027;border-radius:12px;padding:20px;margin:18px 0}
+h3{color:#e4bd60;margin-top:0}
+.balance{font-size:36px;color:#e4bd60;font-weight:bold}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.game{background:#222;border:1px solid #9a772f;border-radius:10px;padding:22px;text-align:center;color:white;text-decoration:none}
+.game span{display:block;font-size:32px;margin-bottom:10px}
+button{padding:13px 18px;background:#d4aa4c;color:#111;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h2>YOUR LUCK | PLAYER</h2>
+<small>YOUR GAME. YOUR LUCK.</small>
+</header>
+
+<main>
+<div class="card">
+<h3>Welcome</h3>
+<p id="playerName">Loading...</p>
+<p>YOUR VIRTUAL COINS</p>
+<div class="balance" id="balance">--</div>
+<small>Free entertainment points only. No cash value.</small>
+</div>
+
+<div class="card">
+<h3>Available Games</h3>
+<div class="games">
+<a class="game" href="slot.html"><span>🎰</span>Slot Machine</a>
+<div class="game"><span>🎡</span>Lucky Wheel<br><small>Coming soon</small></div>
+<div class="game"><span>🎲</span>Dice Challenge<br><small>Coming soon</small></div>
+<div class="game"><span>🃏</span>Card Games<br><small>Coming soon</small></div>
+<div class="game"><span>🧠</span>Memory Match<br><small>Coming soon</small></div>
+<div class="game"><span>🔢</span>Number Puzzle<br><small>Coming soon</small></div>
+</div>
+</div>
+
+<div class="card">
+<button onclick="logout()">LOGOUT</button>
+<p id="message"></p>
+</div>
+</main>
+
+<script>
+const API="https://your-luck-api.onrender.com";
+const token=sessionStorage.getItem("yourluck_token");
+
+function logout(){
+ sessionStorage.removeItem("yourluck_token");
+ sessionStorage.removeItem("yourluck_user");
+ location.href="login.html";
+}
+
+async function loadPlayer(){
+ if(!token){location.href="login.html";return;}
+ try{
+  const response=await fetch(API+"/me",{
+   headers:{"Authorization":"Bearer "+token}
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Login required");
+
+  if(data.user.role!=="member"){
+   location.href="admin.html";
+   return;
+  }
+
+  document.getElementById("playerName").textContent=
+   data.user.display_name;
+  document.getElementById("balance").textContent=
+   Number(data.user.coin_balance).toLocaleString("en-IN");
+ }catch(error){
+  document.getElementById("message").textContent=error.message;
+ }
+}
+loadPlayer();
+</script>
+</body>
+</html>

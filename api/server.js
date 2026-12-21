@@ -33,6 +33,7 @@ const db = createClient(
   SUPABASE_SERVICE_ROLE_KEY
 );
 
+// TOKEN
 function createToken(user) {
   return jwt.sign(
     { sub: user.id, role: user.role },
@@ -41,6 +42,7 @@ function createToken(user) {
   );
 }
 
+// AUTHENTICATION
 function auth(req, res, next) {
   try {
     const token = (req.headers.authorization || "")
@@ -56,15 +58,18 @@ function auth(req, res, next) {
   }
 }
 
+// ADMIN ACCESS
 function adminOnly(req, res, next) {
   if (req.auth.role !== "admin") {
     return res.status(403).json({
       error: "Admin access required."
     });
   }
+
   next();
 }
 
+// ACTIVE PLAYER CHECK
 async function activePlayer(req, res, next) {
   try {
     const { data: user, error } = await db
@@ -86,6 +91,7 @@ async function activePlayer(req, res, next) {
 
     req.player = user;
     next();
+
   } catch {
     res.status(500).json({
       error: "Could not verify player."
@@ -283,10 +289,15 @@ app.get("/admin/users", auth, adminOnly, async (req, res) => {
   res.json({ users: data });
 });
 
-// ADD OR DEDUCT ADMIN VIRTUAL COINS
+// ADMIN VIRTUAL COIN MANAGEMENT
 app.post("/admin/coins", auth, adminOnly, async (req, res) => {
   try {
-    const { playerId, amount, action, note = "" } = req.body || {};
+    const {
+      playerId,
+      amount,
+      action,
+      note = ""
+    } = req.body || {};
 
     if (
       typeof playerId !== "string" ||
@@ -306,7 +317,9 @@ app.post("/admin/coins", auth, adminOnly, async (req, res) => {
       {
         p_user_id: playerId,
         p_amount: amount,
-        p_type: action === "add" ? "admin_add" : "admin_deduct",
+        p_type: action === "add"
+          ? "admin_add"
+          : "admin_deduct",
         p_note: note.slice(0, 200)
       }
     );
@@ -326,7 +339,7 @@ app.post("/admin/coins", auth, adminOnly, async (req, res) => {
   }
 });
 
-// START FREE SLOT GAME ROUND
+// FREE SLOT GAME
 app.post("/games/slot/play", auth, async (req, res) => {
   try {
     const { level } = req.body || {};
@@ -368,7 +381,10 @@ app.post("/games/slot/play", auth, async (req, res) => {
   }
 });
 
+// ====================================
 // SHARED ROULETTE CURRENT ROUND
+// ====================================
+
 app.get(
   "/games/roulette/round",
   auth,
@@ -380,13 +396,18 @@ app.get(
       );
 
       if (error || !round) {
+        console.error("Roulette round error:", error);
+
         return res.status(500).json({
           error: "Could not load Roulette round."
         });
       }
 
       const now = Date.now();
-      const startedAt = new Date(round.started_at).getTime();
+
+      const startedAt = new Date(
+        round.started_at
+      ).getTime();
 
       const elapsed = Math.max(
         0,
@@ -395,36 +416,50 @@ app.get(
 
       let phase;
       let winningNumber = null;
+      let wheelNumber = null;
 
       if (elapsed < 24) {
         phase = "selection";
+
       } else if (elapsed < 30) {
         phase = "spinning";
+        wheelNumber = round.winning_number;
+
       } else {
         phase = "result";
         winningNumber = round.winning_number;
+        wheelNumber = round.winning_number;
       }
 
-      const phaseEndsAt =
-        phase === "selection"
-          ? startedAt + 24000
-          : phase === "spinning"
-            ? startedAt + 30000
-            : startedAt + 32500;
+      let phaseEndsAt;
+
+      if (phase === "selection") {
+        phaseEndsAt = startedAt + 24000;
+
+      } else if (phase === "spinning") {
+        phaseEndsAt = startedAt + 30000;
+
+      } else {
+        phaseEndsAt = startedAt + 32500;
+      }
 
       res.json({
         success: true,
         roundNumber: round.round_number,
         phase,
+        startedAt: round.started_at,
         remainingMilliseconds: Math.max(
           0,
           phaseEndsAt - now
         ),
         winningNumber,
+        wheelNumber,
         serverTime: new Date(now).toISOString()
       });
 
-    } catch {
+    } catch (error) {
+      console.error("Roulette error:", error);
+
       res.status(500).json({
         error: "Could not load Roulette round."
       });
@@ -432,7 +467,10 @@ app.get(
   }
 );
 
+// ====================================
 // SHARED ROULETTE HISTORY
+// ====================================
+
 app.get(
   "/games/roulette/history",
   auth,
@@ -441,10 +479,10 @@ app.get(
     try {
       const { data, error } = await db
         .from("roulette_rounds")
-        .select("round_number,winning_number,started_at")
+        .select("round_number,winning_number,started_at,ends_at")
         .lte(
-          "started_at",
-          new Date(Date.now() - 30000).toISOString()
+          "ends_at",
+          new Date().toISOString()
         )
         .order("round_number", {
           ascending: false
@@ -458,7 +496,9 @@ app.get(
         history: data || []
       });
 
-    } catch {
+    } catch (error) {
+      console.error("Roulette history error:", error);
+
       res.status(500).json({
         error: "Could not load Roulette history."
       });

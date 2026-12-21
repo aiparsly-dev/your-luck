@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -20,12 +19,19 @@ const {
   ADMIN_BOOTSTRAP_PASSWORD
 } = process.env;
 
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY ||
-    !JWT_SECRET || JWT_SECRET.length < 32) {
+if (
+  !SUPABASE_URL ||
+  !SUPABASE_SERVICE_ROLE_KEY ||
+  !JWT_SECRET ||
+  JWT_SECRET.length < 32
+) {
   throw new Error("Missing required environment variables.");
 }
 
-const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+const db = createClient(
+  SUPABASE_URL,
+  SUPABASE_SERVICE_ROLE_KEY
+);
 
 function createToken(user) {
   return jwt.sign(
@@ -37,30 +43,42 @@ function createToken(user) {
 
 function auth(req, res, next) {
   try {
-    const token = (req.headers.authorization || "").replace(/^Bearer /, "");
+    const token = (req.headers.authorization || "")
+      .replace(/^Bearer /, "");
+
     const decoded = jwt.verify(token, JWT_SECRET);
     req.auth = decoded;
     next();
   } catch {
-    res.status(401).json({ error: "Please login again." });
+    res.status(401).json({
+      error: "Please login again."
+    });
   }
 }
 
 function adminOnly(req, res, next) {
   if (req.auth.role !== "admin") {
-    return res.status(403).json({ error: "Admin access required." });
+    return res.status(403).json({
+      error: "Admin access required."
+    });
   }
   next();
 }
 
+// HEALTH CHECK
 app.get("/health", (req, res) => {
-  res.json({ ok: true, service: "YOUR LUCK API" });
+  res.json({
+    ok: true,
+    service: "YOUR LUCK API"
+  });
 });
 
-// One-time admin creation
+// ONE-TIME ADMIN SETUP
 app.post("/setup/bootstrap-admin", async (req, res) => {
   if (!ADMIN_BOOTSTRAP_ID || !ADMIN_BOOTSTRAP_PASSWORD) {
-    return res.status(404).json({ error: "Setup disabled." });
+    return res.status(404).json({
+      error: "Setup disabled."
+    });
   }
 
   try {
@@ -71,11 +89,14 @@ app.post("/setup/bootstrap-admin", async (req, res) => {
       .limit(1);
 
     if (existing?.length) {
-      return res.status(409).json({ error: "Admin already exists." });
+      return res.status(409).json({
+        error: "Admin already exists."
+      });
     }
 
     const passwordHash = await bcrypt.hash(
-      ADMIN_BOOTSTRAP_PASSWORD, 12
+      ADMIN_BOOTSTRAP_PASSWORD,
+      12
     );
 
     const { error } = await db.from("users").insert({
@@ -88,21 +109,32 @@ app.post("/setup/bootstrap-admin", async (req, res) => {
 
     if (error) throw error;
 
-    res.json({ success: true, message: "Admin created." });
-  } catch (error) {
-    res.status(500).json({ error: "Admin setup failed." });
+    res.json({
+      success: true,
+      message: "Admin created."
+    });
+
+  } catch {
+    res.status(500).json({
+      error: "Admin setup failed."
+    });
   }
 });
 
-// Common login for Admin and Players
+// LOGIN
 app.post("/auth/login", async (req, res) => {
   try {
     const { userId, password } = req.body || {};
 
-    if (typeof userId !== "string" ||
-        typeof password !== "string" ||
-        !userId.trim() || !password) {
-      return res.status(400).json({ error: "Enter ID and password." });
+    if (
+      typeof userId !== "string" ||
+      typeof password !== "string" ||
+      !userId.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        error: "Enter ID and password."
+      });
     }
 
     const { data: user, error } = await db
@@ -112,13 +144,20 @@ app.post("/auth/login", async (req, res) => {
       .maybeSingle();
 
     if (error || !user || !user.active) {
-      return res.status(401).json({ error: "Invalid login details." });
+      return res.status(401).json({
+        error: "Invalid login details."
+      });
     }
 
-    const valid = await bcrypt.compare(password, user.password_hash);
+    const valid = await bcrypt.compare(
+      password,
+      user.password_hash
+    );
 
     if (!valid) {
-      return res.status(401).json({ error: "Invalid login details." });
+      return res.status(401).json({
+        error: "Invalid login details."
+      });
     }
 
     res.json({
@@ -131,12 +170,15 @@ app.post("/auth/login", async (req, res) => {
         coinBalance: user.coin_balance
       }
     });
+
   } catch {
-    res.status(500).json({ error: "Login failed." });
+    res.status(500).json({
+      error: "Login failed."
+    });
   }
 });
 
-// Current account
+// CURRENT ACCOUNT
 app.get("/me", auth, async (req, res) => {
   const { data: user, error } = await db
     .from("users")
@@ -145,24 +187,29 @@ app.get("/me", auth, async (req, res) => {
     .maybeSingle();
 
   if (error || !user || !user.active) {
-    return res.status(401).json({ error: "Account unavailable." });
+    return res.status(401).json({
+      error: "Account unavailable."
+    });
   }
 
   res.json({ user });
 });
 
-// Admin creates player accounts
+// CREATE PLAYER
 app.post("/admin/users", auth, adminOnly, async (req, res) => {
   try {
     const { userId, displayName, password } = req.body || {};
 
-    if (typeof userId !== "string" ||
-        typeof displayName !== "string" ||
-        typeof password !== "string" ||
-        !userId.trim() || !displayName.trim() ||
-        password.length < 12) {
+    if (
+      typeof userId !== "string" ||
+      typeof displayName !== "string" ||
+      typeof password !== "string" ||
+      !userId.trim() ||
+      !displayName.trim() ||
+      password.length < 12
+    ) {
       return res.status(400).json({
-        error: "Enter account details. Password must be at least 12 characters."
+        error: "Password must be at least 12 characters."
       });
     }
 
@@ -183,12 +230,15 @@ app.post("/admin/users", auth, adminOnly, async (req, res) => {
     if (error) throw error;
 
     res.status(201).json({ user });
-  } catch (error) {
-    res.status(400).json({ error: "Could not create account. Check that the User ID is unique." });
+
+  } catch {
+    res.status(400).json({
+      error: "Could not create account. Check User ID."
+    });
   }
 });
 
-// Admin views player accounts
+// LIST PLAYERS
 app.get("/admin/users", auth, adminOnly, async (req, res) => {
   const { data, error } = await db
     .from("users")
@@ -196,13 +246,16 @@ app.get("/admin/users", auth, adminOnly, async (req, res) => {
     .eq("role", "member")
     .order("created_at", { ascending: false });
 
-  if (error) return res.status(500).json({ error: "Could not load users." });
+  if (error) {
+    return res.status(500).json({
+      error: "Could not load users."
+    });
+  }
 
   res.json({ users: data });
 });
 
-
-// Admin adds or deducts player virtual coins
+// ADD OR DEDUCT ADMIN VIRTUAL COINS
 app.post("/admin/coins", auth, adminOnly, async (req, res) => {
   try {
     const { playerId, amount, action, note = "" } = req.body || {};
@@ -220,12 +273,15 @@ app.post("/admin/coins", auth, adminOnly, async (req, res) => {
       });
     }
 
-    const { data, error } = await db.rpc("manage_player_coins", {
-      p_user_id: playerId,
-      p_amount: amount,
-      p_type: action === "add" ? "admin_add" : "admin_deduct",
-      p_note: note.slice(0, 200)
-    });
+    const { data, error } = await db.rpc(
+      "manage_player_coins",
+      {
+        p_user_id: playerId,
+        p_amount: amount,
+        p_type: action === "add" ? "admin_add" : "admin_deduct",
+        p_note: note.slice(0, 200)
+      }
+    );
 
     if (error) throw error;
 
@@ -234,12 +290,57 @@ app.post("/admin/coins", auth, adminOnly, async (req, res) => {
       message: "Coins updated successfully.",
       newBalance: data
     });
-  } catch (error) {
+
+  } catch {
     res.status(400).json({
-      error: "Could not update coins. Check player ID and balance."
+      error: "Could not update coins."
     });
   }
 });
-app.listen(process.env.PORT || 3000, "0.0.0.0", () => { 
+
+// START FREE SLOT GAME ROUND
+app.post("/games/slot/play", auth, async (req, res) => {
+  try {
+    const { level } = req.body || {};
+
+    if (![10, 50, 100, 500].includes(level)) {
+      return res.status(400).json({
+        error: "Select a valid game level."
+      });
+    }
+
+    const { data: user, error } = await db
+      .from("users")
+      .select("id,role,active,coin_balance")
+      .eq("id", req.auth.sub)
+      .maybeSingle();
+
+    if (
+      error ||
+      !user ||
+      user.role !== "member" ||
+      !user.active
+    ) {
+      return res.status(403).json({
+        error: "Player account unavailable."
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Free game round started.",
+      selectedLevel: level,
+      balance: user.coin_balance
+    });
+
+  } catch {
+    res.status(500).json({
+      error: "Could not start game."
+    });
+  }
+});
+
+// START SERVER
+app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
   console.log("YOUR LUCK API is running.");
 });

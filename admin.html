@@ -1,25 +1,25 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YOUR LUCK - Admin Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+body{margin:0;background:#090909;color:white;font-family:Arial}
 header{padding:22px;background:#151515;border-bottom:1px solid #c49a42}
 header h2{color:#e4bd60;margin:0}
 main{max-width:950px;margin:auto;padding:20px}
 .card{background:#171717;border:1px solid #665027;border-radius:12px;padding:20px;margin:20px 0}
-h3{color:#e4bd60;margin-top:0}
-input{width:100%;padding:13px;margin:8px 0;background:#080808;color:white;border:1px solid #555;border-radius:7px}
-button{padding:13px 18px;background:#d4aa4c;color:#111;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:8px}
-button:disabled{opacity:.5}
-.player{padding:13px;border-bottom:1px solid #444;line-height:1.7}
-#message{color:#e4bd60;white-space:pre-wrap}
+h3{color:#e4bd60}
+input,select{width:100%;padding:13px;margin:8px 0;background:#080808;color:white;border:1px solid #777;border-radius:7px}
+button{padding:13px 18px;background:#d4aa4c;color:#111;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin:5px}
+.player{padding:15px;border-bottom:1px solid #444;line-height:1.8}
+#message,#coinMessage{color:#e4bd60;white-space:pre-wrap}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -28,6 +28,7 @@ button:disabled{opacity:.5}
 </header>
 
 <main>
+
 <div class="card">
 <h3>Admin Account</h3>
 <p id="adminName">Checking login...</p>
@@ -36,13 +37,34 @@ button:disabled{opacity:.5}
 
 <div class="card">
 <h3>Create Player Account</h3>
+
 <form id="createForm">
 <input id="newId" placeholder="New Player User ID" required>
 <input id="newName" placeholder="Player Name" required>
 <input id="newPassword" type="password"
-placeholder="Password (minimum 12 characters)" minlength="12" required>
+placeholder="Password (minimum 12 characters)"
+minlength="12" required>
 <button type="submit">CREATE PLAYER</button>
 </form>
+</div>
+
+<div class="card">
+<h3>💰 Manage Player Coins</h3>
+
+<select id="coinPlayer">
+<option value="">Select Player</option>
+</select>
+
+<input id="coinAmount" type="number" min="1"
+placeholder="Enter coin amount">
+
+<input id="coinNote" type="text"
+placeholder="Reason (optional)">
+
+<button onclick="manageCoins('add')">➕ ADD COINS</button>
+<button onclick="manageCoins('deduct')">➖ DEDUCT COINS</button>
+
+<p id="coinMessage"></p>
 </div>
 
 <div class="card">
@@ -52,11 +74,14 @@ placeholder="Password (minimum 12 characters)" minlength="12" required>
 </div>
 
 <p id="message"></p>
+
 </main>
 
 <script>
+
 const API="https://your-luck-api.onrender.com";
 const token=sessionStorage.getItem("yourluck_token");
+
 let currentUser=null;
 
 function logout(){
@@ -74,35 +99,54 @@ async function request(path,options={}){
    ...(options.headers||{})
   }
  });
+
  const data=await response.json();
- if(!response.ok) throw new Error(data.error||"Request failed");
+
+ if(!response.ok){
+  throw new Error(data.error||"Request failed");
+ }
+
  return data;
 }
 
 async function checkAdmin(){
- if(!token){location.href="login.html";return;}
+
+ if(!token){
+  location.href="login.html";
+  return;
+ }
+
  try{
   const data=await request("/me");
   currentUser=data.user;
+
   if(currentUser.role!=="admin"){
    alert("Admin access only.");
    logout();
    return;
   }
+
   document.getElementById("adminName").textContent=
-   "Welcome, "+currentUser.display_name;
-  loadPlayers();
+  "Welcome, "+currentUser.display_name;
+
+  await loadPlayers();
+
  }catch(error){
   alert(error.message);
   logout();
  }
 }
 
-document.getElementById("createForm").addEventListener("submit",async function(e){
+document.getElementById("createForm")
+.addEventListener("submit",async function(e){
+
  e.preventDefault();
+
  const message=document.getElementById("message");
  message.textContent="Creating account...";
+
  try{
+
   const data=await request("/admin/users",{
    method:"POST",
    body:JSON.stringify({
@@ -111,62 +155,121 @@ document.getElementById("createForm").addEventListener("submit",async function(e
     password:document.getElementById("newPassword").value
    })
   });
-  message.textContent="Player created successfully: "+data.user.user_id;
+
+  message.textContent=
+  "Player created successfully: "+data.user.user_id;
+
   this.reset();
-  loadPlayers();
+  await loadPlayers();
+
  }catch(error){
   message.textContent=error.message;
  }
 });
 
 async function loadPlayers(){
+
  const area=document.getElementById("players");
- area.textContent="Loading...";
+ const dropdown=document.getElementById("coinPlayer");
+
+ area.textContent="Loading players...";
+
  try{
+
   const data=await request("/admin/users");
+
   area.replaceChildren();
+  dropdown.replaceChildren();
+
+  const option=document.createElement("option");
+  option.value="";
+  option.textContent="Select Player";
+  dropdown.appendChild(option);
+
   if(!data.users.length){
    area.textContent="No players created yet.";
    return;
   }
+
   data.users.forEach(user=>{
+
    const item=document.createElement("div");
    item.className="player";
+
    item.textContent=
-    "ID: "+user.user_id+
-    " | Name: "+user.display_name+
-    " | Coins: "+user.coin_balance+
-    " | Status: "+(user.active?"Active":"Blocked");
+   "ID: "+user.user_id+
+   " | Name: "+user.display_name+
+   " | Coins: "+user.coin_balance+
+   " | Status: "+(user.active?"Active":"Blocked");
+
    area.appendChild(item);
+
+   const playerOption=document.createElement("option");
+   playerOption.value=user.id;
+   playerOption.textContent=
+   user.display_name+" ("+user.user_id+")";
+
+   dropdown.appendChild(playerOption);
+
   });
+
  }catch(error){
   area.textContent=error.message;
  }
 }
 
+async function manageCoins(action){
+
+ const playerId=document.getElementById("coinPlayer").value;
+ const amount=Number(document.getElementById("coinAmount").value);
+ const note=document.getElementById("coinNote").value;
+ const message=document.getElementById("coinMessage");
+
+ if(!playerId){
+  message.textContent="Please select a player.";
+  return;
+ }
+
+ if(!Number.isSafeInteger(amount)||amount<=0){
+  message.textContent="Enter a valid coin amount.";
+  return;
+ }
+
+ const confirmation=confirm(
+  "Are you sure you want to "+action+" "+amount+" virtual coins?"
+ );
+
+ if(!confirmation)return;
+
+ message.textContent="Updating coins...";
+
+ try{
+
+  const data=await request("/admin/coins",{
+   method:"POST",
+   body:JSON.stringify({
+    playerId:playerId,
+    amount:amount,
+    action:action,
+    note:note
+   })
+  });
+
+  message.textContent=
+  "Success! New balance: "+data.newBalance+" coins.";
+
+  document.getElementById("coinAmount").value="";
+  document.getElementById("coinNote").value="";
+
+  await loadPlayers();
+
+ }catch(error){
+  message.textContent=error.message;
+ }
+}
+
 checkAdmin();
-<p id="coinMessage" style="color:#d4af37;"></p>
 
-<h2 style="color:#d4af37;">💰 Manage Player Coins</h2>
-
-<select id="coinPlayer" style="padding:12px;width:100%;margin:10px 0;">
-  <option value="">Select Player</option>
-</select>
-
-<input id="coinAmount" type="number" min="1"
-placeholder="Enter coin amount"
-style="padding:12px;width:100%;margin:10px 0;">
-
-<input id="coinNote" type="text"
-placeholder="Reason (optional)"
-style="padding:12px;width:100%;margin:10px 0;">
-
-<button onclick="manageCoins('add')">➕ Add Coins</button>
-<button onclick="manageCoins('deduct')">➖ Deduct Coins</button>
-
-<p id="coinMessage" style="color:#d4af37;"></p>
-<p id="message"></p>
- 
 </script>
 
 </body>

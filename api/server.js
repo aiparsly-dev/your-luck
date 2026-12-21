@@ -1,0 +1,206 @@
+
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { createClient } = require("@supabase/supabase-js");
+
+const app = express();
+
+app.use(helmet());
+app.use(cors());
+app.use(express.json({ limit: "20kb" }));
+
+const {
+  SUPABASE_URL,
+  SUPABASE_SERVICE_ROLE_KEY,
+  JWT_SECRET,
+  ADMIN_BOOTSTRAP_ID,
+  ADMIN_BOOTSTRAP_PASSWORD
+} = process.env;
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY ||
+    !JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error("Missing required environment variables.");
+}
+
+const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+function createToken(user) {
+  return jwt.sign(
+    { sub: user.id, role: user.role },
+    JWT_SECRET,
+    { expiresIn: "12h" }
+  );
+}
+
+function auth(req, res, next) {
+  try {
+    const token = (req.headers.authorization || "").replace(/^Bearer /, "");
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.auth = decoded;
+    next();
+  } catch {
+    res.status(401).json({ error: "Please login again." });
+  }
+}
+
+function adminOnly(req, res, next) {
+  if (req.auth.role !== "admin") {
+    return res.status(403).json({ error: "Admin access required." });
+  }
+  next();
+}
+
+app.get("/health", (req, res) => {
+  res.json({ ok: true, service: "YOUR LUCK API" });
+});
+
+// One-time admin creation
+app.post("/setup/bootstrap-admin", async (req, res) => {
+  if (!ADMIN_BOOTSTRAP_ID || !ADMIN_BOOTSTRAP_PASSWORD) {
+    return res.status(404).json({ error: "Setup disabled." });
+  }
+
+  try {
+    const { data: existing } = await db
+      .from("users")
+      .select("id")
+      .eq("role", "admin")
+      .limit(1);
+
+    if (existing?.length) {
+      return res.status(409).json({ error: "Admin already exists." });
+    }
+
+    const passwordHash = await bcrypt.hash(
+      ADMIN_BOOTSTRAP_PASSWORD, 12
+    );
+
+    const { error } = await db.from("users").insert({
+      user_id: ADMIN_BOOTSTRAP_ID,
+      display_name: "Administrator",
+      password_hash: passwordHash,
+      role: "admin",
+      coin_balance: 0
+    });
+
+    if (error) throw error;
+
+    res.json({ success: true, message: "Admin created." });
+  } catch (error) {
+    res.status(500).json({ error: "Admin setup failed." });
+  }
+});
+
+// Common login for Admin and Players
+app.post("/auth/login", async (req, res) => {
+  try {
+    const { userId, password } = req.body || {};
+
+    if (typeof userId !== "string" ||
+        typeof password !== "string" ||
+        !userId.trim() || !password) {
+      return res.status(400).json({ error: "Enter ID and password." });
+    }
+
+    const { data: user, error } = await db
+      .from("users")
+      .select("*")
+      .eq("user_id", userId.trim())
+      .maybeSingle();
+
+    if (error || !user || !user.active) {
+      return res.status(401).json({ error: "Invalid login details." });
+    }
+
+    const valid = await bcrypt.compare(password, user.password_hash);
+
+    if (!valid) {
+      return res.status(401).json({ error: "Invalid login details." });
+    }
+
+    res.json({
+      token: createToken(user),
+      user: {
+        id: user.id,
+        userId: user.user_id,
+        displayName: user.display_name,
+        role: user.role,
+        coinBalance: user.coin_balance
+      }
+    });
+  } catch {
+    res.status(500).json({ error: "Login failed." });
+  }
+});
+
+// Current account
+app.get("/me", auth, async (req, res) => {
+  const { data: user, error } = await db
+    .from("users")
+    .select("id,user_id,display_name,role,coin_balance,active")
+    .eq("id", req.auth.sub)
+    .maybeSingle();
+
+  if (error || !user || !user.active) {
+    return res.status(401).json({ error: "Account unavailable." });
+  }
+
+  res.json({ user });
+});
+
+// Admin creates player accounts
+app.post("/admin/users", auth, adminOnly, async (req, res) => {
+  try {
+    const { userId, displayName, password } = req.body || {};
+
+    if (typeof userId !== "string" ||
+        typeof displayName !== "string" ||
+        typeof password !== "string" ||
+        !userId.trim() || !displayName.trim() ||
+        password.length < 12) {
+      return res.status(400).json({
+        error: "Enter account details. Password must be at least 12 characters."
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const { data: user, error } = await db
+      .from("users")
+      .insert({
+        user_id: userId.trim(),
+        display_name: displayName.trim(),
+        password_hash: passwordHash,
+        role: "member",
+        coin_balance: 0
+      })
+      .select("id,user_id,display_name,role,coin_balance")
+      .single();
+
+    if (error) throw error;
+
+    res.status(201).json({ user });
+  } catch (error) {
+    res.status(400).json({ error: "Could not create account. Check that the User ID is unique." });
+  }
+});
+
+// Admin views player accounts
+app.get("/admin/users", auth, adminOnly, async (req, res) => {
+  const { data, error } = await db
+    .from("users")
+    .select("id,user_id,display_name,role,coin_balance,active,created_at")
+    .eq("role", "member")
+    .order("created_at", { ascending: false });
+
+  if (error) return res.status(500).json({ error: "Could not load users." });
+
+  res.json({ users: data });
+});
+
+app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
+  console.log("YOUR LUCK API is running.");
+});

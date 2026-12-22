@@ -1,157 +1,8 @@
 \<!DOCTYPE html>
 
-\<html lang="en">
-\<head>
-\<meta charset="UTF-8">
-\<meta name="viewport" content="width=device-width, initial-scale=1">
-\<meta name="theme-color" content="#090713">
-\<title>YOUR LUCK - Royal Card Wheel\</title>
+\<html lang="en"> \<head> \<meta charset="UTF-8"> \<meta name="viewport" content="width=device-width, initial-scale=1"> \<meta name="theme-color" content="#090713"> \<title>YOUR LUCK - Royal Card Wheel\</title>
 
-\<style>
-\*{box-sizing\:border-box}
-body{
-&#x20;margin:0;
-&#x20;background\:radial-gradient(ellipse at top,#251044,#090713 70%);
-&#x20;color:#fff;
-&#x20;font-family\:Arial,sans-serif;
-&#x20;min-height:100vh;
-}
-header{
-&#x20;text-align\:center;
-&#x20;padding:18px;
-&#x20;background:#100b20;
-&#x20;border-bottom:1px solid #a34cff;
-&#x20;box-shadow:0 0 20px #9c38ff44;
-}
-header h2{margin:0;color:#e5baff;letter-spacing:2px}
-header small{color:#aaa}
-.container{max-width:850px;margin\:auto;padding:14px}
-.panel{
-&#x20;background\:linear-gradient(145deg,#19122b,#100c1d);
-&#x20;border:1px solid #713d9e;
-&#x20;border-radius:17px;
-&#x20;padding:18px;
-&#x20;margin:15px 0;
-&#x20;box-shadow:0 0 20px #9c36ff20;
-}
-h3{color:#d9a6ff;margin-top:0}
-.balance{
-&#x20;display\:flex;
-&#x20;justify-content\:space-between;
-&#x20;align-items\:center;
-&#x20;flex-wrap\:wrap;
-&#x20;gap:12px;
-}
-.points{font-size:27px;color:#ffd875;font-weight\:bold}
-.status{font-size:12px;color:#68e8ff}
-.round{text-align\:center;color:#cba8ed;font-size:14px}
-.timer{
-&#x20;text-align\:center;
-&#x20;font-size:38px;
-&#x20;font-weight\:bold;
-&#x20;color:#5ce4ff;
-&#x20;text-shadow:0 0 15px #168aff;
-&#x20;margin:12px;
-}
-.wheel-wrap{
-&#x20;width\:min(88vw,420px);
-&#x20;height\:min(88vw,420px);
-&#x20;margin:20px auto;
-&#x20;position\:relative;
-}
-canvas{width:100%;height:100%;display\:block}
-.pointer{
-&#x20;position\:absolute;
-&#x20;top:-10px;
-&#x20;left:50%;
-&#x20;transform\:translateX(-50%);
-&#x20;z-index:3;
-&#x20;font-size:35px;
-&#x20;color:#ff4fd8;
-&#x20;text-shadow:0 0 15px #ff4fd8;
-}
-.result{
-&#x20;text-align\:center;
-&#x20;font-size:35px;
-&#x20;font-weight\:bold;
-&#x20;color:#ffd875;
-&#x20;min-height:44px;
-&#x20;text-shadow:0 0 15px #e7aaff;
-}
-.message{text-align\:center;color:#aaa;font-size:13px}
-.suits{
-&#x20;display\:grid;
-&#x20;grid-template-columns\:repeat(4,1fr);
-&#x20;gap:8px;
-}
-.suit{
-&#x20;background:#211633;
-&#x20;border:1px solid #68438e;
-&#x20;border-radius:12px;
-&#x20;padding:10px 4px;
-&#x20;text-align\:center;
-}
-.suit h4{font-size:25px;margin:5px}
-.suit-card{
-&#x20;background:#120d20;
-&#x20;border-radius:8px;
-&#x20;margin:7px 0;
-&#x20;padding:10px 2px;
-&#x20;font-size:17px;
-&#x20;font-weight\:bold;
-}
-.red{color:#ff526e}
-.black{color:#fff}
-.practice{
-&#x20;display\:flex;
-&#x20;justify-content\:center;
-&#x20;flex-wrap\:wrap;
-&#x20;gap:10px;
-}
-.chip{
-&#x20;background:#211438;
-&#x20;border:1px solid #a75bff;
-&#x20;color\:white;
-&#x20;padding:12px 19px;
-&#x20;border-radius:30px;
-&#x20;font-weight\:bold;
-}
-.chip.active{
-&#x20;background:#963cff;
-&#x20;box-shadow:0 0 15px #b45cff;
-}
-.history{
-&#x20;display\:grid;
-&#x20;grid-template-columns\:repeat(5,1fr);
-&#x20;gap:9px;
-}
-.history-item{
-&#x20;background:#25183a;
-&#x20;border:1px solid #7643a1;
-&#x20;border-radius:9px;
-&#x20;padding:13px 4px;
-&#x20;text-align\:center;
-&#x20;font-size:20px;
-}
-button{
-&#x20;background\:linear-gradient(90deg,#8438ed,#d43ee9);
-&#x20;border:0;
-&#x20;color\:white;
-&#x20;padding:13px 20px;
-&#x20;border-radius:9px;
-&#x20;font-weight\:bold;
-&#x20;cursor\:pointer;
-}
-.actions{text-align\:center}
-.note{font-size:12px;color:#999;line-height:1.6}
-a{color:#d6a3ff;text-decoration\:none}
-@media(max-width:450px){
-&#x20;.suits{gap:4px}
-&#x20;.suit{padding:7px 2px}
-&#x20;.suit-card{font-size:14px;padding:9px 1px}
-&#x20;.history-item{font-size:17px;padding:10px 2px}
-}
-\</style>
+\<style> \*{box-sizing\:border-box} body{  margin:0;  background\:radial-gradient(ellipse at top,#251044,#090713 70%);  color:#fff;  font-family\:Arial,sans-serif;  min-height:100vh; } header{  text-align\:center;  padding:18px;  background:#100b20;  border-bottom:1px solid #a34cff;  box-shadow:0 0 20px #9c38ff44; } header h2{margin:0;color:#e5baff;letter-spacing:2px} header small{color:#aaa} .container{max-width:850px;margin\:auto;padding:14px} .panel{  background\:linear-gradient(145deg,#19122b,#100c1d);  border:1px solid #713d9e;  border-radius:17px;  padding:18px;  margin:15px 0;  box-shadow:0 0 20px #9c36ff20; } h3{color:#d9a6ff;margin-top:0} .balance{  display\:flex;  justify-content\:space-between;  align-items\:center;  flex-wrap\:wrap;  gap:12px; } .points{font-size:27px;color:#ffd875;font-weight\:bold} .status{font-size:12px;color:#68e8ff} .round{text-align\:center;color:#cba8ed;font-size:14px} .timer{  text-align\:center;  font-size:38px;  font-weight\:bold;  color:#5ce4ff;  text-shadow:0 0 15px #168aff;  margin:12px; } .wheel-wrap{  width\:min(88vw,420px);  height\:min(88vw,420px);  margin:20px auto;  position\:relative; } canvas{width:100%;height:100%;display\:block} .pointer{  position\:absolute;  top:-10px;  left:50%;  transform\:translateX(-50%);  z-index:3;  font-size:35px;  color:#ff4fd8;  text-shadow:0 0 15px #ff4fd8; } .result{  text-align\:center;  font-size:35px;  font-weight\:bold;  color:#ffd875;  min-height:44px;  text-shadow:0 0 15px #e7aaff; } .message{text-align\:center;color:#aaa;font-size:13px} .suits{  display\:grid;  grid-template-columns\:repeat(4,1fr);  gap:8px; } .suit{  background:#211633;  border:1px solid #68438e;  border-radius:12px;  padding:10px 4px;  text-align\:center; } .suit h4{font-size:25px;margin:5px} .suit-card{  background:#120d20;  border-radius:8px;  margin:7px 0;  padding:10px 2px;  font-size:17px;  font-weight\:bold; } .red{color:#ff526e} .black{color:#fff} .practice{  display\:flex;  justify-content\:center;  flex-wrap\:wrap;  gap:10px; } .chip{  background:#211438;  border:1px solid #a75bff;  color\:white;  padding:12px 19px;  border-radius:30px;  font-weight\:bold; } .chip.active{  background:#963cff;  box-shadow:0 0 15px #b45cff; } .history{  display\:grid;  grid-template-columns\:repeat(5,1fr);  gap:9px; } .history-item{  background:#25183a;  border:1px solid #7643a1;  border-radius:9px;  padding:13px 4px;  text-align\:center;  font-size:20px; } button{  background\:linear-gradient(90deg,#8438ed,#d43ee9);  border:0;  color\:white;  padding:13px 20px;  border-radius:9px;  font-weight\:bold;  cursor\:pointer; } .actions{text-align\:center} .note{font-size:12px;color:#999;line-height:1.6} a{color:#d6a3ff;text-decoration\:none} @media(max-width:450px){  .suits{gap:4px}  .suit{padding:7px 2px}  .suit-card{font-size:14px;padding:9px 1px}  .history-item{font-size:17px;padding:10px 2px} } \</style>
 
 \</head>
 
@@ -164,75 +15,22 @@ a{color:#d6a3ff;text-decoration\:none}
 
 \<main class="container">
 
-\<section class="panel balance">
-\<div>
-\<div class="round">YOUR VIRTUAL POINTS\</div>
-\<div class="points">🪙 \<span id="balance">Loading...\</span>\</div>
-\</div>
-\<div class="status" id="connection">● CONNECTING\</div>
-\</section>
+\<section class="panel balance"> \<div> \<div class="round">YOUR VIRTUAL POINTS\</div> \<div class="points">🪙 \<span id="balance">Loading...\</span>\</div> \</div> \<div class="status" id="connection">● CONNECTING\</div> \</section>
 
-\<section class="panel">
-\<h3 style="text-align\:center">👑 ROYAL CARD WHEEL\</h3>
-\<div id="round" class="round">ROUND --\</div>
-\<div id="timer" class="timer">-- SEC\</div>
+\<section class="panel"> \<h3 style="text-align\:center">👑 ROYAL CARD WHEEL\</h3> \<div id="round" class="round">ROUND --\</div> \<div id="timer" class="timer">-- SEC\</div>
 
 \<div class="wheel-wrap">
 \<div class="pointer">▼\</div>
 \<canvas id="wheel" width="700" height="700">\</canvas>
 \</div>
 
-\<div id="result" class="result">WAITING...\</div>
-\<div id="message" class="message">Connecting to game server...\</div>
-\</section>
+\<div id="result" class="result">WAITING...\</div> \<div id="message" class="message">Connecting to game server...\</div> \</section>
 
-\<section class="panel">
-\<h3>♠ FOUR CARD SUITS\</h3>
-\<div class="suits">
-\<div class="suit">
-\<h4 class="red">♥\</h4>
-\<div class="suit-card red">K ♥\</div>
-\<div class="suit-card red">Q ♥\</div>
-\<div class="suit-card red">J ♥\</div>
-\</div>
-\<div class="suit">
-\<h4 class="red">♦\</h4>
-\<div class="suit-card red">K ♦\</div>
-\<div class="suit-card red">Q ♦\</div>
-\<div class="suit-card red">J ♦\</div>
-\</div>
-\<div class="suit">
-\<h4 class="black">♣\</h4>
-\<div class="suit-card black">K ♣\</div>
-\<div class="suit-card black">Q ♣\</div>
-\<div class="suit-card black">J ♣\</div>
-\</div>
-\<div class="suit">
-\<h4 class="black">♠\</h4>
-\<div class="suit-card black">K ♠\</div>
-\<div class="suit-card black">Q ♠\</div>
-\<div class="suit-card black">J ♠\</div>
-\</div>
-\</div>
-\</section>
+\<section class="panel"> \<h3>♠ FOUR CARD SUITS\</h3> \<div class="suits"> \<div class="suit"> \<h4 class="red">♥\</h4> \<div class="suit-card red">K ♥\</div> \<div class="suit-card red">Q ♥\</div> \<div class="suit-card red">J ♥\</div> \</div> \<div class="suit"> \<h4 class="red">♦\</h4> \<div class="suit-card red">K ♦\</div> \<div class="suit-card red">Q ♦\</div> \<div class="suit-card red">J ♦\</div> \</div> \<div class="suit"> \<h4 class="black">♣\</h4> \<div class="suit-card black">K ♣\</div> \<div class="suit-card black">Q ♣\</div> \<div class="suit-card black">J ♣\</div> \</div> \<div class="suit"> \<h4 class="black">♠\</h4> \<div class="suit-card black">K ♠\</div> \<div class="suit-card black">Q ♠\</div> \<div class="suit-card black">J ♠\</div> \</div> \</div> \</section>
 
-\<section class="panel">
-\<h3>🎯 PRACTICE CHIP SELECTION\</h3>
-\<div class="practice">
-\<button class="chip active" onclick="selectChip(this)">10\</button>
-\<button class="chip" onclick="selectChip(this)">50\</button>
-\<button class="chip" onclick="selectChip(this)">100\</button>
-\<button class="chip" onclick="selectChip(this)">500\</button>
-\</div>
-\<p class="note">These are display-only practice selections. They do not place wagers or deduct points.\</p>
-\</section>
+\<section class="panel"> \<h3>🎯 PRACTICE CHIP SELECTION\</h3> \<div class="practice"> \<button class="chip active" onclick="selectChip(this)">10\</button> \<button class="chip" onclick="selectChip(this)">50\</button> \<button class="chip" onclick="selectChip(this)">100\</button> \<button class="chip" onclick="selectChip(this)">500\</button> \</div> \<p class="note">These are display-only practice selections. They do not place wagers or deduct points.\</p> \</section>
 
-\<section class="panel">
-\<h3>🏆 LAST 10 RESULTS\</h3>
-\<div id="history" class="history">
-\<div class="history-item">--\</div>
-\</div>
-\</section>
+\<section class="panel"> \<h3>🏆 LAST 10 RESULTS\</h3> \<div id="history" class="history"> \<div class="history-item">--\</div> \</div> \</section>
 
 \<section class="panel actions">
 \<button onclick="loadRound()">↻ REFRESH GAME\</button>

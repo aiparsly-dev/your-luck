@@ -38,40 +38,24 @@ img{display:block;width:100%;border-radius:4px}
 .cols img{max-width:80px;margin:auto}
 #wheel img{height:100%;object-fit:contain}
 #wheel span{height:16cqw;overflow:hidden}
-@media(orientation:landscape){
-body{height:100vh;overflow:hidden}
-main{max-width:none;height:100vh;padding:6px 10px;display:grid;grid-template-columns:1fr 1.15fr;gap:12px;align-items:start}
-main>div{min-width:0}
-h1,h3,main p,main a{display:none}
-.bar{padding:6px 10px;font-size:13px}
-.wrap{width:min(42vw,calc(100vh - 100px));margin:22px auto 6px}
-#msg{min-height:24px;font-size:14px}
-.chips,.cols,#history{margin:0 0 4px;gap:4px}
-button{padding:2px;border-radius:8px}
-.chips button{height:30px}
-.cols .rank{font-size:13px;height:28px}
-.cols .suit{font-size:22px}
+main{max-width:480px;padding:6px 8px}
+h1,h3,main p{display:none}
+.bar{padding:7px 10px;font-size:14px}
+.wrap{width:min(78vw,34vh);margin:22px auto 4px}
+#msg{min-height:22px;font-size:14px}
+.chips,.cols,#history{margin:0 0 5px;gap:4px}
+button{padding:2px}
+.chips button{height:32px}
+.cols .rank{font-size:13px;height:30px}
 .cols button{position:relative}
-.cols img{width:auto;height:calc((100vh - 135px)/4 - 6px);max-width:100%;object-fit:contain}
+.cols img{width:auto;max-width:100%;height:max(40px,calc((66vh - 260px)/4));object-fit:contain}
 .cols small{position:absolute;left:0;right:0;bottom:0;min-height:0;background:#000b;font-size:11px}
 .cols small:empty{display:none}
 #history{grid-template-columns:repeat(10,1fr)}
 #history b{padding:1px}
-#history img{height:32px;object-fit:contain}
-}
-#turn{display:none}
-@media(orientation:portrait) and (max-width:700px){
-#turn{display:grid;place-items:center;position:fixed;inset:0;z-index:9;background:#07041a;font-size:22px;padding:30px}
-main{display:none}
-}
-.hub{inset:31%;overflow:hidden}
-.hub img{width:auto;height:72%;position:absolute}
-.hub b{position:absolute;bottom:2px;padding:0 8px;border-radius:9px;background:#ffe45e;color:#111}
-#timer{position:absolute;left:-4px;top:-14px;z-index:3;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#07041a;border:3px solid #ffe45e;color:#ffe45e;font-size:19px;font-weight:bold}
 </style>
 </head>
 <body>
-<div id="turn">↻ Turn your phone sideways to play</div>
 <main>
 <div>
 <h1>YOUR LUCK</h1>

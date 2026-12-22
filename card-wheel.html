@@ -59,6 +59,10 @@ button{padding:2px}
 button{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 button img,button small{pointer-events:none}
 #history{margin-top:6px}
+.cols button.r{background:#c4102f;border-color:#ff6b81}
+.cols button.k{background:#000;border-color:#888}
+.cols button.bet{border-color:#00f0ff;box-shadow:0 0 12px #00f0ff}
+#timer{font-size:26px;background:#000}
 </style>
 </head>
 <body>
@@ -129,10 +133,10 @@ WHEEL_CARDS.forEach((card, i) => {
 
 [["K","KING"],["Q","QUEEN"],["J","JACK"]].forEach(([rank, name]) => {
   const col = make("div", "", $("cols"));
-  [rank, ...SERVER_CARDS.filter(c => c[0] === rank)].forEach(key => {
+  [rank, ...["♥","♣","♦","♠"].map(suit => rank + suit)].forEach(key => {
     const b = make("button", key === rank ? name : "", col);
     if (key !== rank) face(key, b);
-    b.className = key === rank ? "rank" : "";
+    b.className = key === rank ? "rank" : /[♥♦]/.test(key) ? "r" : "k";
     b.dataset.key = key;
     make("small", "", b);
     b.onclick = () => placeBet(key);
@@ -141,9 +145,9 @@ WHEEL_CARDS.forEach((card, i) => {
 
 const suits = make("div", "", $("cols"));
 make("span", "", suits);
-["♥","♦","♣","♠"].forEach(suit => {
+["♥","♣","♦","♠"].forEach(suit => {
   const b = make("button", suit, suits);
-  b.className = "suit";
+  b.className = "suit " + (/[♥♦]/.test(suit) ? "r" : "k");
   b.dataset.key = suit;
   make("small", "", b);
   b.onclick = () => placeBet(suit);
@@ -313,7 +317,7 @@ function tick() {
     const r = Math.random();
     multiplier = r < .9 ? 1 : r < .95 ? 2 : r < .975 ? 3 : r < .988 ? 4 : r < .996 ? 5 : 6;
   }
-  $("timer").textContent = Math.max(0, Math.ceil(left / 1000));
+  $("timer").textContent = "⏱ " + Math.max(0, Math.ceil(left / 1000) || 0) + "s";
   if (left <= SPIN && WHEEL_CARDS.includes(winner) && spunRound !== round && !spinning) spin();
   draw();
 }

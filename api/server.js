@@ -535,22 +535,6 @@ app.get("/games/roulette/history", auth, activePlayer, async (req, res) => {
 // START SERVER
 // ROYAL CARD WHEEL - SHARED RANDOM ROUND
 
-app.get(
-  "/games/card-wheel/round",
-  auth,
-  activePlayer,
-  async (req, res) => {
-    try {
-      const { data, error } = await db.rpc(
-        "get_or_create_card_wheel_round"
-      );
-
-      if (error) {
-        console.error("Card wheel error:", error);
-        return res.status(500).json({
-          error: "Unable to load card wheel round"
-        });
-        // ROYAL CARD WHEEL - SHARED LAST 10 RESULTS
 // ROYAL CARD WHEEL
 const CARDS = ["K♥","K♦","K♣","K♠","Q♥","Q♦","Q♣","Q♠","J♥","J♦","J♣","J♠"];
 const SELECTIONS = [...CARDS, "K","Q","J","♥","♦","♣","♠"];
@@ -595,32 +579,4 @@ app.get("/games/card-wheel/history", auth, activePlayer, async (req, res) => {
 });
 
 app.post("/games/card-wheel/bet", auth, activePlayer, async (req, res) => {
-  const { roundNumber, selection, amount } = req.body || {};
-
-  if (
-    !Number.isSafeInteger(roundNumber) ||
-    !SELECTIONS.includes(selection) ||
-    ![10, 50, 100, 500].includes(amount)
-  ) {
-    return res.status(400).json({ error: "Invalid bet." });
-  }
-
-  const { error } = await db.rpc("place_card_bet", {
-    p_user: req.player.id,
-    p_round: roundNumber,
-    p_selection: selection,
-    p_amount: amount
-  });
-
-  if (error) return res.status(400).json({ error: error.message });
-  res.json({ success: true });
-});
-
-setInterval(async () => {
-  const { error } = await db.rpc("settle_card_bets");
-  if (error) console.error("Settle error:", error.message);
-}, 1000);
-
-app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
-  console.log("YOUR LUCK API is running.");
-});
+  const { roundNumber, selection,

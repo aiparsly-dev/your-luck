@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080611">
+<title>YOUR LUCK - Royal Card Wheel</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(circle at top,#211044,#080611 65%);
+ color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ text-align:center;
+}
+header{
+ padding:18px;
+ border-bottom:1px solid #9c45ff;
+ background:#100b20;
+}
+header h2{margin:0;color:#d9a6ff}
+header small{color:#aaa}
+.container{max-width:650px;margin:auto;padding:18px}
+.panel{
+ background:#151025;
+ border:1px solid #7136a8;
+ border-radius:18px;
+ padding:18px;
+ margin:16px 0;
+ box-shadow:0 0 18px #7020a533;
+}
+h3{color:#d9a6ff}
+#round{font-size:15px;color:#aaa}
+#timer{font-size:38px;font-weight:bold;color:#57d9ff;margin:12px}
+.wheel-wrap{
+ width:min(90vw,390px);
+ height:min(90vw,390px);
+ margin:15px auto;
+ position:relative;
+}
+canvas{width:100%;height:100%;display:block}
+.pointer{
+ position:absolute;
+ top:-5px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:2;
+ font-size:34px;
+ color:#ff4fd8;
+ text-shadow:0 0 12px #ff4fd8;
+}
+#result{
+ font-size:35px;
+ font-weight:bold;
+ color:#ffdc72;
+ margin:15px;
+ min-height:45px;
+}
+#message{color:#aaa;font-size:14px}
+button{
+ background:linear-gradient(90deg,#8b36ff,#e13cff);
+ border:0;
+ color:white;
+ font-weight:bold;
+ padding:13px 24px;
+ border-radius:9px;
+ font-size:15px;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.history{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:9px;
+}
+.history span{
+ background:#241638;
+ border:1px solid #8d45c8;
+ border-radius:8px;
+ padding:10px;
+ min-width:48px;
+ font-size:18px;
+}
+.red{color:#ff4d65}
+.black{color:white}
+.note{font-size:12px;color:#999;line-height:1.6}
+a{color:#c995ff;text-decoration:none}
+</style>
+</head>
+
+<body>
+<header>
+<h2>👑 YOUR LUCK</h2>
+<small>ROYAL CARD WHEEL</small>
+</header>
+
+<div class="container">
+
+<div class="panel">
+<h3>ROYAL CARD WHEEL</h3>
+<div id="round">Connecting to game server...</div>
+<div id="timer">--</div>
+
+<div class="wheel-wrap">
+<div class="pointer">▼</div>
+<canvas id="wheel" width="700" height="700"></canvas>
+</div>
+
+<div id="result">Waiting...</div>
+<div id="message">Waiting for the next result.</div>
+</div>
+
+<div class="panel">
+<h3>🏆 LAST 10 RESULTS</h3>
+<div class="history" id="history">
+<span>Loading...</span>
+</div>
+</div>
+
+<div class="panel">
+<button onclick="loadRound()">REFRESH GAME</button>
+<p class="note">
+Free entertainment game. No wagering, cash prizes,
+withdrawals or virtual-point deductions.
+</p>
+<p><a href="player.html">← Back to Dashboard</a></p>
+</div>
+
+</div>
+
+<script>
+const API="https://your-luck-api.onrender.com";
+
+const TOKEN=sessionStorage.getItem("yourluck_token");
+
+const cards=[
+"K♥","K♦","K♣","K♠",
+"Q♥","Q♦","Q♣","Q♠",
+"J♥","J♦","J♣","J♠"
+];
+
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+
+let currentRound=null;
+let displayedRound=null;
+let animationFrame=null;
+let rotation=0;
+let targetRotation=0;
+let animationStart=0;
+let animationDuration=5000;
+let spinning=false;
+
+function colour(card){
+ return card.includes("♥")||card.includes("♦")?"#ff456b":"#f7f4ff";
+}
+
+function drawWheel(angle=0){
+ const cx=350,cy=350,r=325;
+ const slice=(Math.PI*2)/12;
+
+ ctx.clearRect(0,0,700,700);
+
+ for(let i=0;i<12;i++){
+  const start=angle+i*slice-Math.PI/2;
+  const end=start+slice;
+  ctx.beginPath();
+  ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,r,start,end);
+  ctx.closePath();
+
+  ctx.fillStyle=i%2===0?"#25113f":"#102343";
+  ctx.fill();
+
+  ctx.strokeStyle="#b56aff";
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  const middle=start+slice/2;
+  const tx=cx+Math.cos(middle)*220;
+  const ty=cy+Math.sin(middle)*220;
+
+  ctx.save();
+  ctx.translate(tx,ty);
+  ctx.rotate(middle+Math.PI/2);
+
+  ctx.fillStyle=colour(cards[i]);
+  ctx.font="bold 43px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText(cards[i],0,0);
+  ctx.restore();
+ }
+
+ ctx.beginPath();
+ ctx.arc(cx,cy,55,0,Math.PI*2);
+ ctx.fillStyle="#e5b8ff";
+ ctx.shadowColor="#b94cff";
+ ctx.shadowBlur=25;
+ ctx.fill();
+ ctx.shadowBlur=0;
+ ctx.fillStyle="#170b28";
+ ctx.font="bold 24px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText("ROYAL",cx,cy);
+}
+
+function cardIndexFromServer(data){
+ const index=Number(data.winningCardIndex);
+ if(Number.isInteger(index)&&index>=0&&index<12)return index;
+
+ const card=String(data.winningCard||"");
+ const found=cards.indexOf(card);
+ return found;
+}
+
+function startSpin(index){
+ if(index<0||index>11)return;
+
+ spinning=true;
+ displayedRound=currentRound.roundNumber;
+
+ const slice=(Math.PI*2)/12;
+ const desired=(-index*slice)-slice/2;
+
+ const turns= Math.PI*2*6;
+ const normalized=rotation%(Math.PI*2);
+
+ targetRotation=rotation+turns+
+  (desired-normalized+Math.PI*4)%(Math.PI*2);
+
+ animationStart=performance.now();
+ animateWheel();
+}
+
+function animateWheel(){
+ const elapsed=performance.now()-animationStart;
+ const progress=Math.min(elapsed/animationDuration,1);
+ const eased=1-Math.pow(1-progress,4);
+
+ const angle=rotation+(targetRotation-rotation)*eased;
+ drawWheel(angle);
+
+ if(progress<1){
+  animationFrame=requestAnimationFrame(animateWheel);
+ }else{
+  rotation=targetRotation;
+  spinning=false;
+  showResult();
+ }
+}
+
+function showResult(){
+ if(!currentRound)return;
+ const index=cardIndexFromServer(currentRound);
+ if(index<0)return;
+
+ document.getElementById("result").textContent=
+  "🎉 "+cards[index]+" 🎉";
+
+ document.getElementById("message").textContent=
+  "Round "+currentRound.roundNumber+" completed.";
+}
+
+async function loadRound(){
+ if(!TOKEN){
+  window.location.href="login.html";
+  return;
+ }
+
+ try{
+  const response=await fetch(API+"/games/card-wheel/round",{
+   headers:{"Authorization":"Bearer "+TOKEN}
+  });
+
+  const data=await response.json();
+
+  if(!response.ok)throw new Error(data.error||"Game server error");
+
+  currentRound=data;
+
+  document.getElementById("round").textContent=
+   "ROUND "+data.roundNumber;
+
+  document.getElementById("message").textContent=
+   "Connected to shared game server.";
+
+  if(Number(data.remainingMilliseconds)<=5500 &&
+     displayedRound!==data.roundNumber &&
+     !spinning){
+   startSpin(cardIndexFromServer(data));
+  }
+
+  updateTimer();
+ }catch(error){
+  document.getElementById("message").textContent=
+   "Connection error: "+error.message;
+ }
+}
+
+function updateTimer(){
+ if(!currentRound)return;
+
+ const remaining=Math.max(
+  0,
+  Number(currentRound.remainingMilliseconds)-
+  (Date.now()-new Date(currentRound.serverTime).getTime()+Date.now()-Date.now())
+ );
+
+ const seconds=Math.ceil(remaining/1000);
+ document.getElementById("timer").textContent=
+  seconds+" SEC";
+
+ if(seconds<=0 && !spinning &&
+    displayedRound!==currentRound.roundNumber){
+  startSpin(cardIndexFromServer(currentRound));
+ }
+}
+
+async function loadHistory(){
+ try{
+  const response=await fetch(API+"/games/card-wheel/history",{
+   headers:{"Authorization":"Bearer "+TOKEN}
+  });
+
+  const data=await response.json();
+  if(!response.ok)throw new Error("History unavailable");
+
+  const list=Array.isArray(data)?data:
+   (data.history||data.results||[]);
+
+  const box=document.getElementById("history");
+  box.innerHTML="";
+
+  list.slice(0,10).forEach(item=>{
+   const index=Number(item.winningCardIndex);
+   const card=item.winningCard||
+    (Number.isInteger(index)?cards[index]:"?");
+
+   const span=document.createElement("span");
+   span.textContent=card;
+   span.className=colour(card)==="#ff456b"?"red":"black";
+   box.appendChild(span);
+  });
+
+  if(!list.length)box.innerHTML="<span>No results yet</span>";
+ }catch(error){
+  document.getElementById("history").innerHTML=
+   "<span>History unavailable</span>";
+ }
+}
+
+drawWheel();
+
+if(!TOKEN){
+ window.location.href="login.html";
+}else{
+ loadRound();
+ loadHistory();
+
+ setInterval(loadRound,1000);
+ setInterval(loadHistory,5000);
+ setInterval(updateTimer,250);
+}
+</script>
+</body>
+</html>

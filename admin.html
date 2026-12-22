@@ -3,20 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
 <title>YOUR LUCK - Admin Dashboard</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
 header{padding:22px;background:#151515;border-bottom:1px solid #c49a42}
 header h2{color:#e4bd60;margin:0}
 main{max-width:950px;margin:auto;padding:20px}
 .card{background:#171717;border:1px solid #665027;border-radius:12px;padding:20px;margin:20px 0}
-h3{color:#e4bd60}
+h3{color:#e4bd60;margin-top:0}
 input,select{width:100%;padding:13px;margin:8px 0;background:#080808;color:white;border:1px solid #777;border-radius:7px}
 button{padding:13px 18px;background:#d4aa4c;color:#111;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin:5px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .player{padding:15px;border-bottom:1px solid #444;line-height:1.8}
-#message,#coinMessage{color:#e4bd60;white-space:pre-wrap}
+#message,#coinMessage,#settingsMessage{color:#e4bd60;white-space:pre-wrap;line-height:1.5}
+.note{color:#aaa;font-size:13px;line-height:1.5}
+.danger{background:#9d3030;color:white}
 </style>
 </head>
 
@@ -35,30 +39,105 @@ button{padding:13px 18px;background:#d4aa4c;color:#111;border:0;border-radius:7p
 <button onclick="logout()">LOGOUT</button>
 </div>
 
+<!-- ADMIN SETTINGS -->
+<div class="card">
+<h3>⚙️ Admin Settings</h3>
+
+<p class="note">
+Change your Admin User ID and Password here.
+Your current password is required to confirm the changes.
+</p>
+
+<form id="settingsForm">
+
+<label>Current Password</label>
+<input
+id="currentPassword"
+type="password"
+placeholder="Enter current password"
+autocomplete="current-password"
+required>
+
+<label>New Admin User ID</label>
+<input
+id="newAdminId"
+type="text"
+placeholder="Enter new Admin User ID"
+minlength="3"
+maxlength="30"
+pattern="[a-zA-Z0-9_.-]{3,30}"
+required>
+
+<label>New Admin Password</label>
+<input
+id="newAdminPassword"
+type="password"
+placeholder="Minimum 6 characters"
+minlength="6"
+maxlength="72"
+autocomplete="new-password"
+required>
+
+<label>Confirm New Password</label>
+<input
+id="confirmAdminPassword"
+type="password"
+placeholder="Confirm new password"
+minlength="6"
+maxlength="72"
+autocomplete="new-password"
+required>
+
+<button id="saveSettingsButton" type="submit">
+SAVE ADMIN CHANGES
+</button>
+
+</form>
+
+<p id="settingsMessage"></p>
+</div>
+
+<!-- CREATE PLAYER -->
 <div class="card">
 <h3>Create Player Account</h3>
 
 <form id="createForm">
 <input id="newId" placeholder="New Player User ID" required>
 <input id="newName" placeholder="Player Name" required>
-<input id="newPassword" type="password"
+
+<input
+id="newPassword"
+type="password"
 placeholder="Password (minimum 12 characters)"
-minlength="12" required>
+minlength="12"
+maxlength="72"
+required>
+
 <button type="submit">CREATE PLAYER</button>
 </form>
 </div>
 
+<!-- COIN MANAGEMENT -->
 <div class="card">
 <h3>💰 Manage Player Coins</h3>
+
+<p class="note">
+Virtual entertainment points only. They cannot be wagered, redeemed or withdrawn.
+</p>
 
 <select id="coinPlayer">
 <option value="">Select Player</option>
 </select>
 
-<input id="coinAmount" type="number" min="1"
+<input
+id="coinAmount"
+type="number"
+min="1"
 placeholder="Enter coin amount">
 
-<input id="coinNote" type="text"
+<input
+id="coinNote"
+type="text"
 placeholder="Reason (optional)">
 
 <button onclick="manageCoins('add')">➕ ADD COINS</button>
@@ -67,6 +146,7 @@ placeholder="Reason (optional)">
 <p id="coinMessage"></p>
 </div>
 
+<!-- PLAYERS -->
 <div class="card">
 <h3>All Players</h3>
 <button onclick="loadPlayers()">REFRESH PLAYERS</button>
@@ -91,6 +171,7 @@ function logout(){
 }
 
 async function request(path,options={}){
+
  const response=await fetch(API+path,{
   ...options,
   headers:{
@@ -100,7 +181,11 @@ async function request(path,options={}){
   }
  });
 
- const data=await response.json();
+ let data={};
+
+ try{
+  data=await response.json();
+ }catch{}
 
  if(!response.ok){
   throw new Error(data.error||"Request failed");
@@ -109,6 +194,7 @@ async function request(path,options={}){
  return data;
 }
 
+// CHECK ADMIN LOGIN
 async function checkAdmin(){
 
  if(!token){
@@ -117,6 +203,7 @@ async function checkAdmin(){
  }
 
  try{
+
   const data=await request("/me");
   currentUser=data.user;
 
@@ -127,7 +214,11 @@ async function checkAdmin(){
   }
 
   document.getElementById("adminName").textContent=
-  "Welcome, "+currentUser.display_name;
+  "Welcome, "+currentUser.display_name+
+  " | Admin ID: "+currentUser.user_id;
+
+  document.getElementById("newAdminId").value=
+  currentUser.user_id;
 
   await loadPlayers();
 
@@ -137,6 +228,85 @@ async function checkAdmin(){
  }
 }
 
+// CHANGE ADMIN CREDENTIALS
+document.getElementById("settingsForm")
+.addEventListener("submit",async function(e){
+
+ e.preventDefault();
+
+ const message=document.getElementById("settingsMessage");
+ const button=document.getElementById("saveSettingsButton");
+
+ const currentPassword=
+ document.getElementById("currentPassword").value;
+
+ const newUserId=
+ document.getElementById("newAdminId").value.trim();
+
+ const newPassword=
+ document.getElementById("newAdminPassword").value;
+
+ const confirmPassword=
+ document.getElementById("confirmAdminPassword").value;
+
+ if(newPassword!==confirmPassword){
+  message.textContent="New passwords do not match.";
+  return;
+ }
+
+ if(newPassword.length<6){
+  message.textContent="Password must contain at least 6 characters.";
+  return;
+ }
+
+ if(newPassword.length>72){
+  message.textContent="Password is too long.";
+  return;
+ }
+
+ if(!/^[a-zA-Z0-9_.-]{3,30}$/.test(newUserId)){
+  message.textContent="Invalid Admin User ID.";
+  return;
+ }
+
+ if(!confirm("Are you sure you want to change your Admin ID and Password?")){
+  return;
+ }
+
+ button.disabled=true;
+ message.textContent="Updating Admin credentials...";
+
+ try{
+
+  const data=await request("/admin/account/credentials",{
+   method:"POST",
+   body:JSON.stringify({
+    currentPassword:currentPassword,
+    newUserId:newUserId,
+    newPassword:newPassword
+   })
+  });
+
+  message.textContent=
+  data.message+" Redirecting to login...";
+
+  sessionStorage.removeItem("yourluck_token");
+  sessionStorage.removeItem("yourluck_user");
+
+  setTimeout(()=>{
+   location.href="login.html";
+  },2000);
+
+ }catch(error){
+
+  message.textContent=error.message;
+  button.disabled=false;
+
+ }
+
+});
+
+// CREATE PLAYER
 document.getElementById("createForm")
 .addEventListener("submit",async function(e){
 
@@ -165,8 +335,10 @@ document.getElementById("createForm")
  }catch(error){
   message.textContent=error.message;
  }
+
 });
 
+// LOAD PLAYERS
 async function loadPlayers(){
 
  const area=document.getElementById("players");
@@ -216,8 +388,10 @@ async function loadPlayers(){
  }catch(error){
   area.textContent=error.message;
  }
+
 }
 
+// MANAGE VIRTUAL COINS
 async function manageCoins(action){
 
  const playerId=document.getElementById("coinPlayer").value;
@@ -236,12 +410,12 @@ async function manageCoins(action){
  }
 
  const confirmation=confirm(
-  "Are you sure you want to "+action+" "+amount+" virtual coins?"
+  "Are you sure you want to "+action+" "+amount+" virtual points?"
  );
 
  if(!confirmation)return;
 
- message.textContent="Updating coins...";
+ message.textContent="Updating points...";
 
  try{
 
@@ -256,7 +430,7 @@ async function manageCoins(action){
   });
 
   message.textContent=
-  "Success! New balance: "+data.newBalance+" coins.";
+  "Success! New balance: "+data.newBalance+" points.";
 
   document.getElementById("coinAmount").value="";
   document.getElementById("coinNote").value="";
@@ -266,6 +440,7 @@ async function manageCoins(action){
  }catch(error){
   message.textContent=error.message;
  }
+
 }
 
 checkAdmin();

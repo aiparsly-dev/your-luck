@@ -533,6 +533,67 @@ app.get("/games/roulette/history", auth, activePlayer, async (req, res) => {
 });
 
 // START SERVER
+// ROYAL CARD WHEEL - SHARED RANDOM ROUND
+
+app.get(
+  "/games/card-wheel/round",
+  auth,
+  activePlayer,
+  async (req, res) => {
+    try {
+      const { data, error } = await db.rpc(
+        "get_or_create_card_wheel_round"
+      );
+
+      if (error) {
+        console.error("Card wheel error:", error);
+        return res.status(500).json({
+          error: "Unable to load card wheel round"
+        });
+      }
+
+      const round = Array.isArray(data) ? data[0] : data;
+
+      if (!round) {
+        return res.status(500).json({
+          error: "No card wheel round available"
+        });
+      }
+
+      const now = Date.now();
+      const startedAt = new Date(round.started_at).getTime();
+      const endsAt = new Date(round.ends_at).getTime();
+
+      const remainingMilliseconds = Math.max(
+        0,
+        endsAt - now
+      );
+
+      const cards = [
+        "K♥", "K♦", "K♣", "K♠",
+        "Q♥", "Q♦", "Q♣", "Q♠",
+        "J♥", "J♦", "J♣", "J♠"
+      ];
+
+      return res.json({
+        roundNumber: round.round_number,
+        winningCard: cards[round.winning_card],
+        winningCardIndex: round.winning_card,
+        startedAt: round.started_at,
+        endsAt: round.ends_at,
+        remainingMilliseconds,
+        serverTime: new Date(now).toISOString()
+      });
+
+    } catch (error) {
+      console.error("Card wheel API error:", error);
+
+      return res.status(500).json({
+        error: "Internal server error"
+      });
+    }
+  }
+);
 app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
   console.log("YOUR LUCK API is running.");
 });

@@ -271,8 +271,18 @@ async function loadSettings() {
   } catch (e) {}
 }
 
+// read the real balance again, after the server has added any winnings
+async function refreshBalance() {
+  if (pending || cancelling) return;
+  try { await loadBalance(); draw(); } catch (e) {}
+}
+
 function newRound(number) {
-  if (!DEMO) loadSettings();
+  if (!DEMO) {
+    loadSettings();
+    refreshBalance();
+    setTimeout(refreshBalance, 3000);
+  }
   round = number;
   winner = null;
   multiplier = 1;

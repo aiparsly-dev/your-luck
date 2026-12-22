@@ -53,6 +53,8 @@ button{padding:2px}
 .cols small:empty{display:none}
 #history{grid-template-columns:repeat(10,1fr)}
 #history b{padding:1px}
+button{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+button img,button small{pointer-events:none}
 </style>
 </head>
 <body>
@@ -97,7 +99,7 @@ function face(card, parent) {
   img.alt = card;
 }
 
-let chip = 10, balance = 1000, bets = {}, busy = false, spinning = false;
+let chip = 10, balance = 1000, bets = {}, pending = 0, spinning = false;
 let round = 0, endsAt = 0, winner = null, multiplier = 1, spunRound = null, rotation = 0, past = [];
 
 WHEEL_CARDS.forEach((card, i) => {
@@ -138,14 +140,15 @@ make("span", "", suits);
   b.onclick = () => placeBet(suit);
 });
 
-const locked = () => busy || spinning || endsAt - Date.now() <= LOCK;
+const locked = () => spinning || endsAt - Date.now() <= LOCK;
 
 function draw() {
   $("balance").textContent = balance.toLocaleString();
   $("round").textContent = "ROUND " + round;
   document.querySelectorAll("[data-key]").forEach(b => {
     const amount = bets[b.dataset.key];
-    b.querySelector("small").textContent = amount ? "🪙 " + amount : "";
+    const label = b.querySelector("small"), text = amount ? "🪙 " + amount : "";
+    if (label.textContent !== text) label.textContent = text;
     b.classList.toggle("bet", !!amount);
     b.disabled = locked() || balance < chip;
   });
@@ -170,19 +173,22 @@ async function call(path, body) {
 async function placeBet(key) {
   if (locked() || balance < chip) return;
   const amount = chip, betRound = round;
-  busy = true; draw();
+  balance -= amount;                      // show the bet at once
+  bets[key] = (bets[key] || 0) + amount;
+  say(`Bet ${amount} on ${key}`);
+  draw();
+  if (DEMO) return;
+
+  pending++;
   try {
-    if (DEMO) balance -= amount;
-    else {
-      await call("/games/card-wheel/bet", { roundNumber: betRound, selection: key, amount });
-      await loadBalance();
-    }
-    if (betRound === round) bets[key] = (bets[key] || 0) + amount;
-    say(`Bet ${amount} on ${key}`);
+    await call("/games/card-wheel/bet", { roundNumber: betRound, selection: key, amount });
   } catch (e) {
+    if (betRound === round) bets[key] -= amount;   // bet refused: remove it
     say(e.message);
   }
-  busy = false; draw();
+  pending--;
+  if (!pending) await loadBalance().catch(() => {});
+  draw();
 }
 
 function spin() {

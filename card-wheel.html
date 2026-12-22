@@ -69,6 +69,32 @@ button img,button small{pointer-events:none}
 #history b{padding:2px}
 #history img{height:54px}
 #history em{font-size:15px;font-weight:bold}
+body{background:radial-gradient(circle at 50% 35%,#14553f 0,#0a2a2e 45%,#05070f 100%) fixed}
+.bar{border-color:#d4af37;box-shadow:0 0 12px #d4af3766;background:linear-gradient(#2a2110,#0b0905)}
+#wheel{border:3px solid #fff1b8;background:repeating-conic-gradient(from -15deg,#7d0f24 0 30deg,#111 30deg 60deg);box-shadow:0 0 0 7px #d4af37,0 0 0 11px #6b4a0c,0 0 28px 12px #ffc94d66,inset 0 0 22px #000}
+#wheel span{border:1px solid #d4af37;box-shadow:0 2px 6px #000}
+.hub{border:5px double #ffd86b;background:radial-gradient(#3a2a08,#08060a)}
+.wrap::before{color:#ffd86b;text-shadow:0 0 10px #ffb300}
+.lamp{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;z-index:1;box-shadow:0 0 6px 2px #ffe27a;animation:blink .8s infinite alternate}
+.lamp:nth-of-type(odd){animation-delay:-.8s}
+@keyframes blink{to{opacity:.25}}
+#sound{position:absolute;right:-64px;top:-12px;width:46px;height:46px;border-radius:50%;border-color:#d4af37;font-size:20px;z-index:4}
+body{background:linear-gradient(#ff2bd614 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#00f0ff14 1px,transparent 1px) 0 0/28px 28px,radial-gradient(circle at 50% 35%,#2b0a5e,#0b0424 55%,#02010a) fixed}
+.bar{border-color:#00f0ff;background:#0d0730;box-shadow:0 0 14px #00f0ff88,inset 0 0 14px #ff2bd655}
+#timer{border-color:#ff2bd6;color:#fff;background:#12052e;box-shadow:0 0 14px #ff2bd6;text-shadow:0 0 8px #ff2bd6}
+#rules{color:#00f0ff!important}
+#wheel{border:3px solid #fff;background:repeating-conic-gradient(from -15deg,#3b0d8f 0 30deg,#07102e 30deg 60deg);box-shadow:0 0 0 5px #00f0ff,0 0 0 11px #ff2bd6,0 0 30px 14px #7b4dff99,inset 0 0 26px #00f0ff88}
+#wheel span{border:2px solid #00f0ff;box-shadow:0 0 8px #00f0ff}
+.hub{border:4px solid #ff2bd6;background:radial-gradient(#2a0a55,#05020f)}
+.hub b,#history em{background:#ff2bd6;color:#fff}
+.wrap::before{color:#00f0ff;text-shadow:0 0 12px #00f0ff}
+.lamp{box-shadow:0 0 7px 2px #00f0ff}
+.lamp:nth-of-type(odd){box-shadow:0 0 7px 2px #ff2bd6}
+#history b{border-color:#00f0ff;box-shadow:0 0 8px #00f0ff66}
+.cols .rank{background:linear-gradient(#7b2cff,#3a0ca3);border-color:#ff2bd6;box-shadow:0 0 10px #ff2bd688}
+.chips .on{background:linear-gradient(#ff2bd6,#8a1cff)}
+#sound{border-color:#00f0ff;box-shadow:0 0 12px #00f0ff}
+#music{position:absolute;left:-68px;top:-12px;width:56px;height:46px;border-radius:23px;border-color:#ff2bd6;box-shadow:0 0 12px #ff2bd6;font-size:13px;z-index:4}
 </style>
 </head>
 <body>
@@ -248,6 +274,7 @@ function spin() {
   rotation += 2520 + (((target - rotation) % 360) + 360) % 360;
   $("wheel").style.transform = `rotate(${rotation}deg)`;
   say("Spinning...");
+  spinSound();
   draw();
 
   setTimeout(async () => {
@@ -257,6 +284,7 @@ function spin() {
     if (bonus > 1) make("b", bonus + "×", $("hub"));
     const win = ((bets[card] || 0) * pay.card_pay + (bets[card[0]] || 0) * pay.rank_pay + (bets[card[1]] || 0) * pay.suit_pay) * bonus;
     say((bonus > 1 ? bonus + "× BONUS! " : "") + (win ? `🎉 ${card}! You won ${win}` : `Result: ${card}`), win > 0);
+    announce(card, bonus, win);
     if (DEMO) {
       balance += win;
       past = [{ card, bonus }, ...past].slice(0, 10);
@@ -353,6 +381,77 @@ function tick() {
   if (left <= SPIN && WHEEL_CARDS.includes(winner) && spunRound !== round && !spinning) spin();
   draw();
 }
+
+// wheel lights
+for (let i = 0; i < 24; i++) {
+  const lamp = make("i", "", document.querySelector(".wrap"));
+  lamp.className = "lamp";
+  lamp.style.transform = `rotate(${i * 15 + 7.5}deg) translateY(-121px)`;
+}
+
+// music, sounds and announcement (start after the player taps the speaker)
+let audio = null, soundOn = false, step = 0;
+const NOTES = [262, 330, 392, 523, 392, 330, 294, 370, 440, 587, 440, 370];
+
+function tone(freq, length, volume, type = "triangle") {
+  if (!soundOn) return;
+  const osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start();
+  osc.stop(audio.currentTime + length);
+}
+
+setInterval(() => {
+  if (soundOn && musicOn && !spinning && !document.hidden) tone(NOTES[step++ % NOTES.length], .35, .04);
+}, 300);
+
+function spinSound() {
+  let wait = 60, time = 0;
+  while (time < 3900) {
+    setTimeout(() => tone(900, .04, .08, "square"), time);
+    time += wait;
+    wait *= 1.07;
+  }
+}
+
+function announce(card, bonus, win) {
+  if (!soundOn) return;
+  if (win) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .4, .15), i * 120));
+  if (!window.speechSynthesis) return;
+  const rank = { K: "King", Q: "Queen", J: "Jack" }[card[0]];
+  const suit = { "♥": "Hearts", "♦": "Diamonds", "♣": "Clubs", "♠": "Spades" }[card[1]];
+  const text = `${rank} of ${suit}.` + (bonus > 1 ? ` ${bonus} times bonus.` : "") + (win ? ` You win ${win}.` : "");
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+
+const sound = make("button", "🔇", document.querySelector(".wrap"));
+sound.id = "sound";
+sound.onclick = () => {
+  soundOn = !soundOn;
+  sound.textContent = soundOn ? "🔊" : "🔇";
+  if (soundOn) {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+  } else if (window.speechSynthesis) speechSynthesis.cancel();
+};
+
+let musicOn = true;
+const music = make("button", "🎵 OFF", document.querySelector(".wrap"));
+music.id = "music";
+music.onclick = () => {
+  if (!soundOn) { musicOn = true; sound.click(); }
+  else musicOn = !musicOn;
+  showMusic();
+};
+function showMusic() {
+  music.textContent = soundOn && musicOn ? "🎵 ON" : "🎵 OFF";
+}
+sound.addEventListener("click", showMusic);
 
 // shrink or grow the game so all of it fits the screen
 function fit() {

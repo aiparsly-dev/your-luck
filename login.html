@@ -2,107 +2,317 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
+
 <title>YOUR LUCK - Login</title>
 
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon.svg">
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;background:#080808;color:white;
- font-family:Arial;display:flex;align-items:center;
- justify-content:center;padding:20px
+* {
+    box-sizing: border-box;
 }
-.box{
- width:100%;max-width:390px;background:#151515;
- border:1px solid #b18a35;border-radius:20px;
- padding:35px 25px;text-align:center
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #29200d, #080808 55%);
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
 }
-.crown{font-size:60px}
-h1{color:#e8bd58;letter-spacing:4px}
-p{color:#aaa;font-size:13px}
-input{
- width:100%;padding:15px;margin:10px 0;
- background:#080808;color:white;border:1px solid #555;
- border-radius:9px;font-size:16px
+
+.container {
+    width: 100%;
+    max-width: 390px;
+    background: #111;
+    border: 1px solid #b58a32;
+    border-radius: 18px;
+    padding: 30px 24px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(212, 166, 65, .15);
 }
-button{
- width:100%;padding:15px;margin-top:18px;
- background:linear-gradient(90deg,#a87822,#f5d77c);
- border:0;border-radius:9px;font-weight:bold;font-size:16px
+
+.logo {
+    font-size: 34px;
+    font-weight: 900;
+    color: #e9bd59;
+    letter-spacing: 2px;
 }
-#message{color:#ff7777;margin-top:15px}
+
+.tagline {
+    color: #aaa;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin: 10px 0 25px;
+}
+
+h2 {
+    color: #e9bd59;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    margin: 9px 0;
+    border: 1px solid #51401e;
+    border-radius: 9px;
+    background: #080808;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #e9bd59;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #f5d47b, #b88628);
+    color: #111;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+}
+
+.install-btn {
+    background: transparent;
+    border: 1px solid #e9bd59;
+    color: #e9bd59;
+    margin-top: 22px;
+}
+
+.message {
+    color: #ff7777;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.install-help {
+    display: none;
+    background: #201b10;
+    border: 1px solid #80652c;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    text-align: left;
+    color: #eee;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.footer {
+    color: #777;
+    font-size: 11px;
+    margin-top: 25px;
+}
 </style>
 </head>
 
 <body>
-<div class="box">
- <div class="crown">♛</div>
- <h1>YOUR LUCK</h1>
- <p>YOUR GAME. YOUR LUCK.</p>
 
- <form id="loginForm">
-  <input id="userId" placeholder="Enter User ID"
-   autocomplete="username" required>
+<div class="container">
 
-  <input id="password" type="password"
-   placeholder="Enter Password"
-   autocomplete="current-password" required>
+    <div class="logo">👑 YOUR LUCK</div>
 
-  <button id="loginButton">LOGIN</button>
- </form>
+    <div class="tagline">YOUR GAME. YOUR LUCK.</div>
 
- <div id="message"></div>
- <p>Account provided by administrator.</p>
+    <h2>Member Login</h2>
+
+    <form id="loginForm">
+
+        <input
+            type="text"
+            id="userId"
+            placeholder="Enter User ID"
+            autocomplete="username"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter Password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit" id="loginButton">
+            LOGIN
+        </button>
+
+    </form>
+
+    <div class="message" id="message"></div>
+
+    <button
+        type="button"
+        class="install-btn"
+        id="installButton">
+        📲 INSTALL YOUR LUCK APP
+    </button>
+
+    <div class="install-help" id="installHelp">
+        <strong>Install YOUR LUCK on Android:</strong><br>
+        1. Open this website in Google Chrome.<br>
+        2. Tap the three dots ⋮ in the top corner.<br>
+        3. Select <b>Install app</b> or <b>Add to Home screen</b>.<br>
+        4. Confirm by tapping Install or Add.<br><br>
+        YOUR LUCK will appear on your phone like an app.
+    </div>
+
+    <div class="footer">
+        YOUR LUCK © 2026 | All Rights Reserved
+    </div>
+
 </div>
 
 <script>
-const API="https://your-luck-api.onrender.com";
+const API = "https://your-luck-api.onrender.com";
 
-document.getElementById("loginForm").addEventListener("submit",async function(e){
- e.preventDefault();
+let installPrompt = null;
 
- const button=document.getElementById("loginButton");
- const message=document.getElementById("message");
+const installButton = document.getElementById("installButton");
+const installHelp = document.getElementById("installHelp");
 
- button.disabled=true;
- button.textContent="PLEASE WAIT...";
- message.textContent="";
+// Register service worker
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js")
+            .catch(error => console.log("Service worker:", error));
+    });
+}
 
- try{
-  const response=await fetch(API+"/auth/login",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    userId:document.getElementById("userId").value.trim(),
-    password:document.getElementById("password").value
-   })
-  });
+// Detect whether app is already installed
+function isInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+           window.navigator.standalone === true;
+}
 
-  const data=await response.json();
+if (isInstalled()) {
+    installButton.textContent = "✓ YOUR LUCK APP INSTALLED";
+    installButton.disabled = true;
+}
 
-  if(!response.ok || !data.token || !data.user){
-   throw new Error(data.error || "Invalid login details");
-  }
+// Receive Android installation prompt
+window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
 
-  sessionStorage.setItem("yourluck_token",data.token);
-  sessionStorage.setItem("yourluck_user",JSON.stringify(data.user));
+    installButton.textContent = "📲 INSTALL YOUR LUCK APP";
+    installButton.disabled = false;
+});
 
-  localStorage.removeItem("yourluck_token");
-  localStorage.removeItem("yourluck_user");
+// Install button
+installButton.addEventListener("click", async () => {
 
-  if(data.user.role==="admin"){
-   location.replace("admin.html");
-  }else{
-   location.replace("player.html");
-  }
+    if (isInstalled()) {
+        installHelp.style.display = "block";
+        installHelp.innerHTML =
+            "YOUR LUCK is already installed on this phone.";
+        return;
+    }
 
- }catch(error){
-  message.textContent=error.message;
-  button.disabled=false;
-  button.textContent="LOGIN";
- }
+    if (installPrompt) {
+        installPrompt.prompt();
+
+        const result = await installPrompt.userChoice;
+
+        if (result.outcome === "accepted") {
+            installButton.textContent = "INSTALLING...";
+        }
+
+        installPrompt = null;
+    } else {
+        installHelp.style.display = "block";
+    }
+});
+
+// Update after installation
+window.addEventListener("appinstalled", () => {
+    installButton.textContent = "✓ YOUR LUCK APP INSTALLED";
+    installButton.disabled = true;
+    installHelp.style.display = "none";
+});
+
+// Login system
+document.getElementById("loginForm").addEventListener("submit",
+async function(event) {
+
+    event.preventDefault();
+
+    const userId = document.getElementById("userId").value.trim();
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
+
+    message.textContent = "";
+    loginButton.disabled = true;
+    loginButton.textContent = "PLEASE WAIT...";
+
+    try {
+
+        const response = await fetch(API + "/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId: userId,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || data.message || "Login failed");
+        }
+
+        if (!data.token || !data.user) {
+            throw new Error("Invalid server response");
+        }
+
+        localStorage.removeItem("yourluck_token");
+        localStorage.removeItem("yourluck_user");
+
+        sessionStorage.setItem("yourluck_token", data.token);
+        sessionStorage.setItem(
+            "yourluck_user",
+            JSON.stringify(data.user)
+        );
+
+        if (data.user.role === "admin") {
+            window.location.href = "/admin.html";
+        } else {
+            window.location.href = "/player.html";
+        }
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+        loginButton.disabled = false;
+        loginButton.textContent = "LOGIN";
+    }
+
 });
 </script>
+
 </body>
 </html>

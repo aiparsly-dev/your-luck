@@ -603,6 +603,40 @@ app.post("/games/card-wheel/cancel", auth, activePlayer, async (req, res) => {
   res.json({ success: true });
 });
 
+// GAME SETTINGS (same for every player)
+const SETTING_KEYS = ["card_pay","rank_pay","suit_pay","bonus_chance","min_bet","max_bet"];
+const getSettings = () =>
+  db.from("game_settings").select(SETTING_KEYS.join(",")).eq("id", 1).single();
+
+app.get("/games/card-wheel/settings", auth, async (req, res) => {
+  const { data, error } = await getSettings();
+  if (error) return res.status(500).json({ error: "Could not load settings." });
+  res.json(data);
+});
+
+app.get("/admin/card-settings", auth, adminOnly, async (req, res) => {
+  const settings = await getSettings();
+  const stats = await db.rpc("card_stats");
+  if (settings.error || stats.error) {
+    return res.status(500).json({ error: "Could not load settings." });
+  }
+  res.json({ settings: settings.data, today: stats.data });
+});
+
+app.post("/admin/card-settings", auth, adminOnly, async (req, res) => {
+  const update = {};
+  for (const key of SETTING_KEYS) {
+    const value = req.body?.[key];
+    if (!Number.isSafeInteger(value) || value < 0) {
+      return res.status(400).json({ error: "Enter whole numbers only." });
+    }
+    update[key] = value;
+  }
+  const { error } = await db.from("game_settings").update(update).eq("id", 1);
+  if (error) return res.status(400).json({ error: "A value is outside the allowed range." });
+  res.json({ success: true });
+});
+
 setInterval(async () => {
   const { error } = await db.rpc("settle_card_bets");
   if (error) console.error("Settle error:", error.message);

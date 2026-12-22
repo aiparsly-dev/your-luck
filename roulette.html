@@ -1,0 +1,37 @@
+<script>
+let coins=1000, bets={}, betRound=null;
+const msg=t=>document.getElementById("message").textContent=t;
+const staked=()=>Object.values(bets).reduce((a,b)=>a+b,0);
+
+document.querySelectorAll(".num").forEach(b=>{
+  b.onclick=()=>{
+    const n=Number(b.textContent);
+    if(currentPhase!=="selection") return;
+    if(coins<selectedChip) return msg("Not enough coins.");
+    coins-=selectedChip;
+    bets[n]=(bets[n]||0)+selectedChip;
+    betRound=currentRound;
+    if(!selections.includes(n)) selections.push(n);
+    renderSelections();
+    msg("Bet "+bets[n]+" on "+n);
+  };
+});
+
+document.getElementById("clearButton").onclick=()=>{
+  if(currentPhase!=="selection") return;
+  coins+=staked(); bets={}; selections=[];
+  renderSelections();
+};
+
+setInterval(()=>{
+  const result=document.getElementById("resultNumber").textContent;
+  if(staked() && currentRound!==betRound){
+    coins+=staked(); bets={};  // missed result: refund
+  } else if(staked() && currentPhase==="result" && result!=="--"){
+    const win=(bets[result]||0)*36;
+    coins+=win; bets={};
+    msg(win ? "You won "+win+" coins!" : "No win this round.");
+  }
+  document.getElementById("balance").textContent=coins.toLocaleString();
+},200);
+</script>

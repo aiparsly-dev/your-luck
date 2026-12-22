@@ -550,7 +550,7 @@ app.get("/games/card-wheel/round", auth, activePlayer, async (req, res) => {
 app.get("/games/card-wheel/history", auth, activePlayer, async (req, res) => {
   const { data, error } = await db
     .from("card_wheel_rounds")
-    .select("round_number,winning_card")
+    .select("round_number,winning_card,multiplier")
     .lte("ends_at", new Date(Date.now() + LOCK_MS).toISOString())
     .order("round_number", { ascending: false })
     .limit(10);
@@ -560,7 +560,8 @@ app.get("/games/card-wheel/history", auth, activePlayer, async (req, res) => {
   res.json({
     history: data.map(r => ({
       roundNumber: r.round_number,
-      winningCard: CARDS[r.winning_card]
+      winningCard: CARDS[r.winning_card],
+      multiplier: r.multiplier
     }))
   });
 });

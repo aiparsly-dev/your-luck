@@ -72,6 +72,7 @@ button img,button small{pointer-events:none}
 <div class="bar"><span>🪙 <span id="balance">...</span></span><span id="timer">--</span><span id="round">ROUND --</span></div>
 <div id="msg" aria-live="polite">Loading...</div>
 <div id="history"></div>
+<div id="rules" style="font-size:12px;color:#ffe45e">Card 10× · Column 3× · Row 4×</div>
 <div class="wrap"><div id="wheel"></div><div class="hub" id="hub">★</div></div>
 </div>
 <div>
@@ -111,6 +112,7 @@ function face(card, parent) {
   img.alt = card;
 }
 
+let pay = { card_pay: 10, rank_pay: 3, suit_pay: 4 };
 let placed = [], last = [];
 let chip = 10, balance = 1000, bets = {}, pending = 0, cancelling = false, spinning = false;
 let round = 0, endsAt = 0, winner = null, multiplier = 1, spunRound = null, rotation = 0, past = [];
@@ -247,7 +249,7 @@ function spin() {
     $("hub").textContent = "";
     face(card, $("hub"));
     if (bonus > 1) make("b", bonus + "×", $("hub"));
-    const win = ((bets[card] || 0) * 10 + (bets[card[0]] || 0) * 3 + (bets[card[1]] || 0) * 4) * bonus;
+    const win = ((bets[card] || 0) * pay.card_pay + (bets[card[0]] || 0) * pay.rank_pay + (bets[card[1]] || 0) * pay.suit_pay) * bonus;
     say((bonus > 1 ? bonus + "× BONUS! " : "") + (win ? `🎉 ${card}! You won ${win}` : `Result: ${card}`), win > 0);
     if (DEMO) {
       balance += win;
@@ -261,7 +263,16 @@ function spin() {
   }, 4100);
 }
 
+async function loadSettings() {
+  try {
+    pay = await call("/games/card-wheel/settings");
+    $("rules").textContent =
+      `Card ${pay.card_pay}× · Column ${pay.rank_pay}× · Row ${pay.suit_pay}× · Bet ${pay.min_bet}-${pay.max_bet} · Bonus chance ${pay.bonus_chance}%`;
+  } catch (e) {}
+}
+
 function newRound(number) {
+  if (!DEMO) loadSettings();
   round = number;
   winner = null;
   multiplier = 1;

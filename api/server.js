@@ -525,7 +525,18 @@ app.get("/games/card-wheel/round", auth, activePlayer, async (req, res) => {
     const remaining = Math.max(0, new Date(round.ends_at).getTime() - Date.now());
     const reveal = remaining <= LOCK_MS;
 
+    let multiplier = 1;
+    if (reveal) {
+      const extra = await db.from("card_wheel_rounds")
+        .select("multiplier")
+        .eq("round_number", round.round_number)
+        .single();
+      if (extra.error) throw extra.error;
+      multiplier = extra.data.multiplier;
+    }
+
     res.json({
+      multiplier,
       roundNumber: round.round_number,
       winningCard: reveal ? CARDS[round.winning_card] : null,
       remainingMilliseconds: remaining

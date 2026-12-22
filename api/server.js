@@ -75,8 +75,7 @@ async function activePlayer(req, res, next) {
 }
 
 function validId(id) {
-  return typeof id === "string" &&
-    /^[0-9a-f-]{36}$/i.test(id);
+  return typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id);
 }
 
 // HEALTH
@@ -234,10 +233,7 @@ app.post("/admin/account/credentials", auth, adminOnly, async (req, res) => {
 
     const { error: updateError } = await db
       .from("users")
-      .update({
-        user_id: cleanUserId,
-        password_hash: passwordHash
-      })
+      .update({ user_id: cleanUserId, password_hash: passwordHash })
       .eq("id", admin.id);
 
     if (updateError) throw updateError;
@@ -267,7 +263,7 @@ app.post("/admin/users", auth, adminOnly, async (req, res) => {
       password.length > 12
     ) {
       return res.status(400).json({
-        error: "Player password must be at least 12 characters."
+        error: "Player password must be 6 to 12 characters."
       });
     }
 
@@ -347,10 +343,7 @@ app.post("/admin/users/:id/reset-password", auth, adminOnly, async (req, res) =>
 
     if (error) throw error;
 
-    res.json({
-      success: true,
-      message: "Player password reset successfully."
-    });
+    res.json({ success: true, message: "Player password reset successfully." });
   } catch (error) {
     console.error("Password reset error:", error);
     res.status(500).json({ error: "Could not reset player password." });
@@ -432,33 +425,19 @@ app.post("/admin/coins", auth, adminOnly, async (req, res) => {
 });
 
 // FREE SLOT GAME
-app.post("/games/slot/play", auth, async (req, res) => {
-  try {
-    const { level } = req.body || {};
+app.post("/games/slot/play", auth, activePlayer, async (req, res) => {
+  const { level } = req.body || {};
 
-    if (![10, 50, 100, 500].includes(level)) {
-      return res.status(400).json({ error: "Select a valid game level." });
-    }
-
-    const { data: user, error } = await db
-      .from("users")
-      .select("id,role,active,coin_balance")
-      .eq("id", req.auth.sub)
-      .maybeSingle();
-
-    if (error || !user || user.role !== "member" || !user.active) {
-      return res.status(403).json({ error: "Player account unavailable." });
-    }
-
-    res.json({
-      success: true,
-      message: "Free game round started.",
-      selectedLevel: level,
-      balance: user.coin_balance
-    });
-  } catch {
-    res.status(500).json({ error: "Could not start game." });
+  if (![10, 50, 100, 500].includes(level)) {
+    return res.status(400).json({ error: "Select a valid game level." });
   }
+
+  res.json({
+    success: true,
+    message: "Free game round started.",
+    selectedLevel: level,
+    balance: req.player.coin_balance
+  });
 });
 
 // ROULETTE ROUND
@@ -532,9 +511,6 @@ app.get("/games/roulette/history", auth, activePlayer, async (req, res) => {
   }
 });
 
-// START SERVER
-// ROYAL CARD WHEEL - SHARED RANDOM ROUND
-
 // ROYAL CARD WHEEL
 const CARDS = ["K♥","K♦","K♣","K♠","Q♥","Q♦","Q♣","Q♠","J♥","J♦","J♣","J♠"];
 const SELECTIONS = [...CARDS, "K","Q","J","♥","♦","♣","♠"];
@@ -579,4 +555,33 @@ app.get("/games/card-wheel/history", auth, activePlayer, async (req, res) => {
 });
 
 app.post("/games/card-wheel/bet", auth, activePlayer, async (req, res) => {
-  const { roundNumber, selection,
+  const { roundNumber, selection, amount } = req.body || {};
+
+  if (
+    !Number.isSafeInteger(roundNumber) ||
+    !SELECTIONS.includes(selection) ||
+    ![10, 50, 100, 500].includes(amount)
+  ) {
+    return res.status(400).json({ error: "Invalid bet." });
+  }
+
+  const { error } = await db.rpc("place_card_bet", {
+    p_user: req.player.id,
+    p_round: roundNumber,
+    p_selection: selection,
+    p_amount: amount
+  });
+
+  if (error) return res.status(400).json({ error: error.message });
+  res.json({ success: true });
+});
+
+setInterval(async () => {
+  const { error } = await db.rpc("settle_card_bets");
+  if (error) console.error("Settle error:", error.message);
+}, 1000);
+
+// START SERVER
+app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
+  console.log("YOUR LUCK API is running.");
+});

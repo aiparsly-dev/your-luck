@@ -1,13 +1,18 @@
-<!DOCTYPE html><html lang="en">
+```html
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YOUR LUCK - Player Dashboard</title><style>
+<meta name="theme-color" content="#090909">
+<title>YOUR LUCK - Player Dashboard</title>
+
+<style>
 *{box-sizing:border-box}
 
 body{
  margin:0;
- background:#090909;
+ background:radial-gradient(circle at top,#211039,#090909 55%);
  color:white;
  font-family:Arial,sans-serif;
 }
@@ -16,25 +21,32 @@ header{
  padding:22px;
  background:#171717;
  border-bottom:1px solid #d4af37;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
 }
 
 header h2{
  color:#e5bd60;
  margin:0;
+ letter-spacing:2px;
 }
 
+header small{color:#aaa}
+
 main{
- max-width:900px;
+ max-width:950px;
  margin:auto;
  padding:20px;
 }
 
 .card{
- background:#171717;
+ background:linear-gradient(145deg,#1c1c1c,#101010);
  border:1px solid #735c2e;
- border-radius:13px;
+ border-radius:15px;
  padding:22px;
  margin:20px 0;
+ box-shadow:0 0 15px #d4af3715;
 }
 
 h3{color:#e5bd60}
@@ -48,35 +60,49 @@ h3{color:#e5bd60}
 .games{
  display:grid;
  grid-template-columns:repeat(2,1fr);
- gap:12px;
+ gap:14px;
 }
 
 .game{
- background:#242424;
+ background:#24202e;
  border:1px solid #70592e;
- border-radius:10px;
+ border-radius:13px;
  padding:22px 10px;
  text-align:center;
  color:white;
  text-decoration:none;
  font-size:17px;
- transition:0.2s;
+ transition:.2s;
+ display:block;
 }
 
 .game:hover{
- background:#3a3020;
- border-color:#e5bd60;
+ background:#3a244b;
+ border-color:#ff25d5;
  transform:translateY(-3px);
+ box-shadow:0 0 15px #a020f055;
 }
 
 .game span{
  display:block;
- font-size:35px;
+ font-size:38px;
  margin-bottom:10px;
 }
 
 .game small{
+ display:block;
  color:#e5bd60;
+ margin-top:8px;
+}
+
+.royal{
+ background:linear-gradient(135deg,#251044,#101a35);
+ border:1px solid #d52cff;
+ box-shadow:0 0 15px #d52cff44;
+}
+
+.royal:hover{
+ box-shadow:0 0 22px #13dfff88;
 }
 
 button{
@@ -99,47 +125,113 @@ button{
 
 @media(max-width:450px){
  .games{grid-template-columns:1fr}
+ header{padding:17px}
 }
-</style></head><body><header>
-<h2>YOUR LUCK 🎮</h2>
-<small>YOUR GAME. YOUR LUCK.</small>
-</header><main><div class="card">
-<h3>Welcome, <span id="playerName">Player</span>!</h3><p>Your virtual coin balance:</p><div class="balance">
-🪙 <span id="coinBalance">Loading...</span>
-</div><p class="note">Free entertainment points only.</p><button onclick="loadAccount()">REFRESH BALANCE</button>
+</style>
+</head>
 
-</div><div class="card"><h3>🎮 Available Games</h3><div class="games"><a class="game" href="slot.html">
-<span>🎰</span>
-Slot Machine
-<small>Play Now</small>
-</a><a class="game" href="roulette.html">
-<span>🎡</span>
-Roulette
-<small>Play Now</small>
-</a><div class="game">
-<span>🎲</span>
-Dice Challenge
-<small>Coming Soon</small>
-</div><div class="game">
-<span>🃏</span>
-Card Games
-<small>Coming Soon</small>
-</div><div class="game">
-<span>🧠</span>
-Memory Match
-<small>Coming Soon</small>
-</div><div class="game">
-<span>🔢</span>
-Number Puzzle
-<small>Coming Soon</small>
-</div></div>
-</div><div class="card"><h3>👤 Account Information</h3><p>User ID: <span id="userId">Loading...</span></p><p>Account Status: Active</p><p id="status"></p></div><div class="card">
-<button onclick="logout()">LOGOUT</button>
-</div><p class="note">
-YOUR LUCK is a free entertainment platform.
-Virtual points are for entertainment and progression only.
-No wagering, cash prizes or withdrawals.
-</p></main><script>
+<body>
+
+<header>
+ <div>
+  <h2>YOUR LUCK 🎮</h2>
+  <small>YOUR GAME. YOUR LUCK.</small>
+ </div>
+ <span>👑</span>
+</header>
+
+<main>
+
+<div class="card">
+ <h3>Welcome, <span id="playerName">Player</span>!</h3>
+
+ <p>Your virtual coin balance:</p>
+
+ <div class="balance">
+  🪙 <span id="coinBalance">Loading...</span>
+ </div>
+
+ <p class="note">Free entertainment points only.</p>
+
+ <button onclick="loadAccount()">REFRESH BALANCE</button>
+</div>
+
+<div class="card">
+
+ <h3>🎮 Available Games</h3>
+
+ <div class="games">
+
+  <a class="game" href="slot.html">
+   <span>🎰</span>
+   Slot Machine
+   <small>Play Now</small>
+  </a>
+
+  <a class="game" href="roulette.html">
+   <span>🎡</span>
+   Roulette
+   <small>Play Now</small>
+  </a>
+
+  <a class="game royal" href="card-wheel.html">
+   <span>👑</span>
+   ROYAL CARD WHEEL
+   <small>✦ PLAY NOW ✦</small>
+  </a>
+
+  <div class="game">
+   <span>🎲</span>
+   Dice Challenge
+   <small>Coming Soon</small>
+  </div>
+
+  <div class="game">
+   <span>🃏</span>
+   Card Games
+   <small>Coming Soon</small>
+  </div>
+
+  <div class="game">
+   <span>🧠</span>
+   Memory Match
+   <small>Coming Soon</small>
+  </div>
+
+  <div class="game">
+   <span>🔢</span>
+   Number Puzzle
+   <small>Coming Soon</small>
+  </div>
+
+ </div>
+</div>
+
+<div class="card">
+
+ <h3>👤 Account Information</h3>
+
+ <p>User ID: <span id="userId">Loading...</span></p>
+
+ <p>Account Status: Active</p>
+
+ <p id="status"></p>
+
+</div>
+
+<div class="card">
+ <button onclick="logout()">LOGOUT</button>
+</div>
+
+<p class="note">
+ YOUR LUCK is a free entertainment platform.
+ Virtual points are for entertainment and progression only.
+ No wagering, cash prizes or withdrawals.
+</p>
+
+</main>
+
+<script>
 
 const API="https://your-luck-api.onrender.com";
 
@@ -179,19 +271,21 @@ async function loadAccount(){
    throw new Error(data.error||"Login expired");
   }
 
-  if(data.user.role!=="member"){
+  const user=data.user || data;
+
+  if(user.role!=="member"){
    window.location.href="admin.html";
    return;
   }
 
   document.getElementById("playerName").textContent=
-   data.user.display_name;
+   user.display_name;
 
   document.getElementById("coinBalance").textContent=
-   Number(data.user.coin_balance).toLocaleString();
+   Number(user.coin_balance).toLocaleString();
 
   document.getElementById("userId").textContent=
-   data.user.user_id;
+   user.user_id;
 
   status.textContent="Account connected successfully.";
 
@@ -209,5 +303,8 @@ async function loadAccount(){
 
 loadAccount();
 
-</script></body>
+</script>
+
+</body>
 </html>
+```

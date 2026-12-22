@@ -550,6 +550,48 @@ app.get(
         return res.status(500).json({
           error: "Unable to load card wheel round"
         });
+        // ROYAL CARD WHEEL - SHARED LAST 10 RESULTS
+app.get(
+  "/games/card-wheel/history",
+  auth,
+  activePlayer,
+  async (req, res) => {
+    try {
+      const { data, error } = await db
+        .from("card_wheel_rounds")
+        .select("round_number, winning_card, created_at")
+        .order("round_number", { ascending: false })
+        .limit(10);
+
+      if (error) {
+        console.error("Card wheel history error:", error);
+        return res.status(500).json({
+          error: "Unable to load card history"
+        });
+      }
+
+      const cards = [
+        "K♥", "K♦", "K♣", "K♠",
+        "Q♥", "Q♦", "Q♣", "Q♠",
+        "J♥", "J♦", "J♣", "J♠"
+      ];
+
+      return res.json({
+        history: (data || []).map(round => ({
+          roundNumber: round.round_number,
+          winningCard: cards[round.winning_card],
+          createdAt: round.created_at
+        }))
+      });
+
+    } catch (error) {
+      console.error("Card wheel history API error:", error);
+      return res.status(500).json({
+        error: "Internal server error"
+      });
+    }
+  }
+);
       }
 
       const round = Array.isArray(data) ? data[0] : data;

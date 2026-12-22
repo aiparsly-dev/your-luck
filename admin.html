@@ -47,45 +47,25 @@ button:disabled{opacity:.5}
 <!-- ADMIN SETTINGS -->
 <div class="card">
 <h3>⚙️ Admin Settings</h3>
-
 <form id="settingsForm">
-
-<input id="currentPassword" type="password"
-placeholder="Current Admin Password" required>
-
-<input id="newAdminId" type="text"
-placeholder="New Admin User ID" minlength="3" maxlength="30" required>
-
-<input id="newAdminPassword" type="password"
-placeholder="New Admin Password (minimum 6 characters)"
-minlength="6" maxlength="72" required>
-
-<input id="confirmAdminPassword" type="password"
-placeholder="Confirm New Password"
-minlength="6" maxlength="72" required>
-
+<input id="currentPassword" type="password" placeholder="Current Admin Password" required>
+<input id="newAdminId" type="text" placeholder="New Admin User ID" minlength="3" maxlength="30" required>
+<input id="newAdminPassword" type="password" placeholder="New Admin Password (minimum 6 characters)" minlength="6" maxlength="72" required>
+<input id="confirmAdminPassword" type="password" placeholder="Confirm New Password" minlength="6" maxlength="72" required>
 <button type="submit">SAVE ADMIN CHANGES</button>
-
 </form>
-
 <p id="settingsMessage" class="msg"></p>
 </div>
 
 <!-- CREATE PLAYER -->
 <div class="card">
 <h3>➕ Create Player Account</h3>
-
 <form id="createForm">
 <input id="newId" placeholder="New Player User ID" required>
 <input id="newName" placeholder="Player Name" required>
-
-<input id="newPassword" type="password"
-placeholder="Password (minimum 6 characters)"
-minlength="6" maxlength="6" required>
-
+<input id="newPassword" type="password" placeholder="Password (6 to 12 characters)" minlength="6" maxlength="12" required>
 <button type="submit">CREATE PLAYER</button>
 </form>
-
 <p id="message" class="msg"></p>
 </div>
 
@@ -93,49 +73,41 @@ minlength="6" maxlength="6" required>
 <div class="card">
 <h3>💰 Manage Player Virtual Points</h3>
 <p class="note">Free entertainment points only. No wagering, cash prizes or withdrawals.</p>
-
 <select id="coinPlayer">
 <option value="">Select Player</option>
 </select>
-
-<input id="coinAmount" type="number" min="1"
-placeholder="Enter points">
-
+<input id="coinAmount" type="number" min="1" placeholder="Enter points">
 <input id="coinNote" placeholder="Reason (optional)">
-
 <button onclick="manageCoins('add')">➕ ADD POINTS</button>
 <button onclick="manageCoins('deduct')">➖ DEDUCT POINTS</button>
-
 <p id="coinMessage" class="msg"></p>
 </div>
 
 <!-- PLAYER MANAGEMENT -->
 <div class="card">
 <h3>👥 Player Management</h3>
-
 <p class="note">
 Reset player passwords, deactivate accounts or restore accounts.
 Deactivation preserves player records.
 </p>
-
 <button onclick="setFilter('all')">ALL PLAYERS</button>
 <button onclick="setFilter('active')">ACTIVE</button>
 <button onclick="setFilter('blocked')">DEACTIVATED</button>
 <button onclick="loadPlayers()">REFRESH</button>
-
 <div id="players">Loading players...</div>
 </div>
 
 </main>
 
 <script>
-
 const API="https://your-luck-api.onrender.com";
 const token=sessionStorage.getItem("yourluck_token");
 
 let currentUser=null;
 let allPlayers=[];
 let playerFilter="all";
+
+const $=id=>document.getElementById(id);
 
 function logout(){
  sessionStorage.removeItem("yourluck_token");
@@ -144,7 +116,6 @@ function logout(){
 }
 
 async function request(path,options={}){
-
  const response=await fetch(API+path,{
   ...options,
   headers:{
@@ -153,45 +124,31 @@ async function request(path,options={}){
    ...(options.headers||{})
   }
  });
-
  let data={};
  try{data=await response.json()}catch{}
-
  if(!response.ok){
   throw new Error(data.error||"Request failed");
  }
-
  return data;
 }
 
 // ADMIN CHECK
 async function checkAdmin(){
-
  if(!token){
   location.href="login.html";
   return;
  }
-
  try{
-
   const data=await request("/me");
   currentUser=data.user;
-
   if(currentUser.role!=="admin"){
    alert("Admin access only.");
    logout();
    return;
   }
-
-  document.getElementById("adminName").textContent=
-   "Welcome, "+currentUser.display_name+
-   " | ID: "+currentUser.user_id;
-
-  document.getElementById("newAdminId").value=
-   currentUser.user_id;
-
+  $("adminName").textContent="Welcome, "+currentUser.display_name+" | ID: "+currentUser.user_id;
+  $("newAdminId").value=currentUser.user_id;
   await loadPlayers();
-
  }catch(error){
   alert(error.message);
   logout();
@@ -199,124 +156,80 @@ async function checkAdmin(){
 }
 
 // ADMIN SETTINGS
-document.getElementById("settingsForm")
-.addEventListener("submit",async function(e){
-
+$("settingsForm").addEventListener("submit",async function(e){
  e.preventDefault();
+ const message=$("settingsMessage");
+ const currentPassword=$("currentPassword").value;
+ const newUserId=$("newAdminId").value.trim();
+ const newPassword=$("newAdminPassword").value;
 
- const message=document.getElementById("settingsMessage");
-
- const currentPassword=
- document.getElementById("currentPassword").value;
-
- const newUserId=
- document.getElementById("newAdminId").value.trim();
-
- const newPassword=
- document.getElementById("newAdminPassword").value;
-
- const confirmPassword=
- document.getElementById("confirmAdminPassword").value;
-
- if(newPassword!==confirmPassword){
+ if(newPassword!==$("confirmAdminPassword").value){
   message.textContent="Passwords do not match.";
   return;
  }
-
  if(!confirm("Confirm Admin ID and Password change?"))return;
-
  message.textContent="Updating...";
-
  try{
-
   const data=await request("/admin/account/credentials",{
    method:"POST",
-   body:JSON.stringify({
-    currentPassword,
-    newUserId,
-    newPassword
-   })
+   body:JSON.stringify({currentPassword,newUserId,newPassword})
   });
-
   message.textContent=data.message;
-
   sessionStorage.removeItem("yourluck_token");
   sessionStorage.removeItem("yourluck_user");
-
   setTimeout(()=>location.href="login.html",2000);
-
  }catch(error){
   message.textContent=error.message;
  }
-
 });
 
 // CREATE PLAYER
-document.getElementById("createForm")
-.addEventListener("submit",async function(e){
-
+$("createForm").addEventListener("submit",async function(e){
  e.preventDefault();
-
- const message=document.getElementById("message");
+ const message=$("message");
  message.textContent="Creating account...";
-
  try{
-
   const data=await request("/admin/users",{
    method:"POST",
    body:JSON.stringify({
-    userId:document.getElementById("newId").value.trim(),
-    displayName:document.getElementById("newName").value.trim(),
-    password:document.getElementById("newPassword").value
+    userId:$("newId").value.trim(),
+    displayName:$("newName").value.trim(),
+    password:$("newPassword").value
    })
   });
-
-  message.textContent=
-   "Player created: "+data.user.user_id;
-
+  message.textContent="Player created: "+data.user.user_id;
   this.reset();
   await loadPlayers();
-
  }catch(error){
   message.textContent=error.message;
  }
-
 });
 
 // LOAD PLAYERS
 async function loadPlayers(){
-
- const area=document.getElementById("players");
+ const area=$("players");
  area.textContent="Loading players...";
-
  try{
-
   const data=await request("/admin/users");
   allPlayers=data.users||[];
-
   renderPlayers();
 
-  const dropdown=document.getElementById("coinPlayer");
+  const dropdown=$("coinPlayer");
   dropdown.replaceChildren();
-
   const first=document.createElement("option");
   first.value="";
   first.textContent="Select Player";
   dropdown.appendChild(first);
 
   allPlayers.filter(p=>p.active).forEach(user=>{
-
    const option=document.createElement("option");
    option.value=user.id;
    option.textContent=user.display_name+" ("+user.user_id+")";
    dropdown.appendChild(option);
-
   });
-
  }catch(error){
   area.textContent=error.message;
  }
-
 }
 
 // FILTER
@@ -327,19 +240,12 @@ function setFilter(filter){
 
 // RENDER PLAYER LIST
 function renderPlayers(){
-
- const area=document.getElementById("players");
+ const area=$("players");
  area.replaceChildren();
 
  let filtered=allPlayers;
-
- if(playerFilter==="active"){
-  filtered=allPlayers.filter(p=>p.active);
- }
-
- if(playerFilter==="blocked"){
-  filtered=allPlayers.filter(p=>!p.active);
- }
+ if(playerFilter==="active")filtered=allPlayers.filter(p=>p.active);
+ if(playerFilter==="blocked")filtered=allPlayers.filter(p=>!p.active);
 
  if(!filtered.length){
   area.textContent="No players found.";
@@ -347,7 +253,6 @@ function renderPlayers(){
  }
 
  filtered.forEach(user=>{
-
   const box=document.createElement("div");
   box.className="player";
 
@@ -355,8 +260,7 @@ function renderPlayers(){
   title.textContent=user.display_name+" ("+user.user_id+")";
 
   const details=document.createElement("div");
-  details.textContent=
-   "Points: "+user.coin_balance+
+  details.textContent="Points: "+user.coin_balance+
    " | Created: "+new Date(user.created_at).toLocaleDateString();
 
   const status=document.createElement("span");
@@ -372,132 +276,122 @@ function renderPlayers(){
   statusButton.textContent=user.active?"🗑️ DELETE / DEACTIVATE":"♻️ RESTORE";
   statusButton.onclick=()=>changeStatus(user);
 
-  box.append(title,details,status,document.createElement("br"));
-
-  box.append(reset,statusButton);
-
+  box.append(title,details,status,document.createElement("br"),reset,statusButton);
   area.appendChild(box);
-
  });
-
 }
 
 // RESET PASSWORD
 async function resetPassword(user){
-
- const newPassword=prompt(
-  "Enter new password for "+user.user_id+
-  "\nMinimum 6 characters:"
- );
-
+ const newPassword=prompt("Enter new password for "+user.user_id+"\nMinimum 6 characters:");
  if(newPassword===null)return;
-
  if(newPassword.length<6||newPassword.length>72){
   alert("Password must be between 6 and 72 characters.");
   return;
  }
-
  if(!confirm("Reset password for "+user.user_id+"?"))return;
-
  try{
-
   const data=await request(
    "/admin/users/"+encodeURIComponent(user.id)+"/reset-password",
-   {
-    method:"POST",
-    body:JSON.stringify({newPassword})
-   }
+   {method:"POST",body:JSON.stringify({newPassword})}
   );
-
   alert(data.message);
-
  }catch(error){
   alert(error.message);
  }
-
 }
 
 // DELETE / RESTORE
 async function changeStatus(user){
-
  const active=!user.active;
-
  const action=active?"restore":"deactivate";
-
- if(!confirm(
-  "Are you sure you want to "+action+
-  " "+user.user_id+"?"
- ))return;
-
+ if(!confirm("Are you sure you want to "+action+" "+user.user_id+"?"))return;
  try{
-
   const data=await request(
    "/admin/users/"+encodeURIComponent(user.id)+"/status",
-   {
-    method:"PATCH",
-    body:JSON.stringify({active})
-   }
+   {method:"PATCH",body:JSON.stringify({active})}
   );
-
   alert(data.message);
   await loadPlayers();
-
  }catch(error){
   alert(error.message);
  }
-
 }
 
 // MANAGE POINTS
 async function manageCoins(action){
-
- const playerId=document.getElementById("coinPlayer").value;
- const amount=Number(document.getElementById("coinAmount").value);
- const note=document.getElementById("coinNote").value;
- const message=document.getElementById("coinMessage");
+ const playerId=$("coinPlayer").value;
+ const amount=Number($("coinAmount").value);
+ const note=$("coinNote").value;
+ const message=$("coinMessage");
 
  if(!playerId){
   message.textContent="Select a player.";
   return;
  }
-
  if(!Number.isSafeInteger(amount)||amount<=0){
   message.textContent="Enter valid points.";
   return;
  }
-
  if(!confirm("Confirm "+action+" "+amount+" virtual points?"))return;
-
  message.textContent="Updating...";
-
  try{
-
   const data=await request("/admin/coins",{
    method:"POST",
-   body:JSON.stringify({
-    playerId,
-    amount,
-    action,
-    note
-   })
+   body:JSON.stringify({playerId,amount,action,note})
   });
-
-  message.textContent=
-   "Success! New balance: "+data.newBalance;
-
-  document.getElementById("coinAmount").value="";
-  document.getElementById("coinNote").value="";
-
+  message.textContent="Success! New balance: "+data.newBalance;
+  $("coinAmount").value="";
+  $("coinNote").value="";
   await loadPlayers();
-
  }catch(error){
   message.textContent=error.message;
  }
-
 }
 
 checkAdmin();
+</script>
 
+<script>
+(() => {
+  const fields = {
+    card_pay: "Single card pays (2 to 12)",
+    rank_pay: "King/Queen/Jack pays (2 to 3)",
+    suit_pay: "Suit row pays (2 to 4)",
+    bonus_chance: "Bonus chance % (0 to 25)",
+    min_bet: "Minimum bet",
+    max_bet: "Maximum bet"
+  };
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = "<h3>🎮 Card Wheel Settings</h3>" +
+    "<p class='note'>Same for all players and shown on the game screen.</p>" +
+    Object.entries(fields).map(([k, label]) =>
+      `<label>${label}<input type="number" id="set_${k}"></label>`).join("") +
+    "<button id='saveSet'>SAVE SETTINGS</button>" +
+    "<p class='msg' id='setMsg'></p><p class='msg' id='today'></p>";
+  document.querySelector("main").appendChild(card);
+  const el = id => document.getElementById(id);
+
+  async function load() {
+    try {
+      const d = await request("/admin/card-settings");
+      Object.keys(fields).forEach(k => el("set_" + k).value = d.settings[k]);
+      el("today").textContent =
+        `Today: ${d.today.bet} points bet, ${d.today.won} points won`;
+    } catch (e) { el("setMsg").textContent = e.message; }
+  }
+
+  el("saveSet").onclick = async () => {
+    const body = {};
+    Object.keys(fields).forEach(k => body[k] = Number(el("set_" + k).value));
+    try {
+      await request("/admin/card-settings", { method: "POST", body: JSON.stringify(body) });
+      el("setMsg").textContent = "Saved.";
+    } catch (e) { el("setMsg").textContent = e.message; }
+  };
+  load();
+})();
 </script>
 
 </body>

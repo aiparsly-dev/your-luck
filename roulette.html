@@ -1,37 +1,114 @@
 <script>
-let coins=1000, bets={}, betRound=null;
-const msg=t=>document.getElementById("message").textContent=t;
-const staked=()=>Object.values(bets).reduce((a,b)=>a+b,0);
+let coins = 1000;
+let bets = {};
+let betRound = null;
+let processedRound = null;
 
-document.querySelectorAll(".num").forEach(b=>{
-  b.onclick=()=>{
-    const n=Number(b.textContent);
-    if(currentPhase!=="selection") return;
-    if(coins<selectedChip) return msg("Not enough coins.");
-    coins-=selectedChip;
-    bets[n]=(bets[n]||0)+selectedChip;
-    betRound=currentRound;
-    if(!selections.includes(n)) selections.push(n);
+const msg = t => {
+  document.getElementById("message").textContent = t;
+};
+
+const staked = () =>
+  Object.values(bets).reduce((a, b) => a + b, 0);
+
+function updateBalance() {
+  document.getElementById("balance").textContent =
+    coins.toLocaleString();
+}
+
+document.querySelectorAll(".num").forEach(button => {
+  button.onclick = () => {
+
+    const n = Number(button.textContent);
+
+    if (currentPhase !== "selection") return;
+
+    if (coins < selectedChip) {
+      return msg("Not enough coins.");
+    }
+
+    if (betRound !== null && betRound !== currentRound) {
+      return msg("Please wait for the next round.");
+    }
+
+    coins -= selectedChip;
+
+    bets[n] = (bets[n] || 0) + selectedChip;
+
+    betRound = currentRound;
+
+    if (!selections.includes(n)) {
+      selections.push(n);
+    }
+
     renderSelections();
-    msg("Bet "+bets[n]+" on "+n);
+    updateBalance();
+
+    msg("Bet " + bets[n] + " on " + n);
   };
 });
 
-document.getElementById("clearButton").onclick=()=>{
-  if(currentPhase!=="selection") return;
-  coins+=staked(); bets={}; selections=[];
+document.getElementById("clearButton").onclick = () => {
+
+  if (currentPhase !== "selection") return;
+
+  coins += staked();
+
+  bets = {};
+  betRound = null;
+  selections = [];
+
   renderSelections();
+  updateBalance();
+
+  msg("All bets cleared. Coins refunded.");
 };
 
-setInterval(()=>{
-  const result=document.getElementById("resultNumber").textContent;
-  if(staked() && currentRound!==betRound){
-    coins+=staked(); bets={};  // missed result: refund
-  } else if(staked() && currentPhase==="result" && result!=="--"){
-    const win=(bets[result]||0)*36;
-    coins+=win; bets={};
-    msg(win ? "You won "+win+" coins!" : "No win this round.");
+setInterval(() => {
+
+  const resultElement = document.getElementById("resultNumber");
+
+  if (!resultElement) return;
+
+  const result = resultElement.textContent.trim();
+
+  if (staked() > 0 && currentRound !== betRound) {
+
+    coins += staked();
+
+    bets = {};
+    betRound = null;
+
+    msg("Previous round bets refunded.");
+
   }
-  document.getElementById("balance").textContent=coins.toLocaleString();
-},200);
+
+  if (
+    staked() > 0 &&
+    currentPhase === "result" &&
+    result !== "--" &&
+    processedRound !== currentRound
+  ) {
+
+    processedRound = currentRound;
+
+    const win = (bets[result] || 0) * 36;
+
+    coins += win;
+
+    bets = {};
+    betRound = null;
+
+    msg(
+      win > 0
+        ? "Congratulations! You won " + win + " coins!"
+        : "No win this round."
+    );
+  }
+
+  updateBalance();
+
+}, 200);
+
+updateBalance();
 </script>

@@ -38,32 +38,37 @@ img{display:block;width:100%;border-radius:4px}
 .cols img{max-width:80px;margin:auto}
 #wheel img{height:100%;object-fit:contain}
 #wheel span{height:16cqw;overflow:hidden}
-main{max-width:480px;padding:6px 8px}
+body{overflow:hidden}
+main{width:380px;max-width:none;padding:6px 8px;position:absolute;left:50%;top:0;transform-origin:top center}
 h1,h3,main p{display:none}
-.bar{padding:7px 10px;font-size:14px}
-.wrap{width:min(78vw,34vh);margin:22px auto 4px}
+.bar{padding:6px 10px;font-size:14px;align-items:center}
+#timer{position:static;width:auto;height:auto;border-radius:12px;border:2px solid #ffe45e;padding:2px 12px;color:#ffe45e;font-size:20px;font-weight:bold}
+.wrap{width:230px;margin:24px auto 6px}
 #msg{min-height:22px;font-size:14px}
 .chips,.cols,#history{margin:0 0 5px;gap:4px}
 button{padding:2px}
 .chips button{height:32px}
 .cols .rank{font-size:13px;height:30px}
 .cols button{position:relative}
-.cols img{width:auto;max-width:100%;height:max(40px,calc((66vh - 260px)/4));object-fit:contain}
+.cols img{width:auto;max-width:100%;height:48px;object-fit:contain}
 .cols small{position:absolute;left:0;right:0;bottom:0;min-height:0;background:#000b;font-size:11px}
 .cols small:empty{display:none}
-#history{grid-template-columns:repeat(10,1fr)}
+#history{grid-template-columns:repeat(10,1fr);min-height:36px}
 #history b{padding:1px}
+#history img{height:32px;object-fit:contain}
 button{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 button img,button small{pointer-events:none}
+#history{margin-top:6px}
 </style>
 </head>
 <body>
 <main>
 <div>
 <h1>YOUR LUCK</h1>
-<div class="bar"><span>🪙 <span id="balance">...</span></span><span id="round">ROUND --</span></div>
-<div class="wrap"><div id="wheel"></div><div class="hub" id="hub">★</div><div id="timer">--</div></div>
+<div class="bar"><span>🪙 <span id="balance">...</span></span><span id="timer">--</span><span id="round">ROUND --</span></div>
 <div id="msg" aria-live="polite">Loading...</div>
+<div id="history"></div>
+<div class="wrap"><div id="wheel"></div><div class="hub" id="hub">★</div></div>
 </div>
 <div>
 <div style="display:flex;gap:6px;margin-bottom:5px">
@@ -74,7 +79,6 @@ button img,button small{pointer-events:none}
 <div class="cols" id="cols"></div>
 <p>Single card pays 10×. Column (King, Queen, Jack) pays 3×. Row (suit) pays 4×.</p>
 <h3>Last 10 results</h3>
-<div id="history"></div>
 <p><small>Virtual points only. No cash prizes or withdrawals.</small></p>
 <a href="player.html" style="color:#00f0ff">Back to dashboard</a>
 </div>
@@ -313,6 +317,16 @@ function tick() {
   if (left <= SPIN && WHEEL_CARDS.includes(winner) && spunRound !== round && !spinning) spin();
   draw();
 }
+
+// shrink or grow the game so all of it fits the screen
+function fit() {
+  const main = document.querySelector("main");
+  const k = Math.min(innerWidth / main.offsetWidth, innerHeight / main.offsetHeight);
+  main.style.transform = `translateX(-50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+setInterval(fit, 500);
+fit();
 
 if (!DEMO && !TOKEN) location.href = "login.html";
 else {

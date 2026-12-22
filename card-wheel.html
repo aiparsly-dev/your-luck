@@ -66,6 +66,10 @@ button img,button small{pointer-events:none}
 <div id="msg" aria-live="polite">Loading...</div>
 </div>
 <div>
+<div style="display:flex;gap:6px;margin-bottom:5px">
+<button id="cancel" style="flex:1;height:34px;border-color:#ff4d6d">✖ Cancel bet</button>
+<button id="again" style="flex:1;height:34px;border-color:#5dff9b">↻ Bet again</button>
+</div>
 <div class="chips" id="chips"></div>
 <div class="cols" id="cols"></div>
 <p>Single card pays 10×. Column (King, Queen, Jack) pays 3×. Row (suit) pays 4×.</p>
@@ -99,7 +103,8 @@ function face(card, parent) {
   img.alt = card;
 }
 
-let chip = 10, balance = 1000, bets = {}, pending = 0, spinning = false;
+let placed = [], last = [];
+let chip = 10, balance = 1000, bets = {}, pending = 0, cancelling = false, spinning = false;
 let round = 0, endsAt = 0, winner = null, multiplier = 1, spunRound = null, rotation = 0, past = [];
 
 WHEEL_CARDS.forEach((card, i) => {
@@ -140,9 +145,11 @@ make("span", "", suits);
   b.onclick = () => placeBet(suit);
 });
 
-const locked = () => spinning || endsAt - Date.now() <= LOCK;
+const locked = () => cancelling || spinning || endsAt - Date.now() <= LOCK;
 
 function draw() {
+  $("again").disabled = locked() || !last.length || placed.length > 0 || balance < last.reduce((t, b) => t + b.amount, 0);
+  $("cancel").disabled = locked() || pending > 0 || !Object.values(bets).some(v => v > 0);
   $("balance").textContent = balance.toLocaleString();
   $("round").textContent = "ROUND " + round;
   document.querySelectorAll("[data-key]").forEach(b => {
@@ -170,9 +177,10 @@ async function call(path, body) {
   return data;
 }
 
-async function placeBet(key) {
-  if (locked() || balance < chip) return;
-  const amount = chip, betRound = round;
+async function placeBet(key, amount = chip) {
+  if (locked() || balance < amount) return;
+  const betRound = round, bet = { key, amount };
+  placed.push(bet);
   balance -= amount;                      // show the bet at once
   bets[key] = (bets[key] || 0) + amount;
   say(`Bet ${amount} on ${key}`);
@@ -183,13 +191,37 @@ async function placeBet(key) {
   try {
     await call("/games/card-wheel/bet", { roundNumber: betRound, selection: key, amount });
   } catch (e) {
-    if (betRound === round) bets[key] -= amount;   // bet refused: remove it
+    if (betRound === round) {   // bet refused: remove it
+      bets[key] -= amount;
+      placed = placed.filter(p => p !== bet);
+    }
     say(e.message);
   }
   pending--;
   if (!pending) await loadBalance().catch(() => {});
   draw();
 }
+
+$("again").onclick = () => last.forEach(b => placeBet(b.key, b.amount));
+
+$("cancel").onclick = async () => {
+  const betRound = round;
+  cancelling = true;
+  draw();
+  try {
+    if (DEMO) balance += Object.values(bets).reduce((a, b) => a + b, 0);
+    else {
+      await call("/games/card-wheel/cancel", { roundNumber: betRound });
+      await loadBalance();
+    }
+    if (betRound === round) { bets = {}; placed = []; }
+    say("Bets cancelled. Coins returned.");
+  } catch (e) {
+    say(e.message);
+  }
+  cancelling = false;
+  draw();
+};
 
 function spin() {
   spinning = true;
@@ -226,6 +258,8 @@ function newRound(number) {
   winner = null;
   multiplier = 1;
   bets = {};
+  if (placed.length) last = placed;
+  placed = [];
   say("Place your bets!");
 }
 

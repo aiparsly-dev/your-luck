@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080414">
+<title>Royal Card Wheel | YOUR LUCK</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: white;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(ellipse at 50% 20%,
+    #24104c, #0b0619 48%, #05030b);
+  overflow-x: hidden;
+}
+
+header {
+  max-width: 1100px;
+  margin: auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  font-weight: 1000;
+  font-size: clamp(22px, 4vw, 36px);
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px #ff25d5, 0 0 22px #16d9ff;
+  text-align: center;
+}
+
+.brand small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #d9caff;
+  margin-top: 4px;
+}
+
+.back {
+  color: white;
+  text-decoration: none;
+  border: 1px solid #a83cff;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 0 14px #a83cff66;
+  font-weight: bold;
+}
+
+h1 {
+  text-align: center;
+  margin: 12px 10px 5px;
+  font-size: clamp(24px, 5vw, 42px);
+  color: #ffd76a;
+  text-shadow: 0 0 8px #ff9f1c, 0 0 22px #ff25d5;
+  letter-spacing: 2px;
+}
+
+.sub {
+  text-align: center;
+  color: #cfc2e8;
+  margin: 0 10px 22px;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.layout {
+  max-width: 1050px;
+  margin: auto;
+  padding: 0 16px 35px;
+  display: grid;
+  grid-template-columns: minmax(280px, 1.15fr) minmax(260px, .85fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.panel {
+  background: linear-gradient(145deg, #1b0e31dd, #090514ee);
+  border: 1px solid #9d35ff88;
+  border-radius: 22px;
+  box-shadow: 0 0 18px #a020f055,
+    inset 0 0 22px #1bdcff12;
+  padding: 18px;
+}
+
+.wheel-wrap {
+  position: relative;
+  width: min(100%, 530px);
+  aspect-ratio: 1;
+  margin: auto;
+  filter: drop-shadow(0 0 15px #ff25d588);
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pointer {
+  position: absolute;
+  z-index: 2;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 19px solid transparent;
+  border-right: 19px solid transparent;
+  border-top: 48px solid #ff3b66;
+  filter: drop-shadow(0 0 8px #ff3b66);
+}
+
+.center-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 19%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #3b1b58, #080414 70%);
+  border: 4px solid #ffd76a;
+  box-shadow: 0 0 14px #ffd76a, 0 0 25px #ff25d5;
+  font-size: clamp(18px, 4vw, 34px);
+}
+
+.spin-btn {
+  display: block;
+  width: min(90%, 340px);
+  margin: 18px auto 4px;
+  padding: 17px 20px;
+  border: 2px solid #ff6df0;
+  border-radius: 18px;
+  color: white;
+  font-weight: 1000;
+  font-size: clamp(20px, 4vw, 28px);
+  letter-spacing: 2px;
+  background: linear-gradient(100deg, #6b16db, #c000ba, #5524dc);
+  box-shadow: 0 0 12px #ff25d5,
+    0 0 28px #7b35ff99,
+    inset 0 0 12px #fff3;
+  cursor: pointer;
+}
+
+.spin-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.note {
+  text-align: center;
+  color: #bcaed5;
+  font-size: 11px;
+  margin: 10px 0 0;
+}
+
+.result-panel {
+  text-align: center;
+  border-color: #13dfff99;
+  box-shadow: 0 0 20px #13dfff44,
+    inset 0 0 25px #13dfff12;
+}
+
+.result-title {
+  font-size: 18px;
+  color: #ffd76a;
+  letter-spacing: 2px;
+  font-weight: 900;
+  margin: 4px 0 16px;
+}
+
+.card {
+  width: 145px;
+  height: 205px;
+  margin: 0 auto 12px;
+  background: linear-gradient(145deg, #fff, #e9e5f1);
+  border-radius: 15px;
+  color: #111;
+  position: relative;
+  box-shadow: 0 0 20px #a92affaa,
+    0 0 35px #13dfff55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid white;
+}
+
+.card.red {
+  color: #d71932;
+}
+
+.card.black {
+  color: #15121b;
+}
+
+.card-rank {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  font-family: Georgia, serif;
+  font-weight: bold;
+  font-size: 32px;
+}
+
+.card-suit {
+  font-size: 78px;
+  line-height: 1;
+}
+
+.card-rank.bottom {
+  top: auto;
+  left: auto;
+  right: 12px;
+  bottom: 8px;
+  transform: rotate(180deg);
+}
+
+.result-name {
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffe27c;
+  text-shadow: 0 0 10px #ff9d00;
+  margin: 8px 0 4px;
+}
+
+.result-help {
+  font-size: 12px;
+  color: #cbbde0;
+  min-height: 18px;
+}
+
+.history-panel {
+  grid-column: 1 / -1;
+}
+
+.history-title {
+  text-align: center;
+  color: #ffd76a;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin: 0 0 14px;
+}
+
+.history {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.mini {
+  width: 49px;
+  height: 65px;
+  border-radius: 8px;
+  background: #f4f0f8;
+  color: #111;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: bold;
+  border: 2px solid white;
+  box-shadow: 0 0 9px #a020f055;
+}
+
+.mini.red {
+  color: #d71932;
+}
+
+.mini.black {
+  color: #15121b;
+}
+
+.empty {
+  color: #bcaed5;
+  font-size: 13px;
+}
+
+@media(max-width:760px) {
+  .layout {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    gap: 14px;
+  }
+
+  .history-panel {
+    grid-column: auto;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .wheel-wrap {
+    width: min(100%, 440px);
+  }
+
+  header {
+    padding: 14px;
+  }
+
+  .card {
+    width: 125px;
+    height: 175px;
+  }
+
+  .card-suit {
+    font-size: 66px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="back" href="player.html">← Dashboard</a>
+
+  <div class="brand">
+    YOUR LUCK
+    <small>YOUR GAME. YOUR LUCK.</small>
+  </div>
+
+  <span style="width:82px"></span>
+</header>
+
+<h1>ROYAL CARD WHEEL</h1>
+<p class="sub">12 ROYAL CARDS · 4 SUITS · ONE SPIN</p>
+
+<main class="layout">
+
+<section class="panel">
+
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+
+    <canvas id="wheel" width="900" height="900"></canvas>
+
+    <div class="center-label">♛</div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn">
+    ✦ SPIN ✦
+  </button>
+
+  <p class="note">
+    Free entertainment only · No bets · No points are used
+  </p>
+
+</section>
+
+<section class="panel result-panel">
+
+  <div class="result-title">YOUR CARD</div>
+
+  <div class="card black" id="resultCard">
+    <span class="card-rank" id="rankTop">?</span>
+    <span class="card-suit" id="suitCenter">✦</span>
+    <span class="card-rank bottom" id="rankBottom">?</span>
+  </div>
+
+  <div class="result-name" id="resultName">
+    Ready to spin?
+  </div>
+
+  <div class="result-help" id="resultHelp">
+    Press SPIN to reveal a royal card.
+  </div>
+
+</section>
+
+<section class="panel history-panel">
+
+  <h2 class="history-title">✦ LAST 10 SPINS ✦</h2>
+
+  <div class="history" id="history">
+    <span class="empty">
+      Your spin results will appear here.
+    </span>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+(() => {
+
+const API = "https://your-luck-api.onrender.com";
+const token = sessionStorage.getItem("yourluck_token");
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const spinBtn = document.getElementById("spinBtn");
+const historyBox = document.getElementById("history");
+
+const suits = [
+  {
+    symbol: "♥",
+    name: "Hearts",
+    color: "#d71932",
+    tone: "red"
+  },
+  {
+    symbol: "♦",
+    name: "Diamonds",
+    color: "#d71932",
+    tone: "red"
+  },
+  {
+    symbol: "♣",
+    name: "Clubs",
+    color: "#15121b",
+    tone: "black"
+  },
+  {
+    symbol: "♠",
+    name: "Spades",
+    color: "#15121b",
+    tone: "black"
+  }
+];
+
+const cards = [];
+
+["K", "Q", "J"].forEach(rank => {
+  suits.forEach(suit => {
+    cards.push({
+      rank,
+      ...suit
+    });
+  });
+});
+
+const slice = Math.PI * 2 / cards.length;
+
+let rotation = 0;
+let spinning = false;
+let history = [];
+
+
+/* LOGIN CHECK */
+
+async function verifyLogin() {
+
+  if (!token) {
+    location.replace("login.html");
+    return;
+  }
+
+  try {
+
+    const res = await fetch(API + "/me", {
+      headers: {
+        Authorization: "Bearer " + token
+      }
+    });
+
+    if (!res.ok) throw Error();
+
+    const data = await res.json();
+    const user = data.user || data;
+
+    if (user.role && user.role !== "member") {
+      throw Error();
+    }
+
+  } catch (e) {
+
+    sessionStorage.removeItem("yourluck_token");
+    sessionStorage.removeItem("yourluck_user");
+
+    location.replace("login.html");
+  }
+}
+
+
+/* DRAW WHEEL */
+
+function drawWheel() {
+
+  const cx = 450;
+  const cy = 450;
+  const r = 420;
+
+  ctx.clearRect(0, 0, 900, 900);
+
+  ctx.save();
+
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+
+  cards.forEach((card, i) => {
+
+    const start = -Math.PI / 2 + i * slice;
+    const end = start + slice;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r, start, end);
+    ctx.closePath();
+
+    ctx.fillStyle = i % 2 === 0
+      ? "#f5f0fa"
+      : "#ded8eb";
+
+    ctx.fill();
+
+    ctx.lineWidth = 8;
+
+    ctx.strokeStyle = card.tone === "red"
+      ? "#a91536"
+      : "#17121f";
+
+    ctx.stroke();
+
+    const mid = start + slice / 2;
+
+    ctx.save();
+    ctx.rotate(mid);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = card.color;
+    ctx.font = "bold 84px Georgia";
+    ctx.fillText(card.rank, 285, 0);
+
+    ctx.font = "bold 94px Georgia";
+    ctx.fillText(card.symbol, 365, 0);
+
+    ctx.restore();
+
+  });
+
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = "#ffd76a";
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 15, 0, Math.PI * 2);
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = "#ff25d5";
+  ctx.shadowColor = "#ff25d5";
+  ctx.shadowBlur = 24;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+
+/* SHOW SELECTED CARD */
+
+function showCard(card) {
+
+  document.getElementById("resultCard").className =
+    "card " + card.tone;
+
+  document.getElementById("rankTop").textContent =
+    card.rank;
+
+  document.getElementById("rankBottom").textContent =
+    card.rank;
+
+  const suit = document.getElementById("suitCenter");
+
+  suit.textContent = card.symbol;
+  suit.style.color = card.color;
+
+  const names = {
+    K: "King",
+    Q: "Queen",
+    J: "Jack"
+  };
+
+  document.getElementById("resultName").textContent =
+    names[card.rank] + " of " + card.name;
+
+  document.getElementById("resultHelp").textContent =
+    "Your selected royal card";
+}
+
+
+/* HISTORY */
+
+function renderHistory() {
+
+  if (!history.length) {
+    historyBox.innerHTML =
+      '<span class="empty">Your spin results will appear here.</span>';
+    return;
+  }
+
+  historyBox.innerHTML = "";
+
+  history.forEach(card => {
+
+    const el = document.createElement("div");
+
+    el.className = "mini " + card.tone;
+    el.textContent = card.rank + card.symbol;
+    el.title = card.rank + " of " + card.name;
+
+    historyBox.appendChild(el);
+
+  });
+}
+
+
+/* SPIN ANIMATION */
+
+function spin() {
+
+  if (spinning) return;
+
+  spinning = true;
+  spinBtn.disabled = true;
+
+  const index = Math.floor(Math.random() * cards.length);
+
+  const center =
+    -Math.PI / 2 + (index + 0.5) * slice;
+
+  const current =
+    ((rotation % (Math.PI * 2)) + Math.PI * 2) %
+    (Math.PI * 2);
+
+  const desired =
+    ((-Math.PI / 2 - center) % (Math.PI * 2) +
+    Math.PI * 2) % (Math.PI * 2);
+
+  const delta =
+    (6 + Math.floor(Math.random() * 3)) *
+    Math.PI * 2 +
+    ((desired - current + Math.PI * 2) %
+    (Math.PI * 2));
+
+  const start = rotation;
+  const duration = 5200;
+  const startTime = performance.now();
+
+  function animate(now) {
+
+    const t = Math.min(
+      1,
+      (now - startTime) / duration
+    );
+
+    const ease = 1 - Math.pow(1 - t, 4);
+
+    rotation = start + delta * ease;
+
+    drawWheel();
+
+    if (t < 1) {
+
+      requestAnimationFrame(animate);
+
+    } else {
+
+      rotation =
+        ((rotation % (Math.PI * 2)) +
+        Math.PI * 2) % (Math.PI * 2);
+
+      drawWheel();
+
+      const selected = cards[index];
+
+      showCard(selected);
+
+      history.unshift(selected);
+      history = history.slice(0, 10);
+
+      renderHistory();
+
+      spinning = false;
+      spinBtn.disabled = false;
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+
+spinBtn.addEventListener("click", spin);
+
+drawWheel();
+verifyLogin();
+
+})();
+</script>
+
+</body>
+</html>

@@ -587,6 +587,22 @@ app.post("/games/card-wheel/bet", auth, activePlayer, async (req, res) => {
   res.json({ success: true });
 });
 
+app.post("/games/card-wheel/cancel", auth, activePlayer, async (req, res) => {
+  const { roundNumber } = req.body || {};
+
+  if (!Number.isSafeInteger(roundNumber)) {
+    return res.status(400).json({ error: "Invalid round." });
+  }
+
+  const { error } = await db.rpc("cancel_card_bets", {
+    p_user: req.player.id,
+    p_round: roundNumber
+  });
+
+  if (error) return res.status(400).json({ error: error.message });
+  res.json({ success: true });
+});
+
 setInterval(async () => {
   const { error } = await db.rpc("settle_card_bets");
   if (error) console.error("Settle error:", error.message);

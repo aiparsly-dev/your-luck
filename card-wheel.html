@@ -63,6 +63,8 @@ button img,button small{pointer-events:none}
 .cols button.k{background:#000;border-color:#888}
 .cols button.bet{border-color:#00f0ff;box-shadow:0 0 12px #00f0ff}
 #timer{font-size:26px;background:#000}
+#history b{position:relative}
+#history em{position:absolute;left:0;right:0;bottom:0;border-radius:4px;background:#ffe45e;color:#111;font-style:normal;font-size:11px;text-align:center}
 </style>
 </head>
 <body>
@@ -253,7 +255,7 @@ function spin() {
     say((bonus > 1 ? bonus + "× BONUS! " : "") + (win ? `🎉 ${card}! You won ${win}` : `Result: ${card}`), win > 0);
     if (DEMO) {
       balance += win;
-      past = [card, ...past].slice(0, 10);
+      past = [{ card, bonus }, ...past].slice(0, 10);
       showHistory(past);
     } else {
       loadBalance().catch(() => {});
@@ -298,7 +300,11 @@ const cardFrom = item =>
 
 function showHistory(cards) {
   $("history").textContent = "";
-  cards.forEach(c => face(c, make("b", "", $("history"))));
+  cards.forEach(item => {
+    const box = make("b", "", $("history"));
+    face(item.card, box);
+    if (item.bonus > 1) make("em", item.bonus + "×", box);
+  });
 }
 
 async function loadRound() {
@@ -322,7 +328,8 @@ async function loadHistory() {
   try {
     const data = await call("/games/card-wheel/history");
     const list = Array.isArray(data) ? data : data.history || data.results || data.rounds || data.data || [];
-    showHistory(list.map(cardFrom).filter(c => WHEEL_CARDS.includes(c)).slice(0, 10));
+    showHistory(list.map(r => ({ card: cardFrom(r), bonus: r.multiplier }))
+      .filter(item => WHEEL_CARDS.includes(item.card)).slice(0, 10));
   } catch (e) {}
 }
 

@@ -263,8 +263,8 @@ app.post("/admin/users", auth, adminOnly, async (req, res) => {
       typeof password !== "string" ||
       !userId.trim() ||
       !displayName.trim() ||
-      password.length < 12 ||
-      password.length > 72
+      password.length < 6 ||
+      password.length > 12
     ) {
       return res.status(400).json({
         error: "Player password must be at least 12 characters."

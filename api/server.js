@@ -229,6 +229,115 @@ app.get("/me", auth, async (req, res) => {
   res.json({ user });
 });
 
+// CHANGE ADMIN USER ID AND PASSWORD
+app.post(
+  "/admin/account/credentials",
+  auth,
+  adminOnly,
+  async (req, res) => {
+    try {
+      const {
+        currentPassword,
+        newUserId,
+        newPassword
+      } = req.body || {};
+
+      if (
+        typeof currentPassword !== "string" ||
+        typeof newUserId !== "string" ||
+        typeof newPassword !== "string" ||
+        !currentPassword ||
+        !newUserId.trim() ||
+        newPassword.length < 6 ||
+        newPassword.length > 72
+      ) {
+        return res.status(400).json({
+          error: "Enter your current password, a valid new ID, and a password of at least 6 characters."
+        });
+      }
+
+      const cleanUserId = newUserId.trim();
+
+      if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(cleanUserId)) {
+        return res.status(400).json({
+          error: "User ID must be 3-30 characters and use only letters, numbers, dots, underscores or hyphens."
+        });
+      }
+
+      const { data: admin, error: adminError } = await db
+        .from("users")
+        .select("id,user_id,password_hash,role,active")
+        .eq("id", req.auth.sub)
+        .maybeSingle();
+
+      if (
+        adminError ||
+        !admin ||
+        admin.role !== "admin" ||
+        !admin.active
+      ) {
+        return res.status(403).json({
+          error: "Admin account unavailable."
+        });
+      }
+
+      const passwordValid = await bcrypt.compare(
+        currentPassword,
+        admin.password_hash
+      );
+
+      if (!passwordValid) {
+        return res.status(401).json({
+          error: "Current password is incorrect."
+        });
+      }
+
+      if (cleanUserId !== admin.user_id) {
+        const { data: existing, error: checkError } = await db
+          .from("users")
+          .select("id")
+          .eq("user_id", cleanUserId)
+          .maybeSingle();
+
+        if (checkError) throw checkError;
+
+        if (existing) {
+          return res.status(409).json({
+            error: "This User ID is already taken."
+          });
+        }
+      }
+
+      const passwordHash = await bcrypt.hash(
+        newPassword,
+        12
+      );
+
+      const { error: updateError } = await db
+        .from("users")
+        .update({
+          user_id: cleanUserId,
+          password_hash: passwordHash
+        })
+        .eq("id", admin.id);
+
+      if (updateError) throw updateError;
+
+      res.json({
+        success: true,
+        message: "Admin credentials updated successfully. Please login again."
+      });
+
+    } catch (error) {
+      console.error("Admin credentials update failed:", error);
+
+      res.status(500).json({
+        error: "Could not update admin credentials."
+      });
+    }
+  }
+);
+
 // CREATE PLAYER
 app.post("/admin/users", auth, adminOnly, async (req, res) => {
   try {
@@ -381,21 +490,20 @@ app.post("/games/slot/play", auth, async (req, res) => {
   }
 });
 
-// ====================================
 // SHARED ROULETTE CURRENT ROUND
-// ====================================
-
 app.get(
   "/games/roulette/round",
   auth,
   activePlayer,
   async (req, res) => {
     try {
-      const { data: round, error } = await db.rpc(
+      const { data, error } = await db.rpc(
         "get_or_create_roulette_round"
       );
 
-      if (error || !round) {
+      const round = Array.isArray(data) ? data[0] : data;
+
+      if (error || !round || !round.started_at || !round.ends_at) {
         console.error("Roulette round error:", error);
 
         return res.status(500).json({
@@ -404,10 +512,7 @@ app.get(
       }
 
       const now = Date.now();
-
-      const startedAt = new Date(
-        round.started_at
-      ).getTime();
+      const startedAt = new Date(round.started_at).getTime();
 
       const elapsed = Math.max(
         0,
@@ -420,11 +525,9 @@ app.get(
 
       if (elapsed < 24) {
         phase = "selection";
-
       } else if (elapsed < 30) {
         phase = "spinning";
         wheelNumber = round.winning_number;
-
       } else {
         phase = "result";
         winningNumber = round.winning_number;
@@ -435,12 +538,10 @@ app.get(
 
       if (phase === "selection") {
         phaseEndsAt = startedAt + 24000;
-
       } else if (phase === "spinning") {
         phaseEndsAt = startedAt + 30000;
-
       } else {
-        phaseEndsAt = startedAt + 32500;
+        phaseEndsAt = new Date(round.ends_at).getTime();
       }
 
       res.json({
@@ -448,10 +549,7 @@ app.get(
         roundNumber: round.round_number,
         phase,
         startedAt: round.started_at,
-        remainingMilliseconds: Math.max(
-          0,
-          phaseEndsAt - now
-        ),
+        remainingMilliseconds: Math.max(0, phaseEndsAt - now),
         winningNumber,
         wheelNumber,
         serverTime: new Date(now).toISOString()
@@ -467,10 +565,7 @@ app.get(
   }
 );
 
-// ====================================
 // SHARED ROULETTE HISTORY
-// ====================================
-
 app.get(
   "/games/roulette/history",
   auth,
@@ -480,10 +575,7 @@ app.get(
       const { data, error } = await db
         .from("roulette_rounds")
         .select("round_number,winning_number,started_at,ends_at")
-        .lte(
-          "ends_at",
-          new Date().toISOString()
-        )
+        .lte("ends_at", new Date().toISOString())
         .order("round_number", {
           ascending: false
         })

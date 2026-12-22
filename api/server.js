@@ -551,91 +551,76 @@ app.get(
           error: "Unable to load card wheel round"
         });
         // ROYAL CARD WHEEL - SHARED LAST 10 RESULTS
-app.get(
-  "/games/card-wheel/history",
-  auth,
-  activePlayer,
-  async (req, res) => {
-    try {
-      const { data, error } = await db
-        .from("card_wheel_rounds")
-        .select("round_number, winning_card, created_at")
-        .order("round_number", { ascending: false })
-        .limit(10);
+// ROYAL CARD WHEEL
+const CARDS = ["K♥","K♦","K♣","K♠","Q♥","Q♦","Q♣","Q♠","J♥","J♦","J♣","J♠"];
+const SELECTIONS = [...CARDS, "K","Q","J","♥","♦","♣","♠"];
+const LOCK_MS = 8000;
 
-      if (error) {
-        console.error("Card wheel history error:", error);
-        return res.status(500).json({
-          error: "Unable to load card history"
-        });
-      }
+app.get("/games/card-wheel/round", auth, activePlayer, async (req, res) => {
+  try {
+    const { data, error } = await db.rpc("get_or_create_card_wheel_round");
+    const round = Array.isArray(data) ? data[0] : data;
+    if (error || !round) throw error || new Error("No round");
 
-      const cards = [
-        "K♥", "K♦", "K♣", "K♠",
-        "Q♥", "Q♦", "Q♣", "Q♠",
-        "J♥", "J♦", "J♣", "J♠"
-      ];
+    const remaining = Math.max(0, new Date(round.ends_at).getTime() - Date.now());
+    const reveal = remaining <= LOCK_MS;
 
-      return res.json({
-        history: (data || []).map(round => ({
-          roundNumber: round.round_number,
-          winningCard: cards[round.winning_card],
-          createdAt: round.created_at
-        }))
-      });
-
-    } catch (error) {
-      console.error("Card wheel history API error:", error);
-      return res.status(500).json({
-        error: "Internal server error"
-      });
-    }
+    res.json({
+      roundNumber: round.round_number,
+      winningCard: reveal ? CARDS[round.winning_card] : null,
+      remainingMilliseconds: remaining
+    });
+  } catch (error) {
+    console.error("Card wheel error:", error);
+    res.status(500).json({ error: "Unable to load card wheel round" });
   }
-);
-      }
+});
 
-      const round = Array.isArray(data) ? data[0] : data;
+app.get("/games/card-wheel/history", auth, activePlayer, async (req, res) => {
+  const { data, error } = await db
+    .from("card_wheel_rounds")
+    .select("round_number,winning_card")
+    .lte("ends_at", new Date(Date.now() + LOCK_MS).toISOString())
+    .order("round_number", { ascending: false })
+    .limit(10);
 
-      if (!round) {
-        return res.status(500).json({
-          error: "No card wheel round available"
-        });
-      }
+  if (error) return res.status(500).json({ error: "Unable to load history" });
 
-      const now = Date.now();
-      const startedAt = new Date(round.started_at).getTime();
-      const endsAt = new Date(round.ends_at).getTime();
+  res.json({
+    history: data.map(r => ({
+      roundNumber: r.round_number,
+      winningCard: CARDS[r.winning_card]
+    }))
+  });
+});
 
-      const remainingMilliseconds = Math.max(
-        0,
-        endsAt - now
-      );
+app.post("/games/card-wheel/bet", auth, activePlayer, async (req, res) => {
+  const { roundNumber, selection, amount } = req.body || {};
 
-      const cards = [
-        "K♥", "K♦", "K♣", "K♠",
-        "Q♥", "Q♦", "Q♣", "Q♠",
-        "J♥", "J♦", "J♣", "J♠"
-      ];
-
-      return res.json({
-        roundNumber: round.round_number,
-        winningCard: cards[round.winning_card],
-        winningCardIndex: round.winning_card,
-        startedAt: round.started_at,
-        endsAt: round.ends_at,
-        remainingMilliseconds,
-        serverTime: new Date(now).toISOString()
-      });
-
-    } catch (error) {
-      console.error("Card wheel API error:", error);
-
-      return res.status(500).json({
-        error: "Internal server error"
-      });
-    }
+  if (
+    !Number.isSafeInteger(roundNumber) ||
+    !SELECTIONS.includes(selection) ||
+    ![10, 50, 100, 500].includes(amount)
+  ) {
+    return res.status(400).json({ error: "Invalid bet." });
   }
-);
+
+  const { error } = await db.rpc("place_card_bet", {
+    p_user: req.player.id,
+    p_round: roundNumber,
+    p_selection: selection,
+    p_amount: amount
+  });
+
+  if (error) return res.status(400).json({ error: error.message });
+  res.json({ success: true });
+});
+
+setInterval(async () => {
+  const { error } = await db.rpc("settle_card_bets");
+  if (error) console.error("Settle error:", error.message);
+}, 1000);
+
 app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
   console.log("YOUR LUCK API is running.");
 });

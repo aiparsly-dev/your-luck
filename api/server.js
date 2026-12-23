@@ -191,9 +191,7 @@ app.post("/admin/account/credentials", auth, adminOnly, async (req, res) => {
       newPassword.length < 6 ||
       newPassword.length > 72
     ) {
-      return res.status(400).json({
-        error: "Enter valid credentials. Password must be at least 6 characters."
-      });
+      return res.status(400).json({ error: "Enter valid credentials. Password must be at least 6 characters." });
     }
 
     const cleanUserId = newUserId.trim();
@@ -606,138 +604,16 @@ app.post("/games/card-wheel/cancel", auth, activePlayer, async (req, res) => {
   res.json({ success: true });
 });
 
-// ADMIN PLAYER BETTING HISTORY
-app.get("/admin/card-bets", auth, adminOnly, async (req, res) => {
-  try {
-    const playerId = String(req.query.playerId || "").trim();
-    const limit = Math.min(
-      Math.max(Number(req.query.limit) || 100, 1),
-      200
-    );
-
-    let userQuery = db
-      .from("users")
-      .select("id,user_id,display_name")
-      .eq("role", "member");
-
-    if (playerId) {
-      userQuery = userQuery.eq("user_id", playerId);
-    }
-
-    const { data: users, error: userError } = await userQuery;
-
-    if (userError) throw userError;
-
-    if (playerId && (!users || users.length === 0)) {
-      return res.status(404).json({ error: "Player ID not found." });
-    }
-
-    const userIds = (users || []).map(user => user.id);
-
-    if (!userIds.length) {
-      return res.json({
-        success: true,
-        bets: [],
-        summary: {
-          totalBets: 0,
-          totalPointsBet: 0,
-          totalPointsWon: 0,
-          totalPointsLost: 0,
-          pendingBets: 0
-        }
-      });
-    }
-
-    const { data: bets, error: betError } = await db
-      .from("card_wheel_bets")
-      .select("id,user_id,round_number,selection,amount,paid,pay,won,created_at")
-      .in("user_id", userIds)
-      .order("created_at", { ascending: false })
-      .limit(limit);
-
-    if (betError) throw betError;
-
-    const userMap = new Map(users.map(user => [user.id, user]));
-
-    const history = (bets || []).map(bet => {
-      const user = userMap.get(bet.user_id);
-
-      return {
-        id: bet.id,
-        playerId: user?.user_id || "Unknown",
-        playerName: user?.display_name || "Unknown",
-        roundNumber: bet.round_number,
-        selection: bet.selection,
-        amount: bet.amount,
-        paid: bet.paid,
-        payout: bet.won,
-        createdAt: bet.created_at,
-        result: !bet.paid
-          ? "PENDING"
-          : Number(bet.won) > 0
-            ? "WIN"
-            : "LOSS"
-      };
-    });
-
-    const summary = {
-      totalBets: history.length,
-      totalPointsBet: history.reduce((sum, bet) => sum + Number(bet.amount || 0), 0),
-      totalPointsWon: history.reduce((sum, bet) => sum + Number(bet.payout || 0), 0),
-      totalPointsLost: history.reduce(
-        (sum, bet) => sum + (bet.result === "LOSS" ? Number(bet.amount || 0) : 0), 0
-      ),
-      pendingBets: history.filter(bet => bet.result === "PENDING").length
-    };
-
-    res.json({ success: true, bets: history, summary });
-  } catch (error) {
-    console.error("Admin betting history error:", error);
-    res.status(500).json({ error: "Could not load betting history." });
-  }
-});
-
-// ADMIN PROFIT DASHBOARD
-app.get("/admin/profit-summary", auth, adminOnly, async (req, res) => {
-  try {
-    const { data, error } = await db
-      .from("admin_profit_summary")
-      .select("*")
-      .single();
-
-    if (error) throw error;
-
-    const { data: users, error: userError } = await db
-      .from("users")
-      .select("coin_balance")
-      .eq("role", "member");
-
-    if (userError) throw userError;
-
-    const totalPlayerBalance = (users || []).reduce(
-      (sum, user) => sum + Number(user.coin_balance || 0),
-      0
-    );
-
-    res.json({
-      success: true,
-      ...data,
-      total_player_balance: totalPlayerBalance
-    });
-  } catch (error) {
-    console.error("Profit summary error:", error);
-    res.status(500).json({ error: "Could not load profit summary." });
-  }
-});
-
-// GAME SETTINGS
+// GLOBAL GAME SETTINGS (shared by every player)
 const SETTING_KEYS = [
   "card_pay",
   "rank_pay",
   "suit_pay",
   "bonus_chance",
   "min_bet",
-  "max_bet"
+  "max_bet",
+  "player_win_probability",
+  "house_win_probability"
 ];
 
 const getSettings = () =>
@@ -746,53 +622,87 @@ const getSettings = () =>
     .eq("id", 1)
     .single();
 
-app.get("/games/card-wheel/settings", auth, async (req, res) => {
-  const { data, error } = await getSettings();
-  if (error) return res.status(500).json({ error: "Could not load settings." });
-  res.json(data);
-});
-
-app.get("/admin/card-settings", auth, adminOnly, async (req, res) => {
-  const settings = await getSettings();
-  const stats = await db.rpc("card_stats");
-
-  if (settings.error || stats.error) {
-    return res.status(500).json({ error: "Could not load settings." });
+// Public-to-players settings: read-only; actual outcomes remain random.
+app.get("/games/card-wheel/settings", auth, activePlayer, async (req, res) => {
+  try {
+    const { data, error } = await getSettings();
+    if (error || !data) {
+      console.error("Player settings error:", error);
+      return res.status(500).json({ error: "Could not load settings." });
+    }
+    res.json(data);
+  } catch (error) {
+    console.error("Player settings error:", error);
+    res.status(500).json({ error: "Could not load settings." });
   }
-
-  res.json({ settings: settings.data, today: stats.data });
 });
 
+// Admin reads global settings and statistics.
+app.get("/admin/card-settings", auth, adminOnly, async (req, res) => {
+  try {
+    const [settings, stats] = await Promise.all([
+      getSettings(),
+      db.rpc("card_stats")
+    ]);
+
+    if (settings.error || stats.error) {
+      console.error("Admin settings read error:", settings.error || stats.error);
+      return res.status(500).json({ error: "Could not load settings." });
+    }
+
+    res.json({ settings: settings.data, today: stats.data });
+  } catch (error) {
+    console.error("Admin settings read error:", error);
+    res.status(500).json({ error: "Could not load settings." });
+  }
+});
+
+// Admin updates global settings. Percentages must total exactly 100.
 app.post("/admin/card-settings", auth, adminOnly, async (req, res) => {
-  const update = {};
+  try {
+    const update = {};
 
-  for (const key of SETTING_KEYS) {
-    const value = req.body?.[key];
+    for (const key of SETTING_KEYS) {
+      const value = req.body?.[key];
+      if (!Number.isSafeInteger(value) || value < 0) {
+        return res.status(400).json({ error: "Enter whole numbers only." });
+      }
+      update[key] = value;
+    }
 
-    if (!Number.isSafeInteger(value) || value < 0) {
+    if (
+      update.player_win_probability > 100 ||
+      update.house_win_probability > 100 ||
+      update.player_win_probability + update.house_win_probability !== 100
+    ) {
       return res.status(400).json({
-        error: "Enter whole numbers only."
+        error: "Player and house percentages must total exactly 100."
       });
     }
 
-    update[key] = value;
+    if (update.min_bet > update.max_bet) {
+      return res.status(400).json({ error: "Minimum bet cannot exceed maximum bet." });
+    }
+
+    const { data, error } = await db
+      .from("game_settings")
+      .update(update)
+      .eq("id", 1)
+      .select("id")
+      .maybeSingle();
+
+    if (error || !data) {
+      console.error("Settings update error:", error);
+      return res.status(400).json({ error: "Could not update settings." });
+    }
+
+    res.json({ success: true, message: "Global settings saved." });
+  } catch (error) {
+    console.error("Settings update error:", error);
+    res.status(500).json({ error: "Could not update settings." });
   }
-
-  const { error } = await db
-    .from("game_settings")
-    .update(update)
-    .eq("id", 1);
-
-  if (error) {
-    return res.status(400).json({
-      error: "A value is outside the allowed range."
-    });
-  }
-
-  res.json({ success: true });
 });
 
-// SETTLE CARD BETS
 setInterval(async () => {
   const { error } = await db.rpc("settle_card_bets");
   if (error) console.error("Settle error:", error.message);

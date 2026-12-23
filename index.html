@@ -4,20 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>YOUR LUCK</title>
+<title>YOUR LUCK - Game Lobby</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #29200d, #080808 65%);
+  color: #e8bd58;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+h1 {
+  font-size: 34px;
+  letter-spacing: 4px;
+  text-shadow: 0 0 15px #d4af37;
+}
+
+.subtitle {
+  color: #aaa;
+  margin-bottom: 30px;
+}
+
+.game {
+  display: block;
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(135deg, #30230b, #100d08);
+  border: 2px solid #d4af37;
+  border-radius: 16px;
+  padding: 22px;
+  margin: 18px 0;
+  font-size: 21px;
+  font-weight: bold;
+  box-shadow: 0 0 15px #d4af3744;
+}
+
+.game:active {
+  transform: scale(.97);
+}
+
+.note {
+  color: #888;
+  font-size: 12px;
+  margin-top: 35px;
+}
+</style>
 </head>
-<body style="background:#080808;color:#e8bd58;text-align:center;font-family:Arial;padding-top:100px">
-<h2>👑 YOUR LUCK</h2>
-<p>Opening secure login...</p>
+
+<body>
+
+<div class="container">
+
+<h1>👑 YOUR LUCK</h1>
+
+<p class="subtitle">YOUR GAME. YOUR LUCK.</p>
+
+<h3>SELECT YOUR GAME</h3>
+
+<a class="game" href="card-wheel.html">
+♛ ROYAL CARD WHEEL
+</a>
+
+<a class="game" href="roulette.html">
+🎡 ROULETTE
+</a>
+
+<a class="game" href="slot.html">
+🎰 SLOT GAME
+</a>
+
+<p class="note">
+FOR ENTERTAINMENT ONLY · VIRTUAL COINS
+</p>
+
+</div>
 
 <script>
-// Clear previous login whenever the app starts.
-localStorage.removeItem("yourluck_token");
-localStorage.removeItem("yourluck_user");
-sessionStorage.removeItem("yourluck_token");
-sessionStorage.removeItem("yourluck_user");
+const token =
+  sessionStorage.getItem("yourluck_token") ||
+  localStorage.getItem("yourluck_token");
 
-window.location.replace("/login.html");
+if (!token) {
+  location.replace("login.html");
+}
 </script>
+
 </body>
 </html>

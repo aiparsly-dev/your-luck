@@ -191,7 +191,9 @@ app.post("/admin/account/credentials", auth, adminOnly, async (req, res) => {
       newPassword.length < 6 ||
       newPassword.length > 72
     ) {
-      return res.status(400).json({ error: "Enter valid credentials. Password must be at least 6 characters." });
+      return res.status(400).json({
+        error: "Enter valid credentials. Password must be at least 6 characters."
+      });
     }
 
     const cleanUserId = newUserId.trim();
@@ -604,10 +606,7 @@ app.post("/games/card-wheel/cancel", auth, activePlayer, async (req, res) => {
   res.json({ success: true });
 });
 
-// ========================================
 // ADMIN PLAYER BETTING HISTORY
-// ========================================
-
 app.get("/admin/card-bets", auth, adminOnly, async (req, res) => {
   try {
     const playerId = String(req.query.playerId || "").trim();
@@ -658,9 +657,7 @@ app.get("/admin/card-bets", auth, adminOnly, async (req, res) => {
 
     if (betError) throw betError;
 
-    const userMap = new Map(
-      users.map(user => [user.id, user])
-    );
+    const userMap = new Map(users.map(user => [user.id, user]));
 
     const history = (bets || []).map(bet => {
       const user = userMap.get(bet.user_id);
@@ -685,32 +682,51 @@ app.get("/admin/card-bets", auth, adminOnly, async (req, res) => {
 
     const summary = {
       totalBets: history.length,
-      totalPointsBet: history.reduce(
-        (sum, bet) => sum + Number(bet.amount || 0), 0
-      ),
-      totalPointsWon: history.reduce(
-        (sum, bet) => sum + Number(bet.payout || 0), 0
-      ),
+      totalPointsBet: history.reduce((sum, bet) => sum + Number(bet.amount || 0), 0),
+      totalPointsWon: history.reduce((sum, bet) => sum + Number(bet.payout || 0), 0),
       totalPointsLost: history.reduce(
-        (sum, bet) => sum +
-          (bet.result === "LOSS" ? Number(bet.amount || 0) : 0), 0
+        (sum, bet) => sum + (bet.result === "LOSS" ? Number(bet.amount || 0) : 0), 0
       ),
-      pendingBets: history.filter(
-        bet => bet.result === "PENDING"
-      ).length
+      pendingBets: history.filter(bet => bet.result === "PENDING").length
     };
+
+    res.json({ success: true, bets: history, summary });
+  } catch (error) {
+    console.error("Admin betting history error:", error);
+    res.status(500).json({ error: "Could not load betting history." });
+  }
+});
+
+// ADMIN PROFIT DASHBOARD
+app.get("/admin/profit-summary", auth, adminOnly, async (req, res) => {
+  try {
+    const { data, error } = await db
+      .from("admin_profit_summary")
+      .select("*")
+      .single();
+
+    if (error) throw error;
+
+    const { data: users, error: userError } = await db
+      .from("users")
+      .select("coin_balance")
+      .eq("role", "member");
+
+    if (userError) throw userError;
+
+    const totalPlayerBalance = (users || []).reduce(
+      (sum, user) => sum + Number(user.coin_balance || 0),
+      0
+    );
 
     res.json({
       success: true,
-      bets: history,
-      summary
+      ...data,
+      total_player_balance: totalPlayerBalance
     });
-
   } catch (error) {
-    console.error("Admin betting history error:", error);
-    res.status(500).json({
-      error: "Could not load betting history."
-    });
+    console.error("Profit summary error:", error);
+    res.status(500).json({ error: "Could not load profit summary." });
   }
 });
 

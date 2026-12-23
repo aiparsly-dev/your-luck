@@ -3,146 +3,287 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#080808">
-<title>Your Luck | Roulette</title>
+<title>Your Luck - Gold Roulette</title>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080808;color:#f5e5bd;
+
+html,body{
+ margin:0;padding:0;width:100%;min-height:100%;
+ overflow-x:hidden;
+ background:#080808;color:#f5e5bd;
  font-family:Arial,sans-serif;
 }
+
 header{
- text-align:center;padding:17px;
- border-bottom:1px solid #b68b36;
- background:linear-gradient(90deg,#080808,#211706,#080808);
+ text-align:center;padding:15px 8px;
+ background:linear-gradient(90deg,#080808,#261b08,#080808);
+ border-bottom:1px solid #bd913c;
 }
+
 header h1{
- margin:0;color:#e8bd62;letter-spacing:4px;
- text-shadow:0 0 12px #a87922;
+ margin:0;color:#f1ca70;
+ letter-spacing:5px;font-size:27px;
+ text-shadow:0 0 15px #b68b36;
 }
-header p{margin:6px 0 0;color:#bda875;font-size:11px}
-.container{max-width:950px;margin:auto;padding:14px}
+
+header p{
+ margin:5px 0 0;font-size:10px;
+ letter-spacing:2px;color:#c6ad75;
+}
+
+.container{
+ width:100%;max-width:950px;
+ margin:auto;padding:12px;
+}
+
 .balance{
- display:flex;justify-content:space-between;align-items:center;
- border:1px solid #a87d2e;border-radius:12px;
- padding:14px;background:#15120c;margin-bottom:16px;
+ display:flex;justify-content:space-between;
+ align-items:center;padding:13px;
+ background:linear-gradient(120deg,#17130c,#090909);
+ border:1px solid #b58b3e;border-radius:12px;
+ margin-bottom:15px;
 }
-.balance strong{color:#f4c65e;font-size:23px}
-.small{font-size:11px;color:#a99a79}
+
+.small{font-size:11px;color:#ad9b76}
+
+.balance strong{
+ display:block;color:#f2c76c;
+ font-size:23px;margin-top:4px;
+}
+
 .wheel-area{text-align:center;margin:18px auto}
+
 .wheel{
- width:min(78vw,320px);height:min(78vw,320px);
- margin:auto;border-radius:50%;position:relative;
- border:9px solid #bd913c;
- box-shadow:0 0 0 5px #30210d,0 0 28px #8b651f;
- background:radial-gradient(circle,#17120a 0 30%,#090909 31% 100%);
+ position:relative;
+ width:min(76vw,310px);
+ height:min(76vw,310px);
+ margin:auto;border-radius:50%;
+ border:10px solid #d4a84e;
+ background:radial-gradient(circle,
+ #d7b15c 0%,#76501b 8%,#17120a 13%,
+ #080808 65%,#38250c 100%);
+ box-shadow:
+ 0 0 0 3px #f5d78b,
+ 0 0 0 8px #624315,
+ 0 0 25px rgba(220,170,65,.55),
+ inset 0 0 20px #000;
  transition:transform 5s cubic-bezier(.12,.75,.15,1);
 }
+
 .wheel:before{
- content:"";position:absolute;inset:8px;
- border:3px solid #b68b36;border-radius:50%;
+ content:"";position:absolute;inset:5px;
+ border:3px solid #e7c574;border-radius:50%;
+ box-shadow:inset 0 0 10px #000,0 0 8px #d3a64b;
+ pointer-events:none;
 }
-.wheel-center{
- position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
- width:62px;height:62px;border-radius:50%;
- background:radial-gradient(circle,#e8c36e,#704b13);
- border:4px solid #f6d98b;
- display:grid;place-items:center;color:#160e04;
- font-weight:bold;font-size:23px;z-index:3;
+
+.wheel:after{
+ content:"";position:absolute;inset:18px;
+ border-radius:50%;border:1px solid rgba(240,202,113,.55);
+ pointer-events:none;
 }
+
+.pointer{
+ position:absolute;top:-13px;left:50%;
+ transform:translateX(-50%);
+ z-index:6;
+ border-left:11px solid transparent;
+ border-right:11px solid transparent;
+ border-top:25px solid #fff0a6;
+ filter:drop-shadow(0 0 5px #d9a944);
+}
+
 .pocket{
  position:absolute;left:50%;top:50%;
- width:27px;height:32px;margin-left:-13.5px;
- margin-top:-16px;border:1px solid #d5ae5d;
- border-radius:5px;color:white;font-size:11px;
- font-weight:bold;display:grid;place-items:center;
+ width:24px;height:29px;
+ margin-left:-12px;margin-top:-14.5px;
+ border:1px solid #f2d48a;
+ border-radius:5px;
+ color:white;font-size:10px;
+ font-weight:900;
+ display:grid;place-items:center;
  transform-origin:center center;
+ z-index:2;
+ box-shadow:0 0 4px rgba(255,215,120,.45),inset 0 0 5px #000;
 }
-.pointer{
- position:absolute;top:-13px;left:50%;transform:translateX(-50%);
- z-index:5;border-left:11px solid transparent;
- border-right:11px solid transparent;
- border-top:25px solid #ffe08a;
+
+.wheel-center{
+ position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ width:65px;height:65px;border-radius:50%;
+ border:5px double #fff0b2;
+ background:radial-gradient(circle at 35% 30%,#ffe9a3,#bd8a32,#54350b);
+ box-shadow:0 0 15px #d9ac4d,inset 0 0 10px #5b390b;
+ display:grid;place-items:center;
+ color:#160e04;font-size:23px;font-weight:bold;
+ z-index:4;
 }
+
 .result{
- margin:17px auto;padding:12px;border-radius:10px;
- border:1px solid #8e692c;background:#15120c;
- max-width:300px;
+ max-width:300px;margin:17px auto;
+ padding:12px;border-radius:10px;
+ border:1px solid #a47a32;
+ background:#15120c;
 }
-.result-number{font-size:32px;font-weight:bold;color:#f2c75e}
-.result-text{font-size:12px;color:#b9a77f}
+
+.result-number{
+ font-size:34px;font-weight:bold;color:#f2c75e;
+ margin:5px;
+}
+
+.result-text{font-size:12px;color:#c3ae7b}
+
 .section-title{
- color:#eac56f;text-align:center;margin:22px 0 12px;
+ color:#eac56f;text-align:center;
+ margin:20px 0 12px;
  letter-spacing:2px;font-size:13px;
 }
-.chips{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+
+.chips{
+ display:flex;justify-content:center;
+ gap:9px;flex-wrap:wrap;
+}
+
 .chip{
- border:2px solid #d8b45f;border-radius:50%;
- width:51px;height:51px;background:#19150e;color:#f5d783;
+ width:49px;height:49px;border-radius:50%;
+ border:2px solid #d8b45f;
+ background:#19150e;color:#f5d783;
  font-weight:bold;cursor:pointer;
 }
-.chip.active{background:#b58a36;color:#100c06;box-shadow:0 0 13px #d3a449}
-.table-wrap{overflow-x:auto}
+
+.chip.active{
+ background:linear-gradient(135deg,#ffe69b,#a16c19);
+ color:#100c06;
+ box-shadow:0 0 13px #d3a449;
+}
+
 .table{
- display:grid;grid-template-columns:45px repeat(12,minmax(24px,1fr));
- gap:3px;min-width:330px;
+ display:grid;
+ grid-template-columns:32px repeat(12,minmax(0,1fr));
+ gap:3px;width:100%;
 }
+
 .cell{
- min-height:43px;border:1px solid #c39a47;
- color:white;font-weight:bold;font-size:13px;
- cursor:pointer;position:relative;border-radius:4px;
+ min-width:0;min-height:43px;
+ border:1px solid #c39a47;
+ color:white;font-weight:bold;
+ font-size:13px;cursor:pointer;
+ position:relative;border-radius:4px;
  display:grid;place-items:center;
+ padding:0;
 }
+
 .cell.red{background:#a51c23}
 .cell.black{background:#171717}
 .cell.green{background:#08723c}
-.cell:active{filter:brightness(1.5)}
+
+.cell:active{filter:brightness(1.6)}
+
 .cell .stake{
- position:absolute;bottom:2px;right:3px;
+ position:absolute;bottom:2px;right:2px;
  background:#f5d47d;color:#111;
- font-size:9px;border-radius:8px;padding:2px 4px;
+ font-size:9px;border-radius:8px;
+ padding:2px 4px;
 }
+
 .cell.zero{grid-row:span 3}
+
 .outside{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:5px;margin-top:7px;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:6px;margin-top:8px;
 }
-.outside button,.action{
+
+.outside button{
+ min-width:0;min-height:43px;
  background:#19140b;border:1px solid #bd913c;
- color:#f4d58a;border-radius:7px;padding:12px 5px;
- font-weight:bold;cursor:pointer;
+ color:#f4d58a;border-radius:7px;
+ padding:8px 3px;font-weight:bold;
+ font-size:11px;cursor:pointer;
 }
-.outside button:active,.action:active{background:#74521b}
+
+.outside button:active{filter:brightness(1.5)}
 .redbet{background:#8e1720!important}
 .blackbet{background:#171717!important}
+
 .actions{
  display:grid;grid-template-columns:1fr 1fr;
- gap:10px;margin-top:16px;
+ gap:9px;margin-top:15px;
 }
-.action{padding:15px;font-size:14px}
+
+.action{
+ background:#19140b;border:1px solid #bd913c;
+ color:#f4d58a;border-radius:7px;
+ padding:13px 5px;font-weight:bold;
+ font-size:13px;cursor:pointer;
+}
+
 .spin{
- grid-column:span 2;background:linear-gradient(90deg,#93651c,#e6bb5b,#93651c);
+ grid-column:span 2;
+ background:linear-gradient(90deg,#93651c,#e6bb5b,#93651c);
  color:#160e04;border:0;font-size:18px;
  box-shadow:0 0 15px #9c7026;
+ min-height:53px;
 }
-button:disabled{opacity:.4;cursor:not-allowed}
-.message{text-align:center;color:#d9bd7c;font-size:13px;min-height:22px;margin-top:14px}
-.history{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.message{
+ text-align:center;color:#e0c17b;
+ font-size:13px;min-height:25px;
+ margin-top:14px;
+}
+
+.history{
+ display:grid;
+ grid-template-columns:repeat(6,1fr);
+ gap:9px;max-width:320px;
+ margin:12px auto;
+}
+
 .history span{
- width:30px;height:30px;border-radius:50%;
- display:grid;place-items:center;font-size:12px;
- border:1px solid #bd913c;
+ width:38px;height:38px;
+ justify-self:center;
+ border:2px solid #d4af61;
+ border-radius:50%;
+ display:grid;place-items:center;
+ font-size:13px;font-weight:bold;
+ box-shadow:0 0 8px rgba(212,175,97,.25);
 }
+
 .history .hred{background:#a51c23}
-.history .hblack{background:#171717}
+.history .hblack{background:#111}
 .history .hgreen{background:#08723c}
-.footer{text-align:center;color:#766b54;font-size:10px;padding:25px}
-@media(max-width:450px){
- .container{padding:9px}
- .balance strong{font-size:19px}
- .cell{min-height:39px;font-size:12px}
+
+.footer{
+ text-align:center;color:#766b54;
+ font-size:10px;padding:22px 5px;
+}
+
+button{
+ -webkit-tap-highlight-color:transparent;
+ touch-action:manipulation;
+}
+
+@media(min-width:700px){
+ .container{padding:18px}
+ .wheel{width:310px;height:310px}
+ .table{
+  grid-template-columns:45px repeat(12,minmax(0,1fr));
+ }
+}
+
+@media(max-width:360px){
+ .container{padding:6px}
+ .table{
+  grid-template-columns:27px repeat(12,minmax(0,1fr));
+  gap:1px;
+ }
+ .cell{min-height:32px;font-size:10px}
+ .outside button{font-size:9px}
+ .wheel{width:75vw;height:75vw}
 }
 </style>
 </head>
@@ -151,7 +292,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 <header>
 <h1>YOUR LUCK</h1>
-<p>PREMIUM ROULETTE • EUROPEAN 0–36</p>
+<p>PREMIUM LAS VEGAS ROULETTE</p>
 </header>
 
 <div class="container">
@@ -169,6 +310,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </div>
 
 <div class="wheel-area">
+
  <div class="wheel" id="wheel">
   <div class="pointer"></div>
   <div id="pockets"></div>
@@ -180,10 +322,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
   <div class="result-number" id="resultNumber">--</div>
   <div class="result-text" id="resultColor">PLACE YOUR BET</div>
  </div>
+
 </div>
 
 <div class="section-title">SELECT YOUR CHIP</div>
-<div class="chips" id="chips">
+
+<div class="chips">
  <button class="chip active" data-value="10">10</button>
  <button class="chip" data-value="50">50</button>
  <button class="chip" data-value="100">100</button>
@@ -192,20 +336,20 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 <div class="section-title">CHOOSE YOUR NUMBER</div>
 
-<div class="table-wrap">
- <div class="table" id="numberTable"></div>
-</div>
+<div class="table" id="numberTable"></div>
+
+<div class="section-title">OUTSIDE BETS</div>
 
 <div class="outside">
- <button class="redbet" data-bet="red">RED 2:1</button>
- <button class="blackbet" data-bet="black">BLACK 2:1</button>
- <button data-bet="odd">ODD 2:1</button>
- <button data-bet="even">EVEN 2:1</button>
- <button data-bet="low">1–18 2:1</button>
- <button data-bet="high">19–36 2:1</button>
- <button data-bet="dozen1">1ST 12 3:1</button>
- <button data-bet="dozen2">2ND 12 3:1</button>
- <button data-bet="dozen3">3RD 12 3:1</button>
+ <button class="redbet" data-bet="red">RED 1:1</button>
+ <button class="blackbet" data-bet="black">BLACK 1:1</button>
+ <button data-bet="odd">ODD 1:1</button>
+ <button data-bet="even">EVEN 1:1</button>
+ <button data-bet="low">1–18 1:1</button>
+ <button data-bet="high">19–36 1:1</button>
+ <button data-bet="dozen1">1ST 12 2:1</button>
+ <button data-bet="dozen2">2ND 12 2:1</button>
+ <button data-bet="dozen3">3RD 12 2:1</button>
 </div>
 
 <div class="actions">
@@ -214,14 +358,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button class="action spin" id="spinButton">SPIN ROULETTE</button>
 </div>
 
-<div class="message" id="message">Choose a chip and tap any number to bet.</div>
+<div class="message" id="message">
+Choose a chip and tap any number to bet.
+</div>
 
-<div class="section-title">RECENT RESULTS</div>
+<div class="section-title">LAST 12 RESULTS</div>
 <div class="history" id="history"></div>
 
 <div class="footer">
- VIRTUAL COINS ONLY • DEMO ROULETTE GAME
+VIRTUAL COINS ONLY • DEMO ROULETTE
 </div>
+
 </div>
 
 <script>
@@ -235,282 +382,335 @@ const redNumbers = new Set([
  19,21,23,25,27,30,32,34,36
 ]);
 
+// European roulette wheel order
 const sequence = [
- 0,32,15,19,4,21,2,25,17,34,6,27,13,36,
- 11,30,8,23,10,5,24,16,33,1,20,14,31,
- 9,22,18,29,7,28,12,35,3,26
+ 0,32,15,19,4,21,2,25,17,34,6,27,13,
+ 36,11,30,8,23,10,5,24,16,33,1,20,
+ 14,31,9,22,18,29,7,28,12,35,3,26
 ];
 
-let coins = Number(localStorage.getItem("yl_coins")) || 1000;
-let selectedChip = 10;
-let bets = {};
-let locked = false;
-let previousBets = {};
-let history = [];
-let wheelAngle = 0;
-
-const colorOf = n =>
- n === 0 ? "green" : redNumbers.has(n) ? "red" : "black";
-
-const message = text => $("message").textContent = text;
-
-function save() {
- localStorage.setItem("yl_coins", coins);
+function loadNumber(key,fallback){
+ try{
+  const value=localStorage.getItem(key);
+  return value===null?fallback:Number(value);
+ }catch(e){return fallback}
 }
 
-function balance() {
- $("balance").textContent = coins.toLocaleString();
- $("totalBet").textContent = Object.values(bets)
-   .reduce((a,b) => a+b,0).toLocaleString();
+function loadHistory(){
+ try{
+  return JSON.parse(localStorage.getItem("yl_history")||"[]")
+   .filter(n=>Number.isInteger(n)&&n>=0&&n<=36)
+   .slice(0,12);
+ }catch(e){return []}
 }
 
-function addBet(key) {
- if (locked) return;
+let coins=loadNumber("yl_coins",1000);
+if(!Number.isFinite(coins)||coins<0) coins=1000;
 
- if (coins < selectedChip) {
+let selectedChip=10;
+let bets={};
+let locked=false;
+let previousBets={};
+let history=loadHistory();
+let wheelAngle=0;
+
+const colorOf=n =>
+ n===0?"green":redNumbers.has(n)?"red":"black";
+
+function message(text){
+ $("message").textContent=text;
+}
+
+function save(){
+ try{
+  localStorage.setItem("yl_coins",String(coins));
+  localStorage.setItem("yl_history",JSON.stringify(history));
+ }catch(e){
+  message("Browser storage unavailable.");
+ }
+}
+
+function totalStake(){
+ return Object.values(bets).reduce((a,b)=>a+b,0);
+}
+
+function balance(){
+ $("balance").textContent=coins.toLocaleString();
+ $("totalBet").textContent=totalStake().toLocaleString();
+}
+
+function addBet(key){
+ if(locked)return;
+
+ if(coins<selectedChip){
   message("Not enough virtual coins!");
   return;
  }
 
- bets[key] = (bets[key] || 0) + selectedChip;
- coins -= selectedChip;
+ bets[key]=(bets[key]||0)+selectedChip;
+ coins-=selectedChip;
 
  balance();
- message("Bet " + selectedChip + " placed on " + key + ".");
-
  renderTable();
+ message("Bet "+selectedChip+" coins on "+key+".");
 }
 
-function renderTable() {
- const table = $("numberTable");
- table.innerHTML = "";
+function addStake(element,key){
+ if(!bets[key])return;
 
- const zero = document.createElement("button");
- zero.className = "cell green zero";
- zero.textContent = "0";
- zero.onclick = () => addBet("0");
+ const tag=document.createElement("span");
+ tag.className="stake";
+ tag.textContent=bets[key];
+ element.appendChild(tag);
+}
+
+function renderTable(){
+ const table=$("numberTable");
+ table.innerHTML="";
+
+ const zero=document.createElement("button");
+ zero.className="cell green zero";
+ zero.textContent="0";
+ zero.onclick=()=>addBet("0");
  addStake(zero,"0");
  table.appendChild(zero);
 
- for (let row = 0; row < 3; row++) {
-  for (let col = 0; col < 12; col++) {
-   const n = col * 3 + (3 - row);
-   const cell = document.createElement("button");
-   cell.className = "cell " + colorOf(n);
-   cell.textContent = n;
-   cell.onclick = () => addBet(String(n));
+ for(let row=0;row<3;row++){
+  for(let col=0;col<12;col++){
+   const n=col*3+(3-row);
+   const cell=document.createElement("button");
+
+   cell.className="cell "+colorOf(n);
+   cell.textContent=n;
+   cell.onclick=()=>addBet(String(n));
+
    addStake(cell,String(n));
    table.appendChild(cell);
   }
  }
 }
 
-function addStake(element,key) {
- if (bets[key]) {
-  const tag = document.createElement("span");
-  tag.className = "stake";
-  tag.textContent = bets[key];
-  element.appendChild(tag);
- }
-}
+function renderWheel(){
+ const holder=$("pockets");
+ holder.innerHTML="";
 
-function renderWheel() {
- const holder = $("pockets");
- holder.innerHTML = "";
+ sequence.forEach((n,i)=>{
+  const angle=i*360/37;
+  const pocket=document.createElement("div");
 
- sequence.forEach((n,i) => {
-  const angle = i * 360 / 37;
-  const pocket = document.createElement("div");
-  pocket.className = "pocket";
-  pocket.style.background =
-    colorOf(n) === "red" ? "#a51c23" :
-    colorOf(n) === "black" ? "#111" : "#08723c";
+  pocket.className="pocket";
+  pocket.style.background=
+   colorOf(n)==="red"?"#a51c23":
+   colorOf(n)==="black"?"#111":"#08723c";
 
-  pocket.style.transform =
-    `rotate(${angle}deg) translateY(-125px) rotate(${-angle}deg)`;
+  const radius=$("wheel").clientWidth*0.42;
 
-  pocket.textContent = n;
+  pocket.style.transform=
+   `rotate(${angle}deg) translateY(-${radius}px) rotate(${-angle}deg)`;
+
+  pocket.textContent=n;
   holder.appendChild(pocket);
  });
 }
 
-function renderChips() {
- document.querySelectorAll(".chip").forEach(chip => {
+function renderChips(){
+ document.querySelectorAll(".chip").forEach(chip=>{
   chip.classList.toggle(
-   "active", Number(chip.dataset.value) === selectedChip
+   "active",Number(chip.dataset.value)===selectedChip
   );
  });
 }
 
-document.querySelectorAll(".chip").forEach(chip => {
- chip.onclick = () => {
-  if (locked) return;
-  selectedChip = Number(chip.dataset.value);
+document.querySelectorAll(".chip").forEach(chip=>{
+ chip.onclick=()=>{
+  if(locked)return;
+  selectedChip=Number(chip.dataset.value);
   renderChips();
-  message("Selected chip: " + selectedChip);
+  message("Selected chip: "+selectedChip);
  };
 });
 
-document.querySelectorAll("[data-bet]").forEach(button => {
- button.onclick = () => addBet(button.dataset.bet);
+document.querySelectorAll("[data-bet]").forEach(button=>{
+ button.onclick=()=>addBet(button.dataset.bet);
 });
 
-function totalStake() {
- return Object.values(bets).reduce((a,b) => a+b,0);
-}
+function clearBets(){
+ if(locked)return;
 
-function clearBets() {
- if (locked) return;
- coins += totalStake();
- bets = {};
+ coins+=totalStake();
+ bets={};
+
  balance();
  renderTable();
- message("Bets cleared. Coins refunded.");
+ save();
+ message("All bets cleared. Coins refunded.");
 }
 
-$("clearButton").onclick = clearBets;
+$("clearButton").onclick=clearBets;
 
-$("repeatButton").onclick = () => {
- if (locked) return;
- if (!Object.keys(previousBets).length) {
+$("repeatButton").onclick=()=>{
+ if(locked)return;
+
+ if(!Object.keys(previousBets).length){
   message("No previous bet available.");
   return;
  }
 
- const amount = Object.values(previousBets)
-  .reduce((a,b) => a+b,0);
+ const amount=Object.values(previousBets)
+  .reduce((a,b)=>a+b,0);
 
- if (coins < amount) {
+ if(coins<amount){
   message("Not enough coins to repeat your bet.");
   return;
  }
 
- bets = {...previousBets};
- coins -= amount;
+ bets={...previousBets};
+ coins-=amount;
+
  balance();
  renderTable();
  message("Previous bets repeated!");
 };
 
-function matches(key,n) {
- if (/^\d+$/.test(key)) return n === Number(key);
+function matches(key,n){
+ if(/^\d+$/.test(key))return n===Number(key);
 
- switch(key) {
-  case "red": return redNumbers.has(n);
-  case "black": return n !== 0 && !redNumbers.has(n);
-  case "odd": return n !== 0 && n % 2 === 1;
-  case "even": return n !== 0 && n % 2 === 0;
-  case "low": return n >= 1 && n <= 18;
-  case "high": return n >= 19 && n <= 36;
-  case "dozen1": return n >= 1 && n <= 12;
-  case "dozen2": return n >= 13 && n <= 24;
-  case "dozen3": return n >= 25 && n <= 36;
-  default: return false;
+ switch(key){
+  case "red":return redNumbers.has(n);
+  case "black":return n!==0&&!redNumbers.has(n);
+  case "odd":return n!==0&&n%2===1;
+  case "even":return n!==0&&n%2===0;
+  case "low":return n>=1&&n<=18;
+  case "high":return n>=19&&n<=36;
+  case "dozen1":return n>=1&&n<=12;
+  case "dozen2":return n>=13&&n<=24;
+  case "dozen3":return n>=25&&n<=36;
+  default:return false;
  }
 }
 
-function payout(n) {
- let winnings = 0;
+// Returns include original winning stake
+function payout(n){
+ let winnings=0;
 
- for (const [key,stake] of Object.entries(bets)) {
-  if (!matches(key,n)) continue;
+ for(const [key,stake] of Object.entries(bets)){
+  if(!matches(key,n))continue;
 
-  // Total return includes the original stake.
-  winnings += /^\d+$/.test(key)
-   ? stake * 36
-   : key.startsWith("dozen")
-    ? stake * 3
-    : stake * 2;
+  if(/^\d+$/.test(key)){
+   winnings+=stake*36;
+  }else if(key.startsWith("dozen")){
+   winnings+=stake*3;
+  }else{
+   winnings+=stake*2;
+  }
  }
 
  return winnings;
 }
 
-function spin() {
- if (locked) return;
+function randomResult(){
+ const array=new Uint32Array(1);
+ const limit=Math.floor(4294967296/37)*37;
 
- if (totalStake() === 0) {
+ do{
+  crypto.getRandomValues(array);
+ }while(array[0]>=limit);
+
+ return array[0]%37;
+}
+
+function renderHistory(){
+ const holder=$("history");
+ holder.innerHTML="";
+
+ history.slice(0,12).forEach(n=>{
+  const item=document.createElement("span");
+  item.className="h"+colorOf(n);
+  item.textContent=n;
+  holder.appendChild(item);
+ });
+}
+
+function spin(){
+ if(locked)return;
+
+ if(totalStake()===0){
   message("Place your bets first!");
   return;
  }
 
- locked = true;
- $("spinButton").disabled = true;
- $("clearButton").disabled = true;
- $("repeatButton").disabled = true;
+ locked=true;
 
- previousBets = {...bets};
+ $("spinButton").disabled=true;
+ $("clearButton").disabled=true;
+ $("repeatButton").disabled=true;
 
- const result = crypto.getRandomValues(new Uint32Array(1))[0] % 37;
- const index = sequence.indexOf(result);
+ previousBets={...bets};
 
- const segment = 360 / 37;
- const target = 360 - index * segment;
+ const result=randomResult();
+ const index=sequence.indexOf(result);
+ const segment=360/37;
 
- const extra = 360 * (5 + Math.floor(Math.random() * 4));
- const current = wheelAngle % 360;
+ const target=360-index*segment;
+ const current=wheelAngle%360;
+ const extra=360*(5+Math.floor(Math.random()*4));
 
- wheelAngle += extra + target - current;
- $("wheel").style.transform = `rotate(${wheelAngle}deg)`;
+ wheelAngle+=extra+target-current;
+
+ $("wheel").style.transform=`rotate(${wheelAngle}deg)`;
 
  message("Roulette spinning... Good luck!");
 
- setTimeout(() => {
-  const win = payout(result);
-  coins += win;
+ setTimeout(()=>{
+  const win=payout(result);
+  coins+=win;
 
-  $("wheelCenter").textContent = result;
-  $("resultNumber").textContent = result;
-  $("resultColor").textContent =
-    colorOf(result).toUpperCase();
+  $("wheelCenter").textContent=result;
+  $("resultNumber").textContent=result;
+  $("resultColor").textContent=colorOf(result).toUpperCase();
 
-  $("resultNumber").style.color =
-    colorOf(result) === "red" ? "#ff5252" :
-    colorOf(result) === "black" ? "#fff" : "#31d88b";
+  $("resultNumber").style.color=
+   colorOf(result)==="red"?"#ff5252":
+   colorOf(result)==="black"?"#fff":"#31d88b";
 
   history.unshift(result);
-  history = history.slice(0,10);
+  history=history.slice(0,12);
+
   renderHistory();
 
-  if (win > 0) {
-   message("Congratulations! Total return: " +
-     win.toLocaleString() + " coins!");
-  } else {
+  if(win>0){
+   message("Congratulations! You received "+
+    win.toLocaleString()+" coins!");
+  }else{
    message("No win this time. Try your luck again!");
   }
 
-  bets = {};
-  locked = false;
+  bets={};
+  locked=false;
 
-  $("spinButton").disabled = false;
-  $("clearButton").disabled = false;
-  $("repeatButton").disabled = false;
+  $("spinButton").disabled=false;
+  $("clearButton").disabled=false;
+  $("repeatButton").disabled=false;
 
   balance();
   renderTable();
   save();
+
  },5100);
 }
 
-$("spinButton").onclick = spin;
-
-function renderHistory() {
- $("history").innerHTML = "";
- history.forEach(n => {
-  const item = document.createElement("span");
-  item.className = "h" + colorOf(n);
-  item.textContent = n;
-  $("history").appendChild(item);
- });
-}
+$("spinButton").onclick=spin;
 
 renderWheel();
 renderTable();
 renderChips();
-balance();
 renderHistory();
+balance();
+
+window.addEventListener("resize",renderWheel);
 
 })();
 </script>
+
 </body>
 </html>

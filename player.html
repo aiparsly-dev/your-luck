@@ -3,18 +3,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080808">
-<title>YOUR LUCK - Roulette</title>
+<title>YOUR LUCK - Premium Roulette</title>
 
 <style>
 :root {
   --gold:#e8bd59;
-  --gold2:#a87925;
-  --bg:#080a0b;
-  --red:#a71925;
-  --green:#087b43;
-  --white:#f5f0df;
+  --gold-light:#ffe7a0;
+  --gold-dark:#805719;
+  --felt:#07502d;
+  --felt-dark:#03351e;
+  --red:#bd202b;
+  --black:#17191a;
 }
 
 * {
@@ -23,70 +24,61 @@
 }
 
 html,body {
-  width:100%;
-  height:100%;
-  height:100dvh;
   margin:0;
-  overflow:hidden;
-  background:#050505;
-  color:var(--white);
+  width:100%;
+  min-height:100%;
+  background:#050606;
+  color:#fff;
   font-family:Arial,sans-serif;
 }
 
 body {
+  min-height:100dvh;
   display:flex;
   justify-content:center;
-  align-items:center;
+  overflow-x:hidden;
 }
 
-/* PORTRAIT GAME FRAME */
+button {
+  font-family:inherit;
+  touch-action:manipulation;
+  cursor:pointer;
+}
 
 .app {
   width:100%;
-  max-width:430px;
-  height:100%;
-  height:100dvh;
-  padding:5px 9px;
+  max-width:440px;
+  min-height:100dvh;
+  padding:6px 9px 10px;
   display:flex;
   flex-direction:column;
-  align-items:stretch;
-  gap:4px;
-  overflow-y:auto;
+  gap:6px;
   overflow-x:hidden;
-  scrollbar-width:none;
   background:
-    radial-gradient(ellipse at 50% 25%,#252014,#090b0c 65%);
-  border-left:1px solid #302719;
-  border-right:1px solid #302719;
+    radial-gradient(ellipse at 50% 15%,#282013 0%,#10100c 38%,#080909 85%);
+  border-left:1px solid #4b381c;
+  border-right:1px solid #4b381c;
 }
 
-.app::-webkit-scrollbar {
-  display:none;
-}
-
-/* Even in landscape, keep the game portrait-shaped */
-
-@media (orientation:landscape) {
+@media(orientation:landscape) {
   .app {
-    width:min(430px,56.25dvh);
-    flex:0 0 min(430px,56.25dvh);
+    width:min(440px,56.25dvh);
+    flex:0 0 min(440px,56.25dvh);
   }
 }
 
 /* HEADER */
 
 .header {
-  flex:0 0 37px;
-  height:37px;
   text-align:center;
-  border-bottom:1px solid #57421d;
+  padding:2px 0 6px;
+  border-bottom:1px solid #705322;
 }
 
 .header h1 {
   margin:0;
-  font-size:21px;
-  line-height:23px;
-  letter-spacing:3px;
+  font-size:22px;
+  letter-spacing:4px;
   color:var(--gold);
   text-shadow:0 0 12px #a87925;
 }
@@ -94,13 +86,12 @@ body {
 .header small {
   font-size:8px;
   letter-spacing:3px;
-  color:#a99a78;
+  color:#c1a66b;
 }
 
-/* TIMER AND RESULT */
+/* STATUS */
 
 .top-status {
-  flex:0 0 43px;
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -109,11 +100,11 @@ body {
 
 .status-box {
   min-width:105px;
-  height:41px;
-  padding:4px 10px;
-  background:linear-gradient(145deg,#24201a,#111);
-  border:1px solid var(--gold2);
-  border-radius:8px;
+  min-height:42px;
+  padding:5px 10px;
+  border:1px solid var(--gold-dark);
+  border-radius:7px;
+  background:linear-gradient(145deg,#29231a,#111);
   display:flex;
   flex-direction:column;
   justify-content:center;
@@ -121,23 +112,18 @@ body {
 
 .status-box small {
   font-size:8px;
-  color:#b9a77e;
+  color:#bda675;
   letter-spacing:1px;
 }
 
 .status-box strong {
   font-size:19px;
-  line-height:21px;
   color:var(--gold);
 }
 
 .top-result {
   text-align:right;
   align-items:flex-end;
-}
-
-#topResult {
-  font-size:20px;
 }
 
 #topColor {
@@ -148,65 +134,97 @@ body {
 /* BALANCE */
 
 .balance {
-  flex:0 0 32px;
-  height:32px;
-  border:1px solid #57421d;
-  border-radius:7px;
-  background:#121313;
+  min-height:34px;
+  border:1px solid #715322;
+  border-radius:6px;
+  background:#11150f;
+  padding:5px 12px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:0 12px;
 }
 
 .balance span {
+  color:#c9b17d;
   font-size:10px;
-  color:#bca77c;
   letter-spacing:1px;
 }
 
 .balance strong {
-  font-size:16px;
-  color:#f2d17d;
+  color:#ffe29a;
+  font-size:17px;
 }
 
-/* WHEEL */
+/* WHEEL AREA */
+
+.wheel-heading {
+  text-align:center;
+  color:#d2b66e;
+  font-size:9px;
+  letter-spacing:3px;
+  margin-top:3px;
+}
 
 .wheel-area {
-  flex:0 0 auto;
-  min-height:0;
+  width:100%;
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:4px 0;
-  position:relative;
+  padding:5px 0 7px;
 }
 
 .wheel-frame {
-  width:clamp(125px,22dvh,190px);
+  width:clamp(155px,27dvh,215px);
   aspect-ratio:1;
-  position:relative;
   flex-shrink:0;
+  position:relative;
   border-radius:50%;
-  padding:7px;
-  background:linear-gradient(
-    135deg,#fff0a5,#a87522,#f9d77a,#664311
-  );
+  padding:8px;
+  background:
+    conic-gradient(
+      #fff0a7,
+      #9c6c20,
+      #f9d981,
+      #704613,
+      #ffe6a0,
+      #a16e20,
+      #fff0a7
+    );
   box-shadow:
-    0 0 12px #a87925,
-    0 0 28px #5e421b,
-    inset 0 0 5px #fff2b6;
+    0 0 10px #d5a647,
+    0 0 24px #78531e,
+    inset 0 0 8px #fff5bd;
+}
+
+.wheel-outer-ring {
+  width:100%;
+  height:100%;
+  position:relative;
+  border-radius:50%;
+  padding:5px;
+  background:linear-gradient(145deg,#49300d,#f4d37b,#704719);
+  box-shadow:inset 0 0 9px #000;
 }
 
 .wheel {
   width:100%;
   height:100%;
-  border-radius:50%;
   position:relative;
   overflow:hidden;
-  border:3px solid #e4bd5c;
-  background:#111;
+  border-radius:50%;
+  border:4px solid #e9c46a;
+  background:#151515;
   transform:rotate(0deg);
+}
+
+.wheel::before {
+  content:"";
+  position:absolute;
+  inset:5%;
+  border:2px solid rgba(255,226,153,.7);
+  border-radius:50%;
+  z-index:3;
+  pointer-events:none;
 }
 
 .pocket {
@@ -221,35 +239,50 @@ body {
   justify-content:center;
   align-items:center;
   font-size:clamp(7px,2vw,10px);
-  font-weight:bold;
-  color:white;
-  text-shadow:0 1px 2px #000;
+  font-weight:900;
+  color:#fff;
+  z-index:2;
+  text-shadow:0 1px 3px #000;
 }
 
 .wheel-center {
   position:absolute;
-  width:25%;
-  height:25%;
-  left:37.5%;
-  top:37.5%;
-  border-radius:50%;
   z-index:5;
-  background:radial-gradient(circle,#e9cb78,#8b5c16 65%,#241909);
-  border:3px solid #f2d27c;
-  box-shadow:0 0 12px #000;
+  width:27%;
+  height:27%;
+  top:36.5%;
+  left:36.5%;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 35% 30%,#fff1a8,#c49338 40%,#60400d 75%,#211605);
+  border:4px solid #f3d580;
+  box-shadow:0 0 12px #000,inset 0 0 8px #fff0a0;
+}
+
+.wheel-center::after {
+  content:"YL";
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#55380b;
+  font-size:clamp(9px,3vw,15px);
+  font-weight:900;
+  letter-spacing:1px;
 }
 
 .pointer {
   position:absolute;
   z-index:10;
-  top:-2px;
+  top:-1px;
   left:50%;
   transform:translateX(-50%);
   width:0;
   height:0;
-  border-left:9px solid transparent;
-  border-right:9px solid transparent;
-  border-top:20px solid #fff0a3;
+  border-left:10px solid transparent;
+  border-right:10px solid transparent;
+  border-top:22px solid #fff0a3;
   filter:drop-shadow(0 2px 3px #000);
 }
 
@@ -259,125 +292,180 @@ body {
 
 /* CHIP SELECTOR */
 
-.chips {
-  flex:0 0 36px;
-  height:36px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:12px;
-}
-
-.chip {
-  width:32px;
-  height:32px;
-  border-radius:50%;
-  border:3px dashed white;
-  outline:1px solid #d8b85f;
-  background:#222;
-  color:white;
-  font-weight:bold;
-  font-size:10px;
-  cursor:pointer;
-}
-
-.chip:nth-child(1){background:#1477c9}
-.chip:nth-child(2){background:#bd3030}
-.chip:nth-child(3){background:#15864b}
-.chip:nth-child(4){background:#252525}
-
-.chip.active {
-  transform:scale(1.12);
-  box-shadow:0 0 12px #f3d27c;
-  outline:2px solid #ffe8a1;
-}
-
-/* VERTICAL NUMBER BOARD */
-
-.board-title {
-  flex:0 0 14px;
+.chip-heading {
+  color:#cdb579;
   text-align:center;
-  color:#bca77c;
   font-size:9px;
   letter-spacing:2px;
 }
 
-.number-board {
-  width:100%;
-  flex:0 0 auto;
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  grid-template-rows:repeat(12,clamp(14px,2.35dvh,20px));
-  gap:2px;
-}
-
-.num {
-  border:1px solid #bd9b50;
-  border-radius:3px;
-  color:white;
-  font-size:11px;
-  font-weight:bold;
-  cursor:pointer;
+.chips {
   display:flex;
   justify-content:center;
   align-items:center;
-  position:relative;
-  min-width:0;
-  padding:0;
+  gap:13px;
+  padding:3px 0;
 }
 
-.num.red {background:#a71925}
-.num.black {background:#17191b}
-.num.green {background:#087b43}
+.chip {
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:3px dashed white;
+  outline:1px solid #d8b85f;
+  color:white;
+  font-size:10px;
+  font-weight:bold;
+  box-shadow:inset 0 0 0 2px #222;
+}
+
+.chip:nth-child(1){background:#1768ad}
+.chip:nth-child(2){background:#bb2727}
+.chip:nth-child(3){background:#138348}
+.chip:nth-child(4){background:#292929}
+
+.chip.active {
+  outline:3px solid #ffe7a0;
+  box-shadow:0 0 13px #e9bd59;
+  transform:scale(1.1);
+}
+
+/* AUTHENTIC ROULETTE TABLE */
+
+.table-heading {
+  text-align:center;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:2px;
+  color:#f0d58c;
+  padding:6px 2px;
+  background:linear-gradient(90deg,transparent,#253b23,transparent);
+}
+
+.casino-table {
+  width:100%;
+  padding:7px 5px;
+  border:4px solid #9b722d;
+  border-radius:9px;
+  background:
+    radial-gradient(ellipse at center,#116b3c 0%,#07502d 55%,#03351e 100%);
+  box-shadow:
+    inset 0 0 15px #001d10,
+    0 0 8px #b58b39;
+}
+
+.table-inner {
+  display:grid;
+  grid-template-columns:.75fr repeat(12,minmax(0,1fr)) .75fr;
+  grid-template-rows:repeat(3,35px);
+  gap:2px;
+  width:100%;
+}
+
+.num {
+  min-width:0;
+  position:relative;
+  padding:0;
+  border:1px solid #d2b46b;
+  border-radius:2px;
+  color:white;
+  font-size:clamp(9px,2.8vw,12px);
+  font-weight:900;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-shadow:0 1px 2px #000;
+}
+
+.num.red {background:linear-gradient(145deg,#d6323c,#81111b)}
+.num.black {background:linear-gradient(145deg,#303335,#090909)}
+.num.green {background:linear-gradient(145deg,#139653,#034526)}
 
 .num.selected {
-  outline:2px solid #ffe28b;
-  box-shadow:0 0 8px #e9c05c;
-  z-index:2;
+  outline:2px solid #ffe58c;
+  box-shadow:0 0 10px #ffe28b;
+  z-index:4;
 }
 
 .num .stake {
   position:absolute;
   bottom:0;
-  right:2px;
-  font-size:6px;
+  right:1px;
   color:#ffe18a;
+  font-size:6px;
 }
 
 .zero {
-  grid-column:1 / 4;
-  grid-row:1;
-  font-size:13px;
+  grid-column:1;
+  grid-row:1 / 4;
+  font-size:16px;
+  background:linear-gradient(145deg,#159657,#034321);
+}
+
+.column-bet {
+  background:linear-gradient(145deg,#11683c,#064126);
+  color:#f6d88a;
+  border:1px solid #d3b46a;
+  font-size:9px;
+  font-weight:bold;
+  border-radius:2px;
+  padding:0;
+}
+
+.column-bet.selected,
+.outside-bet.selected,
+.dozen-bet.selected {
+  outline:2px solid #ffe28b;
+  box-shadow:0 0 9px #ffe28b;
+  z-index:3;
+}
+
+/* DOZENS */
+
+.dozen-row {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:3px;
+  margin-top:4px;
+}
+
+.dozen-bet {
+  min-height:29px;
+  background:linear-gradient(145deg,#12663b,#064326);
+  border:1px solid #d5b66e;
+  color:#f8e2a3;
+  border-radius:3px;
+  font-size:9px;
+  font-weight:bold;
 }
 
 /* OUTSIDE BETS */
 
-.outside {
+.outside-row {
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
   gap:3px;
-  flex:0 0 29px;
-  height:29px;
+  margin-top:4px;
 }
 
-.bet {
+.outside-bet {
   min-width:0;
-  border:1px solid #b18b3d;
-  border-radius:4px;
-  background:#181818;
-  color:#eee;
+  height:30px;
+  border:1px solid #d4b56d;
+  border-radius:3px;
+  background:linear-gradient(145deg,#175d37,#09351f);
+  color:#fff0c4;
   font-size:clamp(7px,2vw,9px);
   font-weight:bold;
-  cursor:pointer;
   padding:1px;
 }
 
-.bet.red {background:#a71925}
-.bet.black {background:#101010}
+.outside-bet.red {
+  background:linear-gradient(145deg,#c92a35,#77131b);
+}
 
-.bet.selected {
-  border:2px solid #ffe28b;
-  box-shadow:0 0 7px #d6ad50;
+.outside-bet.black {
+  background:linear-gradient(145deg,#303030,#090909);
 }
 
 /* ACTIONS */
@@ -386,25 +474,25 @@ body {
   display:grid;
   grid-template-columns:1fr 1fr 1.5fr;
   gap:6px;
-  height:36px;
-  flex:0 0 36px;
+  margin-top:3px;
+  height:39px;
 }
 
 .action {
-  border:1px solid var(--gold);
+  border:1px solid #d5b56b;
   border-radius:6px;
-  background:linear-gradient(145deg,#292117,#111);
-  color:#f5d88f;
+  background:linear-gradient(145deg,#302718,#101010);
+  color:#f4d78f;
   font-size:10px;
   font-weight:bold;
-  cursor:pointer;
 }
 
 .action.spin {
-  background:linear-gradient(145deg,#f5d27a,#a87522);
-  color:#17100a;
-  font-size:13px;
+  background:linear-gradient(145deg,#ffe59a,#b77b20);
+  color:#1c1205;
+  font-size:14px;
   letter-spacing:1px;
+  box-shadow:0 0 10px #88601e;
 }
 
 .action:disabled {
@@ -414,34 +502,33 @@ body {
 /* MESSAGE */
 
 .message {
-  min-height:15px;
-  height:15px;
-  flex:0 0 15px;
+  height:18px;
+  min-height:18px;
   text-align:center;
   font-size:10px;
-  color:#f1d58c;
+  color:#f5d990;
   white-space:nowrap;
   overflow:hidden;
 }
 
-/* LAST 12 RESULTS */
+/* HISTORY */
 
 .history {
-  min-height:32px;
-  flex:0 0 32px;
+  min-height:35px;
   display:flex;
-  justify-content:center;
   align-items:center;
+  justify-content:center;
   gap:3px;
-  border-top:1px solid #40331c;
+  border-top:1px solid #69502a;
+  padding-top:4px;
   overflow:hidden;
 }
 
 .history-label {
+  color:#d7bd81;
   font-size:8px;
-  color:#bca77c;
-  margin-right:3px;
   white-space:nowrap;
+  margin-right:3px;
 }
 
 #historyList {
@@ -449,21 +536,19 @@ body {
   gap:3px;
   align-items:center;
   justify-content:center;
-  min-width:0;
 }
 
 .history-ball {
-  width:clamp(17px,5vw,23px);
-  height:clamp(17px,5vw,23px);
+  width:clamp(17px,4.9vw,22px);
+  height:clamp(17px,4.9vw,22px);
   flex:0 0 auto;
   border-radius:50%;
+  border:1px solid #e2c16f;
   display:flex;
   justify-content:center;
   align-items:center;
-  font-size:9px;
+  font-size:8px;
   font-weight:bold;
-  border:1px solid #d9b85e;
-  color:white;
 }
 
 .history-ball.red {background:#a71925}
@@ -471,41 +556,27 @@ body {
 .history-ball.green {background:#087b43}
 
 .footer {
-  flex:0 0 10px;
-  height:10px;
   text-align:center;
+  color:#776847;
   font-size:7px;
-  color:#76694d;
+  padding:3px 0;
 }
 
-/* SHORT SCREENS */
+/* SMALL SCREEN */
 
 @media(max-height:650px) {
-  .app {gap:2px;padding:3px 7px}
-  .header {flex-basis:30px;height:30px}
-  .header h1 {font-size:18px;line-height:19px}
-  .top-status {flex-basis:37px}
-  .status-box {height:35px}
-  .balance {height:27px;flex-basis:27px}
-  .wheel-frame {width:clamp(115px,19dvh,150px)}
-  .chips {height:31px;flex-basis:31px}
-  .chip {width:28px;height:28px}
-  .number-board {grid-template-rows:repeat(12,clamp(12px,2dvh,17px))}
-  .outside {height:25px;flex-basis:25px}
-  .actions {height:32px;flex-basis:32px}
-  .history {height:27px;flex-basis:27px;min-height:27px}
-  .history-ball {width:18px;height:18px}
+  .app {gap:4px;padding-top:3px}
+  .wheel-frame {width:clamp(135px,23dvh,175px)}
+  .table-inner {grid-template-rows:repeat(3,29px)}
+  .actions {height:34px}
+  .history {min-height:29px}
 }
 
-/* LANDSCAPE DEVICE: KEEP PORTRAIT BOARD */
-
-@media(orientation:landscape) and (max-height:500px) {
-  .app {gap:1px;padding:2px 5px}
-  .wheel-frame {width:105px}
-  .number-board {grid-template-rows:repeat(12,12px)}
-  .history {min-height:23px;flex-basis:23px}
+@media(max-width:350px) {
+  .table-inner {grid-template-rows:repeat(3,29px)}
+  .num {font-size:9px}
   .history-label {font-size:7px}
-  .history-ball {width:16px;height:16px;font-size:8px}
+  .history-ball {width:17px;height:17px}
 }
 </style>
 </head>
@@ -515,8 +586,8 @@ body {
 <div class="app">
 
   <header class="header">
-    <h1>YOUR LUCK</h1>
-    <small>EUROPEAN ROULETTE</small>
+    <h1>👑 YOUR LUCK</h1>
+    <small>PREMIUM EUROPEAN ROULETTE</small>
   </header>
 
   <section class="top-status">
@@ -537,14 +608,20 @@ body {
     <strong>🪙 <span id="coins">1000</span></strong>
   </section>
 
+  <div class="wheel-heading">EUROPEAN ROULETTE WHEEL</div>
+
   <section class="wheel-area">
     <div class="wheel-frame">
       <div class="pointer"></div>
-      <div class="wheel" id="wheel">
-        <div class="wheel-center"></div>
+      <div class="wheel-outer-ring">
+        <div class="wheel" id="wheel">
+          <div class="wheel-center"></div>
+        </div>
       </div>
     </div>
   </section>
+
+  <div class="chip-heading">SELECT YOUR CASINO CHIP</div>
 
   <section class="chips">
     <button class="chip active" data-chip="10">10</button>
@@ -553,28 +630,31 @@ body {
     <button class="chip" data-chip="500">500</button>
   </section>
 
-  <div class="board-title">SELECT YOUR NUMBER</div>
+  <div class="table-heading">♠ ROULETTE BETTING TABLE ♠</div>
 
-  <section class="number-board" id="numberBoard">
-    <button class="num green zero" data-bet="number:0">0</button>
-  </section>
+  <section class="casino-table">
 
-  <section class="outside">
-    <button class="bet red" data-bet="color:red">RED</button>
-    <button class="bet black" data-bet="color:black">BLACK</button>
-    <button class="bet" data-bet="parity:odd">ODD</button>
-    <button class="bet" data-bet="parity:even">EVEN</button>
-    <button class="bet" data-bet="range:low">1-18</button>
-    <button class="bet" data-bet="range:high">19-36</button>
-  </section>
+    <div class="table-inner" id="numberBoard">
 
-  <section class="outside">
-    <button class="bet" data-bet="dozen:1">1ST 12</button>
-    <button class="bet" data-bet="dozen:2">2ND 12</button>
-    <button class="bet" data-bet="dozen:3">3RD 12</button>
-    <button class="bet" data-bet="column:1">COL 1</button>
-    <button class="bet" data-bet="column:2">COL 2</button>
-    <button class="bet" data-bet="column:3">COL 3</button>
+      <button class="num green zero" data-bet="number:0">0</button>
+
+    </div>
+
+    <div class="dozen-row">
+      <button class="dozen-bet" data-bet="dozen:1">1ST 12</button>
+      <button class="dozen-bet" data-bet="dozen:2">2ND 12</button>
+      <button class="dozen-bet" data-bet="dozen:3">3RD 12</button>
+    </div>
+
+    <div class="outside-row">
+      <button class="outside-bet red" data-bet="color:red">RED</button>
+      <button class="outside-bet black" data-bet="color:black">BLACK</button>
+      <button class="outside-bet" data-bet="parity:odd">ODD</button>
+      <button class="outside-bet" data-bet="parity:even">EVEN</button>
+      <button class="outside-bet" data-bet="range:low">1-18</button>
+      <button class="outside-bet" data-bet="range:high">19-36</button>
+    </div>
+
   </section>
 
   <section class="actions">
@@ -593,7 +673,7 @@ body {
   </section>
 
   <div class="footer">
-    YOUR LUCK • FOR ENTERTAINMENT ONLY • VIRTUAL COINS
+    YOUR LUCK • VIRTUAL COINS • ENTERTAINMENT DEMO
   </div>
 
 </div>
@@ -653,7 +733,7 @@ function totalStaked() {
   return Object.values(bets).reduce((sum,amount)=>sum+amount,0);
 }
 
-/* BUILD DECORATED WHEEL */
+/* BUILD WHEEL */
 
 function renderWheel() {
   const wheel = $("wheel");
@@ -666,15 +746,15 @@ function renderWheel() {
   order.forEach((number,index)=>{
     const start = index*segment;
     const end = (index+1)*segment;
-    const color = colorOf(number);
 
-    const cssColor =
-      color==="red" ? "#a71925" :
-      color==="green" ? "#087b43" : "#17191b";
+    const c = colorOf(number);
+    const shade =
+      c === "red" ? "#b51c28" :
+      c === "green" ? "#087b43" : "#151719";
 
     stops.push(
-      `${cssColor} ${start}deg ${end-0.8}deg`,
-      `#d1ad58 ${end-0.8}deg ${end}deg`
+      `${shade} ${start}deg ${end-0.9}deg`,
+      `#d7b45e ${end-0.9}deg ${end}deg`
     );
   });
 
@@ -683,6 +763,7 @@ function renderWheel() {
 
   order.forEach((number,index)=>{
     const pocket = document.createElement("div");
+
     pocket.className="pocket";
     pocket.textContent=number;
 
@@ -693,30 +774,59 @@ function renderWheel() {
       `rotate(${angle}deg) translateY(-${radius}px) rotate(${-angle}deg)`;
 
     pocket.style.color="#fff";
+
     wheel.appendChild(pocket);
   });
 }
 
-/* BUILD VERTICAL NUMBER BOARD */
+/* BUILD STANDARD ROULETTE TABLE */
 
 function renderBoard() {
   const board=$("numberBoard");
 
-  for(let number=1;number<=36;number++) {
-    const btn=document.createElement("button");
+  const rows=[
+    [3,6,9,12,15,18,21,24,27,30,33,36],
+    [2,5,8,11,14,17,20,23,26,29,32,35],
+    [1,4,7,10,13,16,19,22,25,28,31,34]
+  ];
 
-    btn.className="num "+colorOf(number);
-    btn.dataset.bet="number:"+number;
-    btn.textContent=number;
+  rows.forEach((row,rowIndex)=>{
 
-    board.appendChild(btn);
-  }
+    row.forEach((number,colIndex)=>{
+
+      const btn=document.createElement("button");
+
+      btn.className="num "+colorOf(number);
+      btn.dataset.bet="number:"+number;
+      btn.textContent=number;
+
+      btn.style.gridColumn=String(colIndex+2);
+      btn.style.gridRow=String(rowIndex+1);
+
+      board.appendChild(btn);
+
+    });
+
+    const colBtn=document.createElement("button");
+
+    colBtn.className="column-bet";
+    colBtn.textContent="2:1";
+    colBtn.dataset.bet="column:"+(3-rowIndex);
+
+    colBtn.style.gridColumn="14";
+    colBtn.style.gridRow=String(rowIndex+1);
+
+    board.appendChild(colBtn);
+
+  });
 }
 
 /* CHIP SELECTION */
 
 document.querySelectorAll(".chip").forEach(btn=>{
+
   btn.addEventListener("click",()=>{
+
     if(spinning)return;
 
     selectedChip=Number(btn.dataset.chip);
@@ -726,12 +836,15 @@ document.querySelectorAll(".chip").forEach(btn=>{
     );
 
     btn.classList.add("active");
+
   });
+
 });
 
 /* PLACE BET */
 
 function placeBet(key,amount=selectedChip) {
+
   if(spinning)return;
 
   if(coins<amount) {
@@ -744,20 +857,27 @@ function placeBet(key,amount=selectedChip) {
 
   updateBalance();
   updateBets();
+
   message("Bet placed: "+amount+" coins");
+
 }
 
 document.addEventListener("click",event=>{
+
   const button=event.target.closest("[data-bet]");
+
   if(!button||spinning)return;
 
   placeBet(button.dataset.bet);
+
 });
 
-/* UPDATE BET DISPLAY */
+/* UPDATE BETS */
 
 function updateBets() {
+
   document.querySelectorAll("[data-bet]").forEach(btn=>{
+
     const key=btn.dataset.bet;
     const amount=bets[key]||0;
 
@@ -767,17 +887,24 @@ function updateBets() {
     if(old)old.remove();
 
     if(amount>0) {
+
       const stake=document.createElement("span");
+
       stake.className="stake";
       stake.textContent=amount;
+
       btn.appendChild(stake);
+
     }
+
   });
+
 }
 
 /* CLEAR */
 
 $("clearBtn").addEventListener("click",()=>{
+
   if(spinning)return;
 
   coins+=totalStaked();
@@ -785,12 +912,15 @@ $("clearBtn").addEventListener("click",()=>{
 
   updateBalance();
   updateBets();
+
   message("Bets cleared. Coins refunded.");
+
 });
 
 /* REPEAT */
 
 $("repeatBtn").addEventListener("click",()=>{
+
   if(spinning)return;
 
   if(Object.keys(lastBets).length===0) {
@@ -798,7 +928,8 @@ $("repeatBtn").addEventListener("click",()=>{
     return;
   }
 
-  const amount=Object.values(lastBets).reduce((a,b)=>a+b,0);
+  const amount=Object.values(lastBets)
+    .reduce((a,b)=>a+b,0);
 
   if(amount>coins) {
     message("Not enough coins to repeat!");
@@ -810,14 +941,18 @@ $("repeatBtn").addEventListener("click",()=>{
 
   updateBalance();
   updateBets();
+
   message("Previous bet repeated.");
+
 });
 
 /* RANDOM RESULT */
 
 function randomResult() {
+
   const max=4294967296;
   const limit=max-(max%37);
+
   const array=new Uint32Array(1);
   let value;
 
@@ -827,18 +962,22 @@ function randomResult() {
   } while(value>=limit);
 
   return value%37;
+
 }
 
-/* CHECK WIN */
+/* WIN CHECK */
 
 function isWinningBet(key,result) {
+
   const [type,value]=key.split(":");
   const n=Number(value);
 
   if(type==="number")return result===n;
+
   if(result===0)return false;
 
-  if(type==="color")return colorOf(result)===value;
+  if(type==="color")
+    return colorOf(result)===value;
 
   if(type==="parity")
     return value==="odd" ? result%2===1 : result%2===0;
@@ -853,20 +992,25 @@ function isWinningBet(key,result) {
     return result%3===n%3;
 
   return false;
+
 }
 
 function payoutMultiplier(key) {
+
   const type=key.split(":")[0];
 
   if(type==="number")return 36;
+
   if(type==="dozen"||type==="column")return 3;
 
   return 2;
+
 }
 
 /* SPIN */
 
 function spin() {
+
   if(spinning)return;
 
   if(Object.keys(bets).length===0) {
@@ -887,27 +1031,33 @@ function spin() {
   const segment=360/37;
 
   const target=360-(index*segment);
+
   const current=((wheelRotation%360)+360)%360;
+
   const adjustment=(target-current+360)%360;
 
   wheelRotation+=360*7+adjustment;
 
   const wheel=$("wheel");
+
   wheel.classList.add("spinning");
   wheel.style.transform=`rotate(${wheelRotation}deg)`;
 
-  message("The wheel is spinning...");
+  message("The roulette wheel is spinning...");
 
   setTimeout(()=>{
+
     wheel.classList.remove("spinning");
 
     const color=colorOf(result);
     let winnings=0;
 
     for(const [key,amount] of Object.entries(bets)) {
+
       if(isWinningBet(key,result)) {
         winnings+=amount*payoutMultiplier(key);
       }
+
     }
 
     coins+=winnings;
@@ -927,9 +1077,15 @@ function spin() {
     renderHistory();
 
     if(winnings>0) {
-      message("YOU WON "+winnings.toLocaleString("en-IN")+" COINS!");
+
+      message(
+        "YOU WON "+winnings.toLocaleString("en-IN")+" COINS!"
+      );
+
     } else {
+
       message("No win this round. Try again!");
+
     }
 
     bets={};
@@ -942,29 +1098,36 @@ function spin() {
     $("repeatBtn").disabled=false;
 
   },5100);
+
 }
 
 $("spinBtn").addEventListener("click",spin);
 
-/* LAST 12 RESULTS */
+/* HISTORY */
 
 function renderHistory() {
+
   const list=$("historyList");
+
   list.innerHTML="";
 
   history.slice(0,12).forEach(item=>{
+
     const ball=document.createElement("div");
 
     ball.className="history-ball "+item.color;
     ball.textContent=item.number;
 
     list.appendChild(ball);
+
   });
+
 }
 
 /* TIMER */
 
 setInterval(()=>{
+
   timerSeconds--;
 
   if(timerSeconds<0)timerSeconds=30;

@@ -1,310 +1,988 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
-<title>YOUR LUCK - Player Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080808">
+<title>YOUR LUCK - Roulette</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- background:radial-gradient(circle at top,#211039,#090909 55%);
- color:white;
- font-family:Arial,sans-serif;
+:root {
+  --gold:#e8bd59;
+  --gold2:#a87925;
+  --bg:#080a0b;
+  --red:#a71925;
+  --green:#087b43;
+  --white:#f5f0df;
 }
 
-header{
- padding:22px;
- background:#171717;
- border-bottom:1px solid #d4af37;
- display:flex;
- justify-content:space-between;
- align-items:center;
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
 }
 
-header h2{
- color:#e5bd60;
- margin:0;
- letter-spacing:2px;
+html,body {
+  width:100%;
+  height:100%;
+  height:100dvh;
+  margin:0;
+  overflow:hidden;
+  background:#050505;
+  color:var(--white);
+  font-family:Arial,sans-serif;
 }
 
-header small{color:#aaa}
-
-main{
- max-width:950px;
- margin:auto;
- padding:20px;
+body {
+  display:flex;
+  justify-content:center;
+  align-items:center;
 }
 
-.card{
- background:linear-gradient(145deg,#1c1c1c,#101010);
- border:1px solid #735c2e;
- border-radius:15px;
- padding:22px;
- margin:20px 0;
- box-shadow:0 0 15px #d4af3715;
+/* PORTRAIT GAME FRAME */
+
+.app {
+  width:100%;
+  max-width:430px;
+  height:100%;
+  height:100dvh;
+  padding:5px 9px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:4px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:none;
+  background:
+    radial-gradient(ellipse at 50% 25%,#252014,#090b0c 65%);
+  border-left:1px solid #302719;
+  border-right:1px solid #302719;
 }
 
-h3{color:#e5bd60}
-
-.balance{
- font-size:36px;
- color:#e5bd60;
- font-weight:bold;
+.app::-webkit-scrollbar {
+  display:none;
 }
 
-.games{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:14px;
+/* Even in landscape, keep the game portrait-shaped */
+
+@media (orientation:landscape) {
+  .app {
+    width:min(430px,56.25dvh);
+    flex:0 0 min(430px,56.25dvh);
+  }
 }
 
-.game{
- background:#24202e;
- border:1px solid #70592e;
- border-radius:13px;
- padding:22px 10px;
- text-align:center;
- color:white;
- text-decoration:none;
- font-size:17px;
- transition:.2s;
- display:block;
+/* HEADER */
+
+.header {
+  flex:0 0 37px;
+  height:37px;
+  text-align:center;
+  border-bottom:1px solid #57421d;
 }
 
-.game:hover{
- background:#3a244b;
- border-color:#ff25d5;
- transform:translateY(-3px);
- box-shadow:0 0 15px #a020f055;
+.header h1 {
+  margin:0;
+  font-size:21px;
+  line-height:23px;
+  letter-spacing:3px;
+  color:var(--gold);
+  text-shadow:0 0 12px #a87925;
 }
 
-.game span{
- display:block;
- font-size:38px;
- margin-bottom:10px;
+.header small {
+  font-size:8px;
+  letter-spacing:3px;
+  color:#a99a78;
 }
 
-.game small{
- display:block;
- color:#e5bd60;
- margin-top:8px;
+/* TIMER AND RESULT */
+
+.top-status {
+  flex:0 0 43px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
 }
 
-.royal{
- background:linear-gradient(135deg,#251044,#101a35);
- border:1px solid #d52cff;
- box-shadow:0 0 15px #d52cff44;
+.status-box {
+  min-width:105px;
+  height:41px;
+  padding:4px 10px;
+  background:linear-gradient(145deg,#24201a,#111);
+  border:1px solid var(--gold2);
+  border-radius:8px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
 }
 
-.royal:hover{
- box-shadow:0 0 22px #13dfff88;
+.status-box small {
+  font-size:8px;
+  color:#b9a77e;
+  letter-spacing:1px;
 }
 
-button{
- background:#d4af37;
- color:#111;
- padding:13px 20px;
- border:0;
- border-radius:7px;
- font-weight:bold;
- cursor:pointer;
+.status-box strong {
+  font-size:19px;
+  line-height:21px;
+  color:var(--gold);
 }
 
-#status{color:#e5bd60}
-
-.note{
- color:#aaa;
- font-size:13px;
- line-height:1.5;
+.top-result {
+  text-align:right;
+  align-items:flex-end;
 }
 
-@media(max-width:450px){
- .games{grid-template-columns:1fr}
- header{padding:17px}
+#topResult {
+  font-size:20px;
+}
+
+#topColor {
+  font-size:8px;
+  color:#aaa;
+}
+
+/* BALANCE */
+
+.balance {
+  flex:0 0 32px;
+  height:32px;
+  border:1px solid #57421d;
+  border-radius:7px;
+  background:#121313;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 12px;
+}
+
+.balance span {
+  font-size:10px;
+  color:#bca77c;
+  letter-spacing:1px;
+}
+
+.balance strong {
+  font-size:16px;
+  color:#f2d17d;
+}
+
+/* WHEEL */
+
+.wheel-area {
+  flex:0 0 auto;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:4px 0;
+  position:relative;
+}
+
+.wheel-frame {
+  width:clamp(125px,22dvh,190px);
+  aspect-ratio:1;
+  position:relative;
+  flex-shrink:0;
+  border-radius:50%;
+  padding:7px;
+  background:linear-gradient(
+    135deg,#fff0a5,#a87522,#f9d77a,#664311
+  );
+  box-shadow:
+    0 0 12px #a87925,
+    0 0 28px #5e421b,
+    inset 0 0 5px #fff2b6;
+}
+
+.wheel {
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  position:relative;
+  overflow:hidden;
+  border:3px solid #e4bd5c;
+  background:#111;
+  transform:rotate(0deg);
+}
+
+.pocket {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:23px;
+  height:17px;
+  margin-left:-11.5px;
+  margin-top:-8.5px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:clamp(7px,2vw,10px);
+  font-weight:bold;
+  color:white;
+  text-shadow:0 1px 2px #000;
+}
+
+.wheel-center {
+  position:absolute;
+  width:25%;
+  height:25%;
+  left:37.5%;
+  top:37.5%;
+  border-radius:50%;
+  z-index:5;
+  background:radial-gradient(circle,#e9cb78,#8b5c16 65%,#241909);
+  border:3px solid #f2d27c;
+  box-shadow:0 0 12px #000;
+}
+
+.pointer {
+  position:absolute;
+  z-index:10;
+  top:-2px;
+  left:50%;
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:9px solid transparent;
+  border-right:9px solid transparent;
+  border-top:20px solid #fff0a3;
+  filter:drop-shadow(0 2px 3px #000);
+}
+
+.wheel.spinning {
+  transition:transform 5s cubic-bezier(.12,.75,.12,1);
+}
+
+/* CHIP SELECTOR */
+
+.chips {
+  flex:0 0 36px;
+  height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+
+.chip {
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:3px dashed white;
+  outline:1px solid #d8b85f;
+  background:#222;
+  color:white;
+  font-weight:bold;
+  font-size:10px;
+  cursor:pointer;
+}
+
+.chip:nth-child(1){background:#1477c9}
+.chip:nth-child(2){background:#bd3030}
+.chip:nth-child(3){background:#15864b}
+.chip:nth-child(4){background:#252525}
+
+.chip.active {
+  transform:scale(1.12);
+  box-shadow:0 0 12px #f3d27c;
+  outline:2px solid #ffe8a1;
+}
+
+/* VERTICAL NUMBER BOARD */
+
+.board-title {
+  flex:0 0 14px;
+  text-align:center;
+  color:#bca77c;
+  font-size:9px;
+  letter-spacing:2px;
+}
+
+.number-board {
+  width:100%;
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(12,clamp(14px,2.35dvh,20px));
+  gap:2px;
+}
+
+.num {
+  border:1px solid #bd9b50;
+  border-radius:3px;
+  color:white;
+  font-size:11px;
+  font-weight:bold;
+  cursor:pointer;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  min-width:0;
+  padding:0;
+}
+
+.num.red {background:#a71925}
+.num.black {background:#17191b}
+.num.green {background:#087b43}
+
+.num.selected {
+  outline:2px solid #ffe28b;
+  box-shadow:0 0 8px #e9c05c;
+  z-index:2;
+}
+
+.num .stake {
+  position:absolute;
+  bottom:0;
+  right:2px;
+  font-size:6px;
+  color:#ffe18a;
+}
+
+.zero {
+  grid-column:1 / 4;
+  grid-row:1;
+  font-size:13px;
+}
+
+/* OUTSIDE BETS */
+
+.outside {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:3px;
+  flex:0 0 29px;
+  height:29px;
+}
+
+.bet {
+  min-width:0;
+  border:1px solid #b18b3d;
+  border-radius:4px;
+  background:#181818;
+  color:#eee;
+  font-size:clamp(7px,2vw,9px);
+  font-weight:bold;
+  cursor:pointer;
+  padding:1px;
+}
+
+.bet.red {background:#a71925}
+.bet.black {background:#101010}
+
+.bet.selected {
+  border:2px solid #ffe28b;
+  box-shadow:0 0 7px #d6ad50;
+}
+
+/* ACTIONS */
+
+.actions {
+  display:grid;
+  grid-template-columns:1fr 1fr 1.5fr;
+  gap:6px;
+  height:36px;
+  flex:0 0 36px;
+}
+
+.action {
+  border:1px solid var(--gold);
+  border-radius:6px;
+  background:linear-gradient(145deg,#292117,#111);
+  color:#f5d88f;
+  font-size:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.action.spin {
+  background:linear-gradient(145deg,#f5d27a,#a87522);
+  color:#17100a;
+  font-size:13px;
+  letter-spacing:1px;
+}
+
+.action:disabled {
+  opacity:.5;
+}
+
+/* MESSAGE */
+
+.message {
+  min-height:15px;
+  height:15px;
+  flex:0 0 15px;
+  text-align:center;
+  font-size:10px;
+  color:#f1d58c;
+  white-space:nowrap;
+  overflow:hidden;
+}
+
+/* LAST 12 RESULTS */
+
+.history {
+  min-height:32px;
+  flex:0 0 32px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  border-top:1px solid #40331c;
+  overflow:hidden;
+}
+
+.history-label {
+  font-size:8px;
+  color:#bca77c;
+  margin-right:3px;
+  white-space:nowrap;
+}
+
+#historyList {
+  display:flex;
+  gap:3px;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+}
+
+.history-ball {
+  width:clamp(17px,5vw,23px);
+  height:clamp(17px,5vw,23px);
+  flex:0 0 auto;
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:9px;
+  font-weight:bold;
+  border:1px solid #d9b85e;
+  color:white;
+}
+
+.history-ball.red {background:#a71925}
+.history-ball.black {background:#17191b}
+.history-ball.green {background:#087b43}
+
+.footer {
+  flex:0 0 10px;
+  height:10px;
+  text-align:center;
+  font-size:7px;
+  color:#76694d;
+}
+
+/* SHORT SCREENS */
+
+@media(max-height:650px) {
+  .app {gap:2px;padding:3px 7px}
+  .header {flex-basis:30px;height:30px}
+  .header h1 {font-size:18px;line-height:19px}
+  .top-status {flex-basis:37px}
+  .status-box {height:35px}
+  .balance {height:27px;flex-basis:27px}
+  .wheel-frame {width:clamp(115px,19dvh,150px)}
+  .chips {height:31px;flex-basis:31px}
+  .chip {width:28px;height:28px}
+  .number-board {grid-template-rows:repeat(12,clamp(12px,2dvh,17px))}
+  .outside {height:25px;flex-basis:25px}
+  .actions {height:32px;flex-basis:32px}
+  .history {height:27px;flex-basis:27px;min-height:27px}
+  .history-ball {width:18px;height:18px}
+}
+
+/* LANDSCAPE DEVICE: KEEP PORTRAIT BOARD */
+
+@media(orientation:landscape) and (max-height:500px) {
+  .app {gap:1px;padding:2px 5px}
+  .wheel-frame {width:105px}
+  .number-board {grid-template-rows:repeat(12,12px)}
+  .history {min-height:23px;flex-basis:23px}
+  .history-label {font-size:7px}
+  .history-ball {width:16px;height:16px;font-size:8px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
- <div>
-  <h2>YOUR LUCK 🎮</h2>
-  <small>YOUR GAME. YOUR LUCK.</small>
- </div>
- <span>👑</span>
-</header>
+<div class="app">
 
-<main>
+  <header class="header">
+    <h1>YOUR LUCK</h1>
+    <small>EUROPEAN ROULETTE</small>
+  </header>
 
-<div class="card">
- <h3>Welcome, <span id="playerName">Player</span>!</h3>
+  <section class="top-status">
+    <div class="status-box">
+      <small>ROUND TIMER</small>
+      <strong id="roundTimer">00:30</strong>
+    </div>
 
- <p>Your virtual coin balance:</p>
+    <div class="status-box top-result">
+      <small>LAST RESULT</small>
+      <strong id="topResult">--</strong>
+      <span id="topColor">WAITING</span>
+    </div>
+  </section>
 
- <div class="balance">
-  🪙 <span id="coinBalance">Loading...</span>
- </div>
+  <section class="balance">
+    <span>YOUR BALANCE</span>
+    <strong>🪙 <span id="coins">1000</span></strong>
+  </section>
 
- <p class="note">Free entertainment points only.</p>
+  <section class="wheel-area">
+    <div class="wheel-frame">
+      <div class="pointer"></div>
+      <div class="wheel" id="wheel">
+        <div class="wheel-center"></div>
+      </div>
+    </div>
+  </section>
 
- <button onclick="loadAccount()">REFRESH BALANCE</button>
-</div>
+  <section class="chips">
+    <button class="chip active" data-chip="10">10</button>
+    <button class="chip" data-chip="50">50</button>
+    <button class="chip" data-chip="100">100</button>
+    <button class="chip" data-chip="500">500</button>
+  </section>
 
-<div class="card">
+  <div class="board-title">SELECT YOUR NUMBER</div>
 
- <h3>🎮 Available Games</h3>
+  <section class="number-board" id="numberBoard">
+    <button class="num green zero" data-bet="number:0">0</button>
+  </section>
 
- <div class="games">
+  <section class="outside">
+    <button class="bet red" data-bet="color:red">RED</button>
+    <button class="bet black" data-bet="color:black">BLACK</button>
+    <button class="bet" data-bet="parity:odd">ODD</button>
+    <button class="bet" data-bet="parity:even">EVEN</button>
+    <button class="bet" data-bet="range:low">1-18</button>
+    <button class="bet" data-bet="range:high">19-36</button>
+  </section>
 
-  <a class="game" href="slot.html">
-   <span>🎰</span>
-   Slot Machine
-   <small>Play Now</small>
-  </a>
+  <section class="outside">
+    <button class="bet" data-bet="dozen:1">1ST 12</button>
+    <button class="bet" data-bet="dozen:2">2ND 12</button>
+    <button class="bet" data-bet="dozen:3">3RD 12</button>
+    <button class="bet" data-bet="column:1">COL 1</button>
+    <button class="bet" data-bet="column:2">COL 2</button>
+    <button class="bet" data-bet="column:3">COL 3</button>
+  </section>
 
-  <a class="game" href="roulette.html">
-   <span>🎡</span>
-   Roulette
-   <small>Play Now</small>
-  </a>
+  <section class="actions">
+    <button class="action" id="clearBtn">CLEAR</button>
+    <button class="action" id="repeatBtn">REPEAT</button>
+    <button class="action spin" id="spinBtn">SPIN</button>
+  </section>
 
-  <a class="game royal" href="card-wheel.html">
-   <span>👑</span>
-   ROYAL CARD WHEEL
-   <small>✦ PLAY NOW ✦</small>
-  </a>
-
-  <div class="game">
-   <span>🎲</span>
-   Dice Challenge
-   <small>Coming Soon</small>
+  <div class="message" id="message">
+    Place your bets and press SPIN
   </div>
 
-  <div class="game">
-   <span>🃏</span>
-   Card Games
-   <small>Coming Soon</small>
+  <section class="history">
+    <span class="history-label">LAST 12</span>
+    <div id="historyList"></div>
+  </section>
+
+  <div class="footer">
+    YOUR LUCK • FOR ENTERTAINMENT ONLY • VIRTUAL COINS
   </div>
 
-  <div class="game">
-   <span>🧠</span>
-   Memory Match
-   <small>Coming Soon</small>
-  </div>
-
-  <div class="game">
-   <span>🔢</span>
-   Number Puzzle
-   <small>Coming Soon</small>
-  </div>
-
- </div>
 </div>
-
-<div class="card">
-
- <h3>👤 Account Information</h3>
-
- <p>User ID: <span id="userId">Loading...</span></p>
-
- <p>Account Status: Active</p>
-
- <p id="status"></p>
-
-</div>
-
-<div class="card">
- <button onclick="logout()">LOGOUT</button>
-</div>
-
-<p class="note">
- YOUR LUCK is a free entertainment platform.
- Virtual points are for entertainment and progression only.
- No wagering, cash prizes or withdrawals.
-</p>
-
-</main>
 
 <script>
+(() => {
+"use strict";
 
-const API="https://your-luck-api.onrender.com";
+const order = [
+  0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,
+  23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,
+  35,3,26
+];
 
-const token=sessionStorage.getItem("yourluck_token");
+const redNumbers = new Set([
+  1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36
+]);
 
-function logout(){
+const $ = id => document.getElementById(id);
 
- sessionStorage.removeItem("yourluck_token");
- sessionStorage.removeItem("yourluck_user");
+let coins = Number(localStorage.getItem("yl_coins")) || 1000;
+let selectedChip = 10;
+let bets = {};
+let lastBets = {};
+let history = [];
 
- window.location.href="login.html";
-
+try {
+  const saved = JSON.parse(localStorage.getItem("yl_history") || "[]");
+  history = Array.isArray(saved) ? saved.slice(0,12) : [];
+} catch {
+  history = [];
 }
 
-async function loadAccount(){
+let spinning = false;
+let wheelRotation = 0;
+let timerSeconds = 30;
 
- if(!token){
-  window.location.href="login.html";
-  return;
- }
+function colorOf(n) {
+  if(n === 0) return "green";
+  return redNumbers.has(n) ? "red" : "black";
+}
 
- const status=document.getElementById("status");
+function save() {
+  localStorage.setItem("yl_coins",String(coins));
+  localStorage.setItem("yl_history",JSON.stringify(history));
+}
 
- status.textContent="Loading account...";
+function message(text) {
+  $("message").textContent = text;
+}
 
- try{
+function updateBalance() {
+  $("coins").textContent = coins.toLocaleString("en-IN");
+}
 
-  const response=await fetch(API+"/me",{
-   headers:{
-    "Authorization":"Bearer "+token
-   }
+function totalStaked() {
+  return Object.values(bets).reduce((sum,amount)=>sum+amount,0);
+}
+
+/* BUILD DECORATED WHEEL */
+
+function renderWheel() {
+  const wheel = $("wheel");
+
+  wheel.querySelectorAll(".pocket").forEach(p=>p.remove());
+
+  const segment = 360/37;
+  const stops = [];
+
+  order.forEach((number,index)=>{
+    const start = index*segment;
+    const end = (index+1)*segment;
+    const color = colorOf(number);
+
+    const cssColor =
+      color==="red" ? "#a71925" :
+      color==="green" ? "#087b43" : "#17191b";
+
+    stops.push(
+      `${cssColor} ${start}deg ${end-0.8}deg`,
+      `#d1ad58 ${end-0.8}deg ${end}deg`
+    );
   });
 
-  const data=await response.json();
+  wheel.style.background =
+    `conic-gradient(from ${-segment/2}deg,${stops.join(",")})`;
 
-  if(!response.ok){
-   throw new Error(data.error||"Login expired");
-  }
+  order.forEach((number,index)=>{
+    const pocket = document.createElement("div");
+    pocket.className="pocket";
+    pocket.textContent=number;
 
-  const user=data.user || data;
+    const angle=index*segment;
+    const radius=wheel.clientWidth*0.39;
 
-  if(user.role!=="member"){
-   window.location.href="admin.html";
-   return;
-  }
+    pocket.style.transform=
+      `rotate(${angle}deg) translateY(-${radius}px) rotate(${-angle}deg)`;
 
-  document.getElementById("playerName").textContent=
-   user.display_name;
-
-  document.getElementById("coinBalance").textContent=
-   Number(user.coin_balance).toLocaleString();
-
-  document.getElementById("userId").textContent=
-   user.user_id;
-
-  status.textContent="Account connected successfully.";
-
- }catch(error){
-
-  status.textContent=error.message;
-
-  if(error.message==="Login expired"){
-   logout();
-  }
-
- }
-
+    pocket.style.color="#fff";
+    wheel.appendChild(pocket);
+  });
 }
 
-window.addEventListener("pageshow", loadAccount);
+/* BUILD VERTICAL NUMBER BOARD */
 
+function renderBoard() {
+  const board=$("numberBoard");
+
+  for(let number=1;number<=36;number++) {
+    const btn=document.createElement("button");
+
+    btn.className="num "+colorOf(number);
+    btn.dataset.bet="number:"+number;
+    btn.textContent=number;
+
+    board.appendChild(btn);
+  }
+}
+
+/* CHIP SELECTION */
+
+document.querySelectorAll(".chip").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    if(spinning)return;
+
+    selectedChip=Number(btn.dataset.chip);
+
+    document.querySelectorAll(".chip").forEach(c=>
+      c.classList.remove("active")
+    );
+
+    btn.classList.add("active");
+  });
+});
+
+/* PLACE BET */
+
+function placeBet(key,amount=selectedChip) {
+  if(spinning)return;
+
+  if(coins<amount) {
+    message("Not enough coins!");
+    return;
+  }
+
+  coins-=amount;
+  bets[key]=(bets[key]||0)+amount;
+
+  updateBalance();
+  updateBets();
+  message("Bet placed: "+amount+" coins");
+}
+
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-bet]");
+  if(!button||spinning)return;
+
+  placeBet(button.dataset.bet);
+});
+
+/* UPDATE BET DISPLAY */
+
+function updateBets() {
+  document.querySelectorAll("[data-bet]").forEach(btn=>{
+    const key=btn.dataset.bet;
+    const amount=bets[key]||0;
+
+    btn.classList.toggle("selected",amount>0);
+
+    const old=btn.querySelector(".stake");
+    if(old)old.remove();
+
+    if(amount>0) {
+      const stake=document.createElement("span");
+      stake.className="stake";
+      stake.textContent=amount;
+      btn.appendChild(stake);
+    }
+  });
+}
+
+/* CLEAR */
+
+$("clearBtn").addEventListener("click",()=>{
+  if(spinning)return;
+
+  coins+=totalStaked();
+  bets={};
+
+  updateBalance();
+  updateBets();
+  message("Bets cleared. Coins refunded.");
+});
+
+/* REPEAT */
+
+$("repeatBtn").addEventListener("click",()=>{
+  if(spinning)return;
+
+  if(Object.keys(lastBets).length===0) {
+    message("No previous bet to repeat.");
+    return;
+  }
+
+  const amount=Object.values(lastBets).reduce((a,b)=>a+b,0);
+
+  if(amount>coins) {
+    message("Not enough coins to repeat!");
+    return;
+  }
+
+  coins-=amount;
+  bets={...lastBets};
+
+  updateBalance();
+  updateBets();
+  message("Previous bet repeated.");
+});
+
+/* RANDOM RESULT */
+
+function randomResult() {
+  const max=4294967296;
+  const limit=max-(max%37);
+  const array=new Uint32Array(1);
+  let value;
+
+  do {
+    crypto.getRandomValues(array);
+    value=array[0];
+  } while(value>=limit);
+
+  return value%37;
+}
+
+/* CHECK WIN */
+
+function isWinningBet(key,result) {
+  const [type,value]=key.split(":");
+  const n=Number(value);
+
+  if(type==="number")return result===n;
+  if(result===0)return false;
+
+  if(type==="color")return colorOf(result)===value;
+
+  if(type==="parity")
+    return value==="odd" ? result%2===1 : result%2===0;
+
+  if(type==="range")
+    return value==="low" ? result<=18 : result>=19;
+
+  if(type==="dozen")
+    return Math.ceil(result/12)===n;
+
+  if(type==="column")
+    return result%3===n%3;
+
+  return false;
+}
+
+function payoutMultiplier(key) {
+  const type=key.split(":")[0];
+
+  if(type==="number")return 36;
+  if(type==="dozen"||type==="column")return 3;
+
+  return 2;
+}
+
+/* SPIN */
+
+function spin() {
+  if(spinning)return;
+
+  if(Object.keys(bets).length===0) {
+    message("Place a bet first!");
+    return;
+  }
+
+  spinning=true;
+
+  $("spinBtn").disabled=true;
+  $("clearBtn").disabled=true;
+  $("repeatBtn").disabled=true;
+
+  lastBets={...bets};
+
+  const result=randomResult();
+  const index=order.indexOf(result);
+  const segment=360/37;
+
+  const target=360-(index*segment);
+  const current=((wheelRotation%360)+360)%360;
+  const adjustment=(target-current+360)%360;
+
+  wheelRotation+=360*7+adjustment;
+
+  const wheel=$("wheel");
+  wheel.classList.add("spinning");
+  wheel.style.transform=`rotate(${wheelRotation}deg)`;
+
+  message("The wheel is spinning...");
+
+  setTimeout(()=>{
+    wheel.classList.remove("spinning");
+
+    const color=colorOf(result);
+    let winnings=0;
+
+    for(const [key,amount] of Object.entries(bets)) {
+      if(isWinningBet(key,result)) {
+        winnings+=amount*payoutMultiplier(key);
+      }
+    }
+
+    coins+=winnings;
+
+    $("topResult").textContent=result;
+    $("topColor").textContent=color.toUpperCase();
+
+    $("topResult").style.color=
+      color==="red" ? "#ff5252" :
+      color==="black" ? "#ffffff" : "#31d88b";
+
+    history.unshift({number:result,color});
+    history=history.slice(0,12);
+
+    save();
+    updateBalance();
+    renderHistory();
+
+    if(winnings>0) {
+      message("YOU WON "+winnings.toLocaleString("en-IN")+" COINS!");
+    } else {
+      message("No win this round. Try again!");
+    }
+
+    bets={};
+    updateBets();
+
+    spinning=false;
+
+    $("spinBtn").disabled=false;
+    $("clearBtn").disabled=false;
+    $("repeatBtn").disabled=false;
+
+  },5100);
+}
+
+$("spinBtn").addEventListener("click",spin);
+
+/* LAST 12 RESULTS */
+
+function renderHistory() {
+  const list=$("historyList");
+  list.innerHTML="";
+
+  history.slice(0,12).forEach(item=>{
+    const ball=document.createElement("div");
+
+    ball.className="history-ball "+item.color;
+    ball.textContent=item.number;
+
+    list.appendChild(ball);
+  });
+}
+
+/* TIMER */
+
+setInterval(()=>{
+  timerSeconds--;
+
+  if(timerSeconds<0)timerSeconds=30;
+
+  $("roundTimer").textContent=
+    "00:"+String(timerSeconds).padStart(2,"0");
+
+},1000);
+
+/* START */
+
+renderBoard();
+renderWheel();
+renderHistory();
+updateBalance();
+
+})();
 </script>
 
 </body>
 </html>
-```

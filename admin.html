@@ -1,217 +1,140 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
 <title>YOUR LUCK - Admin Panel</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:15px;
+ background:radial-gradient(circle at top,#29200d,#080808 55%);
+ color:#fff;
+ font-family:Arial,sans-serif;
 }
 
-body {
-  margin: 0;
-  padding: 15px;
-  background: #090909;
-  color: #f5d77b;
-  font-family: Arial, sans-serif;
+.container{max-width:1100px;margin:auto}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+ border-bottom:1px solid #b58a32;
+ padding-bottom:15px;
+ margin-bottom:20px;
 }
 
-.container {
-  max-width: 1100px;
-  margin: auto;
+h1{color:#e9bd59;letter-spacing:2px}
+h2{color:#e9bd59;font-size:19px}
+h3{color:#e9bd59}
+
+.card{
+ background:#111;
+ border:1px solid #8b6a29;
+ border-radius:14px;
+ padding:18px;
+ margin-bottom:18px;
+ box-shadow:0 0 20px #000;
 }
 
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  border-bottom: 1px solid #b58b35;
-  padding-bottom: 15px;
-  margin-bottom: 20px;
+input,select,button{
+ width:100%;
+ padding:12px;
+ margin:6px 0;
+ border-radius:8px;
+ border:1px solid #665020;
+ background:#080808;
+ color:white;
+ font-size:14px;
 }
 
-h1 {
-  color: #f5d77b;
-  margin: 0;
-  letter-spacing: 2px;
+button{
+ background:linear-gradient(135deg,#f5d47b,#b88628);
+ color:#111;
+ font-weight:bold;
+ cursor:pointer;
+ border:none;
 }
 
-h2 {
-  color: #f5d77b;
-  font-size: 19px;
-  margin-top: 0;
+button:disabled{opacity:.5}
+
+.danger{background:#9e2929;color:white}
+.secondary{background:#333;color:white;border:1px solid #777}
+.small{width:auto;padding:8px;margin:3px}
+
+.row{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:10px;
 }
 
-h3 {
-  color: #f5d77b;
+.table-wrap{overflow-x:auto}
+
+table{
+ width:100%;
+ min-width:650px;
+ border-collapse:collapse;
+ margin-top:12px;
 }
 
-.card {
-  background: #151515;
-  border: 1px solid #8b6a29;
-  border-radius: 12px;
-  padding: 18px;
-  margin-bottom: 18px;
-  box-shadow: 0 0 12px #000;
+th,td{
+ padding:11px;
+ border-bottom:1px solid #393020;
+ text-align:left;
+ font-size:13px;
 }
 
-input, select, button {
-  width: 100%;
-  padding: 12px;
-  margin: 6px 0;
-  border-radius: 7px;
-  border: 1px solid #8b6a29;
-  background: #090909;
-  color: white;
-  font-size: 14px;
+th{background:#242019;color:#f5d77b}
+
+.stat{
+ background:#201b10;
+ border:1px solid #765b27;
+ border-radius:8px;
+ padding:13px;
 }
 
-button {
-  background: linear-gradient(135deg, #f5d77b, #b58b35);
-  color: #111;
-  font-weight: bold;
-  cursor: pointer;
-  border: none;
+.stat strong{
+ display:block;
+ font-size:21px;
+ color:#f5d77b;
+ margin-top:7px;
 }
 
-button:hover {
-  opacity: 0.85;
+.badge{
+ padding:5px 9px;
+ border-radius:5px;
+ font-size:11px;
+ font-weight:bold;
 }
 
-button.danger {
-  background: #a83232;
-  color: white;
+.win{background:#145c29;color:#9affaa}
+.loss{background:#6b2020;color:#ffaaaa}
+.pending{background:#655019;color:#ffe39a}
+
+.message{
+ display:none;
+ padding:11px;
+ border-radius:7px;
+ margin:10px 0;
+ font-size:14px;
 }
 
-button.secondary {
-  background: #333;
-  color: white;
-  border: 1px solid #777;
-}
+.success{background:#14351e;color:#8cff9c}
+.error{background:#421919;color:#ffaaaa}
 
-button.small {
-  width: auto;
-  padding: 8px 12px;
-  margin: 3px;
-}
+.muted{color:#aaa;font-size:12px}
 
-.row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-
-.message {
-  padding: 10px;
-  border-radius: 6px;
-  margin: 8px 0;
-  display: none;
-}
-
-.success {
-  background: #14351e;
-  color: #8cff9c;
-}
-
-.error {
-  background: #421919;
-  color: #ffaaaa;
-}
-
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 650px;
-  margin-top: 10px;
-}
-
-th, td {
-  border-bottom: 1px solid #393020;
-  padding: 11px;
-  text-align: left;
-  font-size: 13px;
-}
-
-th {
-  color: #f5d77b;
-  background: #242019;
-}
-
-td {
-  color: #eee;
-}
-
-.badge {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 5px;
-  font-weight: bold;
-  font-size: 11px;
-}
-
-.win {
-  background: #145c29;
-  color: #9affaa;
-}
-
-.loss {
-  background: #6b2020;
-  color: #ffaaaa;
-}
-
-.pending {
-  background: #655019;
-  color: #ffe39a;
-}
-
-.stat {
-  background: #201b10;
-  border: 1px solid #765b27;
-  padding: 13px;
-  border-radius: 8px;
-}
-
-.stat strong {
-  display: block;
-  font-size: 21px;
-  color: #f5d77b;
-  margin-top: 7px;
-}
-
-.muted {
-  color: #aaa;
-  font-size: 12px;
-}
-
-.hidden {
-  display: none !important;
-}
-
-#status {
-  margin-bottom: 15px;
-}
-
-@media(max-width:600px) {
-  body {
-    padding: 9px;
-  }
-
-  .card {
-    padding: 13px;
-  }
-
-  h1 {
-    font-size: 22px;
-  }
+@media(max-width:600px){
+ body{padding:9px}
+ .card{padding:13px}
+ h1{font-size:23px}
 }
 </style>
 </head>
@@ -220,662 +143,484 @@ td {
 <div class="container">
 
 <header>
-  <h1>YOUR LUCK</h1>
-  <button class="small danger" onclick="logout()">LOGOUT</button>
+ <h1>👑 YOUR LUCK</h1>
+ <button class="small danger" onclick="logout()">LOGOUT</button>
 </header>
 
 <div id="status" class="message"></div>
 
-<!-- ADMIN ACCOUNT -->
 <section class="card">
-  <h2>ADMIN DASHBOARD</h2>
-  <p id="adminInfo" class="muted">Checking admin account...</p>
+ <h2>ADMIN DASHBOARD</h2>
+ <p id="adminInfo" class="muted">Verifying admin account...</p>
 </section>
 
-<!-- CHANGE ADMIN DETAILS -->
 <section class="card">
-  <h2>Change Admin ID / Password</h2>
-
-  <input id="currentPassword" type="password" placeholder="Current password">
-  <input id="newAdminId" placeholder="New Admin ID">
-  <input id="newAdminPassword" type="password" placeholder="New Admin Password">
-
-  <button onclick="changeAdminCredentials()">UPDATE ADMIN DETAILS</button>
+ <h2>CHANGE ADMIN ID / PASSWORD</h2>
+ <input id="currentPassword" type="password" placeholder="Current password">
+ <input id="newAdminId" placeholder="New Admin ID">
+ <input id="newAdminPassword" type="password" placeholder="New Admin Password">
+ <button onclick="changeAdminCredentials()">UPDATE ADMIN DETAILS</button>
 </section>
 
-<!-- CREATE PLAYER -->
 <section class="card">
-  <h2>Create New Player</h2>
-
-  <div class="row">
-    <input id="newPlayerId" placeholder="Player ID">
-    <input id="newPlayerName" placeholder="Player Name">
-    <input id="newPlayerPassword" type="password" placeholder="Player Password">
-  </div>
-
-  <button onclick="createPlayer()">CREATE PLAYER ACCOUNT</button>
+ <h2>CREATE NEW PLAYER</h2>
+ <div class="row">
+  <input id="newPlayerId" placeholder="Player ID">
+  <input id="newPlayerName" placeholder="Player Name">
+  <input id="newPlayerPassword" type="password" placeholder="Player Password">
+ </div>
+ <button onclick="createPlayer()">CREATE PLAYER ACCOUNT</button>
 </section>
 
-<!-- PLAYER POINTS -->
 <section class="card">
-  <h2>Manage Player Virtual Points</h2>
+ <h2>MANAGE PLAYER VIRTUAL POINTS</h2>
 
-  <select id="coinPlayer">
-    <option value="">Select Player</option>
+ <select id="coinPlayer">
+  <option value="">Select Player</option>
+ </select>
+
+ <div class="row">
+  <input id="coinAmount" type="number" min="1" placeholder="Enter points">
+  <select id="coinAction">
+   <option value="add">Add Points</option>
+   <option value="deduct">Deduct Points</option>
   </select>
+ </div>
 
-  <div class="row">
-    <input id="coinAmount" type="number" min="1" placeholder="Enter points">
-    <select id="coinAction">
-      <option value="add">Add Points</option>
-      <option value="deduct">Deduct Points</option>
-    </select>
-  </div>
-
-  <input id="coinNote" placeholder="Reason / Note (optional)">
-
-  <button onclick="manageCoins()">UPDATE POINTS</button>
+ <input id="coinNote" placeholder="Reason / Note (optional)">
+ <button onclick="manageCoins()">UPDATE POINTS</button>
 </section>
 
-<!-- PLAYER MANAGEMENT -->
 <section class="card">
-  <h2>Player Management</h2>
+ <h2>PLAYER MANAGEMENT</h2>
 
-  <input id="playerSearch" placeholder="Search Player ID or Name" oninput="renderPlayers()">
+ <input id="playerSearch" placeholder="Search Player ID or Name" oninput="renderPlayers()">
 
-  <div class="row">
-    <button onclick="setPlayerFilter('all')">ALL PLAYERS</button>
-    <button onclick="setPlayerFilter('active')">ACTIVE</button>
-    <button onclick="setPlayerFilter('inactive')">DEACTIVATED</button>
-  </div>
+ <div class="row">
+  <button onclick="setPlayerFilter('all')">ALL PLAYERS</button>
+  <button onclick="setPlayerFilter('active')">ACTIVE</button>
+  <button onclick="setPlayerFilter('inactive')">DEACTIVATED</button>
+ </div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Player ID</th>
-          <th>Name</th>
-          <th>Points</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="playersTable"></tbody>
-    </table>
-  </div>
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Player ID</th>
+     <th>Name</th>
+     <th>Points</th>
+     <th>Status</th>
+     <th>Actions</th>
+    </tr>
+   </thead>
+   <tbody id="playersTable"></tbody>
+  </table>
+ </div>
 
-  <button class="secondary" onclick="loadPlayers()">REFRESH PLAYERS</button>
+ <button class="secondary" onclick="loadPlayers()">REFRESH PLAYERS</button>
 </section>
 
-<!-- BETTING HISTORY -->
 <section class="card">
-  <h2>Royal Card Wheel - Betting History</h2>
+ <h2>ROYAL CARD WHEEL - BETTING HISTORY</h2>
 
-  <p class="muted">
-    Search using a Player ID to view that player's virtual-point betting activity.
-  </p>
+ <p class="muted">Search a player by ID to view their virtual-point betting records.</p>
 
-  <div class="row">
-    <input id="historyPlayerId" placeholder="Enter Player ID">
-    <button onclick="loadBetHistory()">SEARCH BETTING HISTORY</button>
-  </div>
+ <div class="row">
+  <input id="historyPlayerId" placeholder="Enter Player ID">
+  <button onclick="loadBetHistory()">SEARCH PLAYER HISTORY</button>
+ </div>
 
-  <button class="secondary" onclick="loadBetHistory(true)">
-    SHOW ALL RECENT BETS
-  </button>
+ <button class="secondary" onclick="loadBetHistory(true)">SHOW ALL RECENT BETS</button>
 
-  <div id="historyMessage" class="message"></div>
+ <div id="historyMessage" class="message"></div>
 
-  <div class="row" style="margin-top:15px">
-    <div class="stat">
-      Total Bets
-      <strong id="totalBets">0</strong>
-    </div>
+ <div class="row">
+  <div class="stat">Total Bets<strong id="totalBets">0</strong></div>
+  <div class="stat">Points Bet<strong id="totalBetPoints">0</strong></div>
+  <div class="stat">Points Won<strong id="totalWonPoints">0</strong></div>
+  <div class="stat">Points Lost<strong id="totalLostPoints">0</strong></div>
+  <div class="stat">Pending<strong id="pendingBets">0</strong></div>
+ </div>
 
-    <div class="stat">
-      Points Bet
-      <strong id="totalBetPoints">0</strong>
-    </div>
-
-    <div class="stat">
-      Points Won
-      <strong id="totalWonPoints">0</strong>
-    </div>
-
-    <div class="stat">
-      Points Lost
-      <strong id="totalLostPoints">0</strong>
-    </div>
-
-    <div class="stat">
-      Pending Bets
-      <strong id="pendingBets">0</strong>
-    </div>
-  </div>
-
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Player ID</th>
-          <th>Player Name</th>
-          <th>Round</th>
-          <th>Selection</th>
-          <th>Bet Points</th>
-          <th>Result</th>
-          <th>Payout</th>
-          <th>Date / Time</th>
-        </tr>
-      </thead>
-      <tbody id="historyTable">
-        <tr>
-          <td colspan="8">Search for a player to see betting history.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Player ID</th>
+     <th>Name</th>
+     <th>Round</th>
+     <th>Selection</th>
+     <th>Bet</th>
+     <th>Result</th>
+     <th>Payout</th>
+     <th>Date / Time</th>
+    </tr>
+   </thead>
+   <tbody id="historyTable">
+    <tr><td colspan="8">Search for a player.</td></tr>
+   </tbody>
+  </table>
+ </div>
 </section>
 
-<!-- CARD WHEEL SETTINGS -->
 <section class="card">
-  <h2>Royal Card Wheel Settings</h2>
+ <h2>ROYAL CARD WHEEL SETTINGS</h2>
 
-  <div class="row">
-    <div>
-      <label>Card Payout</label>
-      <input id="card_pay" type="number" min="0">
-    </div>
+ <div class="row">
+  <div>Card Payout<input id="card_pay" type="number" min="0"></div>
+  <div>Rank Payout<input id="rank_pay" type="number" min="0"></div>
+  <div>Suit Payout<input id="suit_pay" type="number" min="0"></div>
+  <div>Bonus Chance Setting<input id="bonus_chance" type="number" min="0"></div>
+  <div>Minimum Bet<input id="min_bet" type="number" min="0"></div>
+  <div>Maximum Bet<input id="max_bet" type="number" min="0"></div>
+ </div>
 
-    <div>
-      <label>Rank Payout</label>
-      <input id="rank_pay" type="number" min="0">
-    </div>
+ <button onclick="saveSettings()">SAVE SETTINGS</button>
+ <button class="secondary" onclick="loadSettings()">REFRESH SETTINGS</button>
 
-    <div>
-      <label>Suit Payout</label>
-      <input id="suit_pay" type="number" min="0">
-    </div>
+ <p class="muted">
+  These settings control the published payout rules. They do not secretly change individual player outcomes.
+ </p>
 
-    <div>
-      <label>Bonus Chance Setting</label>
-      <input id="bonus_chance" type="number" min="0">
-    </div>
-
-    <div>
-      <label>Minimum Bet</label>
-      <input id="min_bet" type="number" min="0">
-    </div>
-
-    <div>
-      <label>Maximum Bet</label>
-      <input id="max_bet" type="number" min="0">
-    </div>
-  </div>
-
-  <button onclick="saveSettings()">SAVE CARD WHEEL SETTINGS</button>
-  <button class="secondary" onclick="loadSettings()">REFRESH SETTINGS</button>
-
-  <p class="muted">
-    These settings control the published game payout rules. They do not
-    secretly change an individual player's chance of winning.
-  </p>
-
-  <h3>Today's Card Wheel Statistics</h3>
-  <pre id="todayStats" style="white-space:pre-wrap;color:#eee">Loading...</pre>
+ <h3>TODAY'S STATISTICS</h3>
+ <pre id="todayStats" style="white-space:pre-wrap;color:#eee">Loading...</pre>
 </section>
 
 </div>
 
 <script>
-const API = "https://your-luck-api.onrender.com";
-const token = localStorage.getItem("yourluck_token");
+const API="https://your-luck-api.onrender.com";
 
-let players = [];
-let playerFilter = "all";
+// IMPORTANT: Same session storage used by login.html
+const token=sessionStorage.getItem("yourluck_token");
+const savedUser=sessionStorage.getItem("yourluck_user");
 
-function showMessage(message, type = "success", target = "status") {
-  const box = document.getElementById(target);
-  box.textContent = message;
-  box.className = "message " + type;
-  box.style.display = "block";
+let players=[];
+let playerFilter="all";
+
+function showMessage(message,type="success",target="status"){
+ const box=document.getElementById(target);
+ box.textContent=message;
+ box.className="message "+type;
+ box.style.display="block";
 }
 
-function hideMessage(target = "status") {
-  document.getElementById(target).style.display = "none";
+function hideMessage(target="status"){
+ document.getElementById(target).style.display="none";
 }
 
-async function api(path, options = {}) {
-  const response = await fetch(API + path, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
-      ...(options.headers || {})
-    }
-  });
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
 
-  const data = await response.json().catch(() => ({}));
+function logout(){
+ sessionStorage.removeItem("yourluck_token");
+ sessionStorage.removeItem("yourluck_user");
+ window.location.replace("/login.html");
+}
 
-  if (!response.ok) {
-    throw new Error(data.error || "Request failed.");
+async function api(path,options={}){
+ const response=await fetch(API+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token,
+   ...(options.headers||{})
+  }
+ });
+
+ const data=await response.json().catch(()=>({}));
+
+ if(!response.ok) throw new Error(data.error||"Request failed.");
+ return data;
+}
+
+// VERIFY ADMIN
+async function checkAdmin(){
+ if(!token||!savedUser){
+  window.location.replace("/login.html");
+  return;
+ }
+
+ try{
+  const data=await api("/me");
+
+  if(!data.user||data.user.role!=="admin"){
+   alert("Admin access required.");
+   window.location.replace("/index.html");
+   return;
   }
 
-  return data;
-}
+  document.getElementById("adminInfo").textContent=
+   "Logged in as: "+data.user.user_id;
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+  await Promise.all([loadPlayers(),loadSettings()]);
 
-function logout() {
-  localStorage.removeItem("yourluck_token");
-  window.location.href = "index.html";
-}
-
-async function checkAdmin() {
-  if (!token) {
-    logout();
-    return;
+ }catch(error){
+  showMessage(error.message,"error");
+  if(error.message.toLowerCase().includes("login")){
+   logout();
   }
-
-  try {
-    const data = await api("/me");
-
-    if (!data.user || data.user.role !== "admin") {
-      logout();
-      return;
-    }
-
-    document.getElementById("adminInfo").textContent =
-      "Logged in as: " + data.user.user_id;
-
-    await Promise.all([
-      loadPlayers(),
-      loadSettings()
-    ]);
-
-  } catch (error) {
-    showMessage(error.message, "error");
-    if (error.message.toLowerCase().includes("login")) logout();
-  }
-}
+ }
 
 // CREATE PLAYER
-async function createPlayer() {
-  try {
-    const userId = document.getElementById("newPlayerId").value.trim();
-    const displayName = document.getElementById("newPlayerName").value.trim();
-    const password = document.getElementById("newPlayerPassword").value;
-
-    if (!userId || !displayName || !password) {
-      throw new Error("Fill all player details.");
-    }
-
-    await api("/admin/users", {
-      method: "POST",
-      body: JSON.stringify({ userId, displayName, password })
-    });
-
-    showMessage("Player account created successfully.");
-    document.getElementById("newPlayerId").value = "";
-    document.getElementById("newPlayerName").value = "";
-    document.getElementById("newPlayerPassword").value = "";
-
-    await loadPlayers();
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
 }
 
-// LOAD PLAYERS
-async function loadPlayers() {
-  try {
-    const data = await api("/admin/users");
-    players = data.users || [];
-    renderPlayers();
-    updatePlayerDropdown();
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
+async function createPlayer(){
+ try{
+  const userId=document.getElementById("newPlayerId").value.trim();
+  const displayName=document.getElementById("newPlayerName").value.trim();
+  const password=document.getElementById("newPlayerPassword").value;
 
-function updatePlayerDropdown() {
-  const select = document.getElementById("coinPlayer");
+  if(!userId||!displayName||!password) throw new Error("Fill all player details.");
 
-  select.innerHTML = '<option value="">Select Player</option>';
-
-  players.forEach(player => {
-    const option = document.createElement("option");
-    option.value = player.id;
-    option.textContent =
-      player.user_id + " - " + player.display_name;
-    select.appendChild(option);
+  await api("/admin/users",{
+   method:"POST",
+   body:JSON.stringify({userId,displayName,password})
   });
+
+  showMessage("Player account created.");
+  document.getElementById("newPlayerId").value="";
+  document.getElementById("newPlayerName").value="";
+  document.getElementById("newPlayerPassword").value="";
+
+  await loadPlayers();
+ }catch(error){showMessage(error.message,"error")}
 }
 
-function setPlayerFilter(filter) {
-  playerFilter = filter;
+async function loadPlayers(){
+ try{
+  const data=await api("/admin/users");
+  players=data.users||[];
   renderPlayers();
+  updatePlayerDropdown();
+ }catch(error){showMessage(error.message,"error")}
 }
 
-function renderPlayers() {
-  const search = document.getElementById("playerSearch").value
-    .trim().toLowerCase();
+function updatePlayerDropdown(){
+ const select=document.getElementById("coinPlayer");
+ select.innerHTML='<option value="">Select Player</option>';
 
-  const tbody = document.getElementById("playersTable");
+ players.forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=p.user_id+" - "+p.display_name;
+  select.appendChild(option);
+ });
+}
 
-  const filtered = players.filter(player => {
-    const matchesSearch =
-      String(player.user_id).toLowerCase().includes(search) ||
-      String(player.display_name).toLowerCase().includes(search);
+function setPlayerFilter(filter){
+ playerFilter=filter;
+ renderPlayers();
+}
 
-    const matchesFilter =
-      playerFilter === "all" ||
-      (playerFilter === "active" && player.active) ||
-      (playerFilter === "inactive" && !player.active);
+function renderPlayers(){
+ const search=document.getElementById("playerSearch").value.toLowerCase();
+ const tbody=document.getElementById("playersTable");
 
-    return matchesSearch && matchesFilter;
+ const filtered=players.filter(p=>{
+  const match=String(p.user_id).toLowerCase().includes(search)||
+   String(p.display_name).toLowerCase().includes(search);
+
+  const status=playerFilter==="all"||
+   (playerFilter==="active"&&p.active)||
+   (playerFilter==="inactive"&&!p.active);
+
+  return match&&status;
+ });
+
+ if(!filtered.length){
+  tbody.innerHTML='<tr><td colspan="5">No players found.</td></tr>';
+  return;
+ }
+
+ tbody.innerHTML=filtered.map(p=>`
+  <tr>
+   <td>${escapeHTML(p.user_id)}</td>
+   <td>${escapeHTML(p.display_name)}</td>
+   <td>${Number(p.coin_balance||0)}</td>
+   <td><span class="badge ${p.active?"win":"loss"}">${p.active?"ACTIVE":"DEACTIVATED"}</span></td>
+   <td>
+    <button class="small" onclick="resetPassword('${p.id}')">RESET PASSWORD</button>
+    <button class="small ${p.active?"danger":""}" onclick="changeStatus('${p.id}',${!p.active})">
+     ${p.active?"DEACTIVATE":"RESTORE"}
+    </button>
+   </td>
+  </tr>
+ `).join("");
+}
+
+async function manageCoins(){
+ try{
+  const playerId=document.getElementById("coinPlayer").value;
+  const amount=Number(document.getElementById("coinAmount").value);
+  const action=document.getElementById("coinAction").value;
+  const note=document.getElementById("coinNote").value;
+
+  if(!playerId||!Number.isSafeInteger(amount)||amount<=0)
+   throw new Error("Select player and enter valid points.");
+
+  await api("/admin/coins",{
+   method:"POST",
+   body:JSON.stringify({playerId,amount,action,note})
   });
 
-  if (!filtered.length) {
-    tbody.innerHTML =
-      '<tr><td colspan="5">No players found.</td></tr>';
-    return;
+  showMessage("Points updated successfully.");
+  document.getElementById("coinAmount").value="";
+  document.getElementById("coinNote").value="";
+  await loadPlayers();
+ }catch(error){showMessage(error.message,"error")}
+}
+
+async function resetPassword(id){
+ const newPassword=prompt("Enter new player password:");
+ if(!newPassword)return;
+
+ try{
+  await api("/admin/users/"+encodeURIComponent(id)+"/reset-password",{
+   method:"POST",
+   body:JSON.stringify({newPassword})
+  });
+  showMessage("Password reset successfully.");
+ }catch(error){showMessage(error.message,"error")}
+}
+
+async function changeStatus(id,active){
+ if(!confirm(active?"Restore this player?":"Deactivate this player?"))return;
+
+ try{
+  await api("/admin/users/"+encodeURIComponent(id)+"/status",{
+   method:"PATCH",
+   body:JSON.stringify({active})
+  });
+  showMessage("Player status updated.");
+  await loadPlayers();
+ }catch(error){showMessage(error.message,"error")}
+}
+
+async function changeAdminCredentials(){
+ try{
+  const currentPassword=document.getElementById("currentPassword").value;
+  const newUserId=document.getElementById("newAdminId").value.trim();
+  const newPassword=document.getElementById("newAdminPassword").value;
+
+  if(!currentPassword||!newUserId||!newPassword)
+   throw new Error("Fill all admin details.");
+
+  await api("/admin/account/credentials",{
+   method:"POST",
+   body:JSON.stringify({currentPassword,newUserId,newPassword})
+  });
+
+  alert("Admin details updated. Please login again.");
+  logout();
+ }catch(error){showMessage(error.message,"error")}
+}
+
+async function loadBetHistory(showAll=false){
+ hideMessage("historyMessage");
+
+ const playerId=document.getElementById("historyPlayerId").value.trim();
+
+ if(!showAll&&!playerId){
+  showMessage("Enter Player ID first.","error","historyMessage");
+  return;
+ }
+
+ const tbody=document.getElementById("historyTable");
+ tbody.innerHTML='<tr><td colspan="8">Loading...</td></tr>';
+
+ try{
+  const query=new URLSearchParams({limit:"200"});
+  if(!showAll)query.set("playerId",playerId);
+
+  const data=await api("/admin/card-bets?"+query.toString());
+  const s=data.summary||{};
+
+  document.getElementById("totalBets").textContent=s.totalBets||0;
+  document.getElementById("totalBetPoints").textContent=s.totalPointsBet||0;
+  document.getElementById("totalWonPoints").textContent=s.totalPointsWon||0;
+  document.getElementById("totalLostPoints").textContent=s.totalPointsLost||0;
+  document.getElementById("pendingBets").textContent=s.pendingBets||0;
+
+  const bets=data.bets||[];
+
+  if(!bets.length){
+   tbody.innerHTML='<tr><td colspan="8">No records found.</td></tr>';
+   return;
   }
 
-  tbody.innerHTML = filtered.map(player => `
+  tbody.innerHTML=bets.map(b=>{
+   const result=String(b.result||"PENDING").toUpperCase();
+   const badge=result==="WIN"?"win":result==="LOSS"?"loss":"pending";
+   const date=b.createdAt?new Date(b.createdAt).toLocaleString():"-";
+
+   return `
     <tr>
-      <td>${escapeHTML(player.user_id)}</td>
-      <td>${escapeHTML(player.display_name)}</td>
-      <td>${Number(player.coin_balance || 0)}</td>
-      <td>
-        <span class="badge ${player.active ? "win" : "loss"}">
-          ${player.active ? "ACTIVE" : "DEACTIVATED"}
-        </span>
-      </td>
-      <td>
-        <button class="small" onclick="resetPassword('${player.id}')">
-          RESET PASSWORD
-        </button>
-        <button class="small ${player.active ? "danger" : ""}"
-          onclick="changeStatus('${player.id}', ${!player.active})">
-          ${player.active ? "DEACTIVATE" : "RESTORE"}
-        </button>
-      </td>
+     <td>${escapeHTML(b.playerId)}</td>
+     <td>${escapeHTML(b.playerName)}</td>
+     <td>${escapeHTML(b.roundNumber)}</td>
+     <td>${escapeHTML(b.selection)}</td>
+     <td>${Number(b.amount||0)}</td>
+     <td><span class="badge ${badge}">${escapeHTML(result)}</span></td>
+     <td>${Number(b.payout||0)}</td>
+     <td>${escapeHTML(date)}</td>
     </tr>
-  `).join("");
+   `;
+  }).join("");
+
+  showMessage("Loaded "+bets.length+" records.","success","historyMessage");
+
+ }catch(error){
+  tbody.innerHTML='<tr><td colspan="8">Could not load history.</td></tr>';
+  showMessage(error.message,"error","historyMessage");
+ }
 }
 
-// MANAGE POINTS
-async function manageCoins() {
-  try {
-    const playerId = document.getElementById("coinPlayer").value;
-    const amount = Number(document.getElementById("coinAmount").value);
-    const action = document.getElementById("coinAction").value;
-    const note = document.getElementById("coinNote").value;
+async function loadSettings(){
+ try{
+  const data=await api("/admin/card-settings");
+  const s=data.settings||{};
 
-    if (!playerId || !Number.isSafeInteger(amount) || amount <= 0) {
-      throw new Error("Select a player and enter valid points.");
-    }
+  ["card_pay","rank_pay","suit_pay","bonus_chance","min_bet","max_bet"]
+   .forEach(key=>{
+    document.getElementById(key).value=s[key]??0;
+   });
 
-    await api("/admin/coins", {
-      method: "POST",
-      body: JSON.stringify({ playerId, amount, action, note })
-    });
+  document.getElementById("todayStats").textContent=
+   JSON.stringify(data.today||{},null,2);
 
-    showMessage("Player points updated successfully.");
-
-    document.getElementById("coinAmount").value = "";
-    document.getElementById("coinNote").value = "";
-
-    await loadPlayers();
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
+ }catch(error){
+  document.getElementById("todayStats").textContent=error.message;
+ }
 }
 
-// RESET PASSWORD
-async function resetPassword(id) {
-  const password = prompt("Enter the new player password:");
+async function saveSettings(){
+ try{
+  const settings={};
 
-  if (!password) return;
+  ["card_pay","rank_pay","suit_pay","bonus_chance","min_bet","max_bet"]
+   .forEach(key=>{
+    settings[key]=Number(document.getElementById(key).value);
+   });
 
-  try {
-    await api("/admin/users/" + encodeURIComponent(id) + "/reset-password", {
-      method: "POST",
-      body: JSON.stringify({ newPassword: password })
-    });
+  if(Object.values(settings).some(v=>!Number.isSafeInteger(v)||v<0))
+   throw new Error("Enter valid whole numbers.");
 
-    showMessage("Player password reset successfully.");
+  await api("/admin/card-settings",{
+   method:"POST",
+   body:JSON.stringify(settings)
+  });
 
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
+  showMessage("Settings saved successfully.");
+  await loadSettings();
+
+ }catch(error){showMessage(error.message,"error")}
 }
 
-// CHANGE PLAYER STATUS
-async function changeStatus(id, active) {
-  const action = active ? "restore" : "deactivate";
-
-  if (!confirm("Are you sure you want to " + action + " this player?")) {
-    return;
-  }
-
-  try {
-    await api("/admin/users/" + encodeURIComponent(id) + "/status", {
-      method: "PATCH",
-      body: JSON.stringify({ active })
-    });
-
-    showMessage("Player status updated.");
-    await loadPlayers();
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-// CHANGE ADMIN CREDENTIALS
-async function changeAdminCredentials() {
-  try {
-    const currentPassword =
-      document.getElementById("currentPassword").value;
-
-    const newUserId =
-      document.getElementById("newAdminId").value.trim();
-
-    const newPassword =
-      document.getElementById("newAdminPassword").value;
-
-    if (!currentPassword || !newUserId || !newPassword) {
-      throw new Error("Fill all admin details.");
-    }
-
-    await api("/admin/account/credentials", {
-      method: "POST",
-      body: JSON.stringify({
-        currentPassword,
-        newUserId,
-        newPassword
-      })
-    });
-
-    showMessage("Admin details updated. Please login again.");
-
-    setTimeout(logout, 1500);
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-// BETTING HISTORY
-async function loadBetHistory(showAll = false) {
-  hideMessage("historyMessage");
-
-  const playerId = document.getElementById("historyPlayerId").value.trim();
-
-  if (!showAll && !playerId) {
-    showMessage("Enter a Player ID first.", "error", "historyMessage");
-    return;
-  }
-
-  const tbody = document.getElementById("historyTable");
-  tbody.innerHTML = '<tr><td colspan="8">Loading history...</td></tr>';
-
-  try {
-    const query = new URLSearchParams({ limit: "200" });
-
-    if (!showAll) {
-      query.set("playerId", playerId);
-    }
-
-    const data = await api("/admin/card-bets?" + query.toString());
-
-    const summary = data.summary || {};
-
-    document.getElementById("totalBets").textContent =
-      summary.totalBets || 0;
-
-    document.getElementById("totalBetPoints").textContent =
-      summary.totalPointsBet || 0;
-
-    document.getElementById("totalWonPoints").textContent =
-      summary.totalPointsWon || 0;
-
-    document.getElementById("totalLostPoints").textContent =
-      summary.totalPointsLost || 0;
-
-    document.getElementById("pendingBets").textContent =
-      summary.pendingBets || 0;
-
-    const bets = data.bets || [];
-
-    if (!bets.length) {
-      tbody.innerHTML =
-        '<tr><td colspan="8">No betting records found.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = bets.map(bet => {
-      const result = String(bet.result || "PENDING").toUpperCase();
-
-      const badgeClass =
-        result === "WIN" ? "win" :
-        result === "LOSS" ? "loss" : "pending";
-
-      const date = bet.createdAt
-        ? new Date(bet.createdAt).toLocaleString()
-        : "-";
-
-      return `
-        <tr>
-          <td>${escapeHTML(bet.playerId)}</td>
-          <td>${escapeHTML(bet.playerName)}</td>
-          <td>${escapeHTML(bet.roundNumber)}</td>
-          <td>${escapeHTML(bet.selection)}</td>
-          <td>${Number(bet.amount || 0)}</td>
-          <td>
-            <span class="badge ${badgeClass}">
-              ${escapeHTML(result)}
-            </span>
-          </td>
-          <td>${Number(bet.payout || 0)}</td>
-          <td>${escapeHTML(date)}</td>
-        </tr>
-      `;
-    }).join("");
-
-    showMessage(
-      "Loaded " + bets.length + " betting records.",
-      "success",
-      "historyMessage"
-    );
-
-  } catch (error) {
-    tbody.innerHTML =
-      '<tr><td colspan="8">Could not load betting history.</td></tr>';
-
-    showMessage(error.message, "error", "historyMessage");
-  }
-}
-
-// CARD WHEEL SETTINGS
-async function loadSettings() {
-  try {
-    const data = await api("/admin/card-settings");
-
-    const settings = data.settings || {};
-
-    [
-      "card_pay",
-      "rank_pay",
-      "suit_pay",
-      "bonus_chance",
-      "min_bet",
-      "max_bet"
-    ].forEach(key => {
-      document.getElementById(key).value =
-        settings[key] ?? 0;
-    });
-
-    document.getElementById("todayStats").textContent =
-      JSON.stringify(data.today || {}, null, 2);
-
-  } catch (error) {
-    document.getElementById("todayStats").textContent =
-      error.message;
-  }
-}
-
-async function saveSettings() {
-  try {
-    const settings = {};
-
-    [
-      "card_pay",
-      "rank_pay",
-      "suit_pay",
-      "bonus_chance",
-      "min_bet",
-      "max_bet"
-    ].forEach(key => {
-      settings[key] = Number(
-        document.getElementById(key).value
-      );
-    });
-
-    for (const value of Object.values(settings)) {
-      if (!Number.isSafeInteger(value) || value < 0) {
-        throw new Error("Enter valid whole numbers.");
-      }
-    }
-
-    await api("/admin/card-settings", {
-      method: "POST",
-      body: JSON.stringify(settings)
-    });
-
-    showMessage("Card Wheel settings saved successfully.");
-
-    await loadSettings();
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-}
-
-// START
 checkAdmin();
 </script>
-
 </body>
 </html>

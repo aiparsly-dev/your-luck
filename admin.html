@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
-<title>YOUR LUCK - Admin Panel</title>
-
-<style>
+<title>YOUR LUCK - Admin Panel</title><style>
 *{box-sizing:border-box}
 body{margin:0;padding:15px;background:radial-gradient(circle at top,#29200d,#080808 55%);color:#fff;font-family:Arial,sans-serif}
 .container{max-width:1100px;margin:auto}
@@ -36,34 +33,22 @@ th{background:#242019;color:#f5d77b}
 .success{background:#14351e;color:#8cff9c}
 .error{background:#421919;color:#ffaaaa}
 .muted{color:#aaa;font-size:12px}
+.live-indicator{color:#8cff9c;font-weight:bold}
 @media(max-width:600px){body{padding:9px}.card{padding:13px}h1{font-size:23px}}
-</style>
-</head>
-
-<body>
-<div class="container">
-
-<header>
+</style></head><body>
+<div class="container"><header>
 <h1>👑 YOUR LUCK</h1>
 <button class="small danger" onclick="logout()">LOGOUT</button>
-</header>
-
-<div id="status" class="message"></div>
-
-<section class="card">
+</header><div id="status" class="message"></div><section class="card">
 <h2>ADMIN DASHBOARD</h2>
 <p id="adminInfo" class="muted">Verifying admin account...</p>
-</section>
-
-<section class="card">
+</section><section class="card">
 <h2>CHANGE ADMIN ID / PASSWORD</h2>
 <input id="currentPassword" type="password" placeholder="Current password">
 <input id="newAdminId" placeholder="New Admin ID">
 <input id="newAdminPassword" type="password" placeholder="New Admin Password">
 <button onclick="changeAdminCredentials()">UPDATE ADMIN DETAILS</button>
-</section>
-
-<section class="card">
+</section><section class="card">
 <h2>CREATE NEW PLAYER</h2>
 <div class="row">
 <input id="newPlayerId" placeholder="Player ID">
@@ -71,9 +56,7 @@ th{background:#242019;color:#f5d77b}
 <input id="newPlayerPassword" type="password" placeholder="Player Password">
 </div>
 <button onclick="createPlayer()">CREATE PLAYER ACCOUNT</button>
-</section>
-
-<section class="card">
+</section><section class="card">
 <h2>MANAGE PLAYER VIRTUAL POINTS</h2>
 <select id="coinPlayer">
 <option value="">Select Player</option>
@@ -87,19 +70,13 @@ th{background:#242019;color:#f5d77b}
 </div>
 <input id="coinNote" placeholder="Reason / Note (optional)">
 <button onclick="manageCoins()">UPDATE POINTS</button>
-</section>
-
-<section class="card">
+</section><section class="card">
 <h2>PLAYER MANAGEMENT</h2>
-<input id="playerSearch" placeholder="Search Player ID or Name" oninput="renderPlayers()">
-
-<div class="row">
+<input id="playerSearch" placeholder="Search Player ID or Name" oninput="renderPlayers()"><div class="row">
 <button onclick="setPlayerFilter('all')">ALL PLAYERS</button>
 <button onclick="setPlayerFilter('active')">ACTIVE</button>
 <button onclick="setPlayerFilter('inactive')">DEACTIVATED</button>
-</div>
-
-<div class="table-wrap">
+</div><div class="table-wrap">
 <table>
 <thead>
 <tr>
@@ -112,33 +89,26 @@ th{background:#242019;color:#f5d77b}
 </thead>
 <tbody id="playersTable"></tbody>
 </table>
-</div>
+</div><button class="secondary" onclick="loadPlayers()">REFRESH PLAYERS</button>
 
-<button class="secondary" onclick="loadPlayers()">REFRESH PLAYERS</button>
-</section>
-
-<section class="card">
+</section><section class="card">
 <h2>ROYAL CARD WHEEL - BETTING HISTORY</h2>
-<p class="muted">Search a player by ID to view their virtual-point betting records.</p>
-
-<div class="row">
+<p class="muted">Search a player by ID to view their virtual-point betting records.</p><div class="row">
 <input id="historyPlayerId" placeholder="Enter Player ID">
-<button onclick="loadBetHistory()">SEARCH PLAYER HISTORY</button>
-</div>
+<button onclick="loadBetHistory(false)">SEARCH PLAYER HISTORY</button>
+</div><button class="secondary" onclick="loadBetHistory(true)">SHOW ALL RECENT BETS</button>
 
-<button class="secondary" onclick="loadBetHistory(true)">SHOW ALL RECENT BETS</button>
-
-<div id="historyMessage" class="message"></div>
-
-<div class="row">
+<p class="muted">
+<span class="live-indicator">● LIVE UPDATES ON</span>
+Every 3 seconds | Last updated:
+<span id="historyLastUpdated">Not started</span>
+</p><div id="historyMessage" class="message"></div><div class="row">
 <div class="stat">Total Bets<strong id="totalBets">0</strong></div>
 <div class="stat">Points Bet<strong id="totalBetPoints">0</strong></div>
 <div class="stat">Points Won<strong id="totalWonPoints">0</strong></div>
 <div class="stat">Points Lost<strong id="totalLostPoints">0</strong></div>
 <div class="stat">Pending<strong id="pendingBets">0</strong></div>
-</div>
-
-<div class="table-wrap">
+</div><div class="table-wrap">
 <table>
 <thead>
 <tr>
@@ -153,75 +123,36 @@ th{background:#242019;color:#f5d77b}
 </tr>
 </thead>
 <tbody id="historyTable">
-<tr><td colspan="8">Search for a player.</td></tr>
+<tr><td colspan="8">Search for a player or show all recent bets.</td></tr>
 </tbody>
 </table>
 </div>
-</section>
-
-<section class="card">
-<h2>ROYAL CARD WHEEL SETTINGS</h2>
-
-<div class="row">
-
-<div>
-Card Payout
-<input id="card_pay" type="number" min="0">
-</div>
-
-<div>
-Rank Payout
-<input id="rank_pay" type="number" min="0">
-</div>
-
-<div>
-Suit Payout
-<input id="suit_pay" type="number" min="0">
-</div>
-
-<div>
-Bonus Chance Setting
-<input id="bonus_chance" type="number" min="0">
-</div>
-
-<div>
-Minimum Bet
-<input id="min_bet" type="number" min="0">
-</div>
-
-<div>
-Maximum Bet
-<input id="max_bet" type="number" min="0">
-</div>
-
-<div>
-Player Win Probability (%)
-<input id="player_win_probability" type="number" min="0" max="100" value="30">
-</div>
-
-</div>
-
-<button onclick="saveSettings()">SAVE SETTINGS</button>
+</section><section class="card">
+<h2>ROYAL CARD WHEEL SETTINGS</h2><div class="row">
+<div>Card Payout<input id="card_pay" type="number" min="0"></div>
+<div>Rank Payout<input id="rank_pay" type="number" min="0"></div>
+<div>Suit Payout<input id="suit_pay" type="number" min="0"></div>
+<div>Bonus Chance Setting<input id="bonus_chance" type="number" min="0"></div>
+<div>Minimum Bet<input id="min_bet" type="number" min="0"></div>
+<div>Maximum Bet<input id="max_bet" type="number" min="0"></div>
+<div>Player Win Probability (%)<input id="player_win_probability" type="number" min="0" max="100" value="30"></div>
+</div><button onclick="saveSettings()">SAVE SETTINGS</button>
 <button class="secondary" onclick="loadSettings()">REFRESH SETTINGS</button>
 
 <p class="muted">
 Player Win Probability is stored as a configuration value only.
 It does not control random card-wheel outcomes.
-</p>
-
-<h3>TODAY'S STATISTICS</h3>
+</p><h3>TODAY'S STATISTICS</h3>
 <pre id="todayStats" style="white-space:pre-wrap;color:#eee">Loading...</pre>
-</section>
-
-</div>
-
-<script>
+</section></div><script>
 const API="https://your-luck-api.onrender.com";
 const token=sessionStorage.getItem("yourluck_token");
 const savedUser=sessionStorage.getItem("yourluck_user");
 
 let players=[];
 let playerFilter="all";
+let historyMode=null;
+let historyLoading=false;
 
 function showMessage(message,type="success",target="status"){
 const box=document.getElementById(target);
@@ -370,11 +301,7 @@ tbody.innerHTML=filtered.map(p=>`
 <td>${escapeHTML(p.user_id)}</td>
 <td>${escapeHTML(p.display_name)}</td>
 <td>${Number(p.coin_balance||0)}</td>
-<td>
-<span class="badge ${p.active?"win":"loss"}">
-${p.active?"ACTIVE":"DEACTIVATED"}
-</span>
-</td>
+<td><span class="badge ${p.active?"win":"loss"}">${p.active?"ACTIVE":"DEACTIVATED"}</span></td>
 <td>
 <button class="small" onclick="resetPassword('${p.id}')">RESET PASSWORD</button>
 <button class="small ${p.active?"danger":""}" onclick="changeStatus('${p.id}',${!p.active})">
@@ -413,7 +340,6 @@ showMessage(error.message,"error");
 
 async function resetPassword(id){
 const newPassword=prompt("Enter new player password:");
-
 if(!newPassword)return;
 
 try{
@@ -421,9 +347,7 @@ await api("/admin/users/"+encodeURIComponent(id)+"/reset-password",{
 method:"POST",
 body:JSON.stringify({newPassword})
 });
-
 showMessage("Password reset successfully.");
-
 }catch(error){
 showMessage(error.message,"error");
 }
@@ -437,10 +361,8 @@ await api("/admin/users/"+encodeURIComponent(id)+"/status",{
 method:"PATCH",
 body:JSON.stringify({active})
 });
-
 showMessage("Player status updated.");
 await loadPlayers();
-
 }catch(error){
 showMessage(error.message,"error");
 }
@@ -468,23 +390,34 @@ showMessage(error.message,"error");
 }
 }
 
-async function loadBetHistory(showAll=false){
-hideMessage("historyMessage");
+async function loadBetHistory(showAll=false,silent=false){
+
+if(!silent){
+historyMode=showAll?"all":"player";
+}
+
+if(!historyMode||historyLoading)return;
 
 const playerId=document.getElementById("historyPlayerId").value.trim();
 
-if(!showAll&&!playerId){
-showMessage("Enter Player ID first.","error","historyMessage");
+if(historyMode==="player"&&!playerId){
+if(!silent)showMessage("Enter Player ID first.","error","historyMessage");
 return;
 }
 
 const tbody=document.getElementById("historyTable");
+
+if(!silent){
+hideMessage("historyMessage");
 tbody.innerHTML='<tr><td colspan="8">Loading...</td></tr>';
+}
+
+historyLoading=true;
 
 try{
 const query=new URLSearchParams({limit:"200"});
 
-if(!showAll)query.set("playerId",playerId);
+if(historyMode==="player")query.set("playerId",playerId);
 
 const data=await api("/admin/card-bets?"+query.toString());
 
@@ -500,9 +433,7 @@ const bets=data.bets||[];
 
 if(!bets.length){
 tbody.innerHTML='<tr><td colspan="8">No records found.</td></tr>';
-return;
-}
-
+}else{
 tbody.innerHTML=bets.map(b=>{
 const result=String(b.result||"PENDING").toUpperCase();
 const badge=result==="WIN"?"win":result==="LOSS"?"loss":"pending";
@@ -519,16 +450,28 @@ return `<tr>
 <td>${escapeHTML(date)}</td>
 </tr>`;
 }).join("");
+}
 
-showMessage("Loaded "+bets.length+" records.","success","historyMessage");
+document.getElementById("historyLastUpdated").textContent=
+new Date().toLocaleTimeString();
+
+if(!silent){
+showMessage("Loaded "+bets.length+" records. Live updates enabled.","success","historyMessage");
+}
 
 }catch(error){
+if(!silent){
 tbody.innerHTML='<tr><td colspan="8">Could not load history.</td></tr>';
 showMessage(error.message,"error","historyMessage");
+}else{
+document.getElementById("historyLastUpdated").textContent=
+"Update failed: "+error.message;
+}
+}finally{
+historyLoading=false;
 }
 }
 
-// ONLY PLAYER WIN PROBABILITY IS INCLUDED
 const SETTING_FIELDS=[
 "card_pay",
 "rank_pay",
@@ -584,7 +527,6 @@ body:JSON.stringify(settings)
 });
 
 showMessage("Settings saved successfully.");
-
 await loadSettings();
 
 }catch(error){
@@ -593,7 +535,13 @@ showMessage(error.message,"error");
 }
 
 checkAdmin();
-</script>
 
-</body>
+// Refresh betting history every 3 seconds after the admin selects a history view.
+setInterval(()=>{
+if(historyMode!==null){
+loadBetHistory(historyMode==="all",true);
+}
+},3000);
+
+</script></body>
 </html>

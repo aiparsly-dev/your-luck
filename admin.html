@@ -93,7 +93,7 @@ th{background:#242019;color:#f5d77b}
 
 </section><section class="card">
 <h2>ROYAL CARD WHEEL - BETTING HISTORY</h2>
-<p class="muted">Search a player by ID to view their virtual-point betting records.</p><div class="row">
+<p class="muted">Enter the normal Player ID to view betting records.</p><div class="row">
 <input id="historyPlayerId" placeholder="Enter Player ID">
 <button onclick="loadBetHistory(false)">SEARCH PLAYER HISTORY</button>
 </div><button class="secondary" onclick="loadBetHistory(true)">SHOW ALL RECENT BETS</button>
@@ -166,7 +166,13 @@ document.getElementById(target).style.display="none";
 }
 
 function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
 }
 
 function logout(){
@@ -193,12 +199,14 @@ return data;
 }
 
 async function checkAdmin(){
+
 if(!token||!savedUser){
 window.location.replace("/login.html");
 return;
 }
 
 try{
+
 const data=await api("/me");
 
 if(!data.user||data.user.role!=="admin"){
@@ -213,14 +221,18 @@ document.getElementById("adminInfo").textContent=
 await Promise.all([loadPlayers(),loadSettings()]);
 
 }catch(error){
+
 showMessage(error.message,"error");
 
 if(error.message.toLowerCase().includes("login"))logout();
+
 }
 }
 
 async function createPlayer(){
+
 try{
+
 const userId=document.getElementById("newPlayerId").value.trim();
 const displayName=document.getElementById("newPlayerName").value.trim();
 const password=document.getElementById("newPlayerPassword").value;
@@ -247,25 +259,36 @@ showMessage(error.message,"error");
 }
 
 async function loadPlayers(){
+
 try{
+
 const data=await api("/admin/users");
+
 players=data.users||[];
+
 renderPlayers();
 updatePlayerDropdown();
+
 }catch(error){
 showMessage(error.message,"error");
 }
 }
 
 function updatePlayerDropdown(){
+
 const select=document.getElementById("coinPlayer");
+
 select.innerHTML='<option value="">Select Player</option>';
 
 players.forEach(p=>{
+
 const option=document.createElement("option");
+
 option.value=p.id;
 option.textContent=p.user_id+" - "+p.display_name;
+
 select.appendChild(option);
+
 });
 }
 
@@ -275,10 +298,12 @@ renderPlayers();
 }
 
 function renderPlayers(){
+
 const search=document.getElementById("playerSearch").value.toLowerCase();
 const tbody=document.getElementById("playersTable");
 
 const filtered=players.filter(p=>{
+
 const match=
 String(p.user_id).toLowerCase().includes(search)||
 String(p.display_name).toLowerCase().includes(search);
@@ -289,6 +314,7 @@ playerFilter==="all"||
 (playerFilter==="inactive"&&!p.active);
 
 return match&&status;
+
 });
 
 if(!filtered.length){
@@ -297,22 +323,32 @@ return;
 }
 
 tbody.innerHTML=filtered.map(p=>`
+
 <tr>
 <td>${escapeHTML(p.user_id)}</td>
 <td>${escapeHTML(p.display_name)}</td>
 <td>${Number(p.coin_balance||0)}</td>
-<td><span class="badge ${p.active?"win":"loss"}">${p.active?"ACTIVE":"DEACTIVATED"}</span></td>
+<td>
+<span class="badge ${p.active?"win":"loss"}">
+${p.active?"ACTIVE":"DEACTIVATED"}
+</span>
+</td>
 <td>
 <button class="small" onclick="resetPassword('${p.id}')">RESET PASSWORD</button>
 <button class="small ${p.active?"danger":""}" onclick="changeStatus('${p.id}',${!p.active})">
 ${p.active?"DEACTIVATE":"RESTORE"}
 </button>
 </td>
-</tr>`).join("");
+</tr>
+
+`).join("");
+
 }
 
 async function manageCoins(){
+
 try{
+
 const playerId=document.getElementById("coinPlayer").value;
 const amount=Number(document.getElementById("coinAmount").value);
 const action=document.getElementById("coinAction").value;
@@ -339,37 +375,49 @@ showMessage(error.message,"error");
 }
 
 async function resetPassword(id){
+
 const newPassword=prompt("Enter new player password:");
+
 if(!newPassword)return;
 
 try{
+
 await api("/admin/users/"+encodeURIComponent(id)+"/reset-password",{
 method:"POST",
 body:JSON.stringify({newPassword})
 });
+
 showMessage("Password reset successfully.");
+
 }catch(error){
 showMessage(error.message,"error");
 }
 }
 
 async function changeStatus(id,active){
+
 if(!confirm(active?"Restore this player?":"Deactivate this player?"))return;
 
 try{
+
 await api("/admin/users/"+encodeURIComponent(id)+"/status",{
 method:"PATCH",
 body:JSON.stringify({active})
 });
+
 showMessage("Player status updated.");
+
 await loadPlayers();
+
 }catch(error){
 showMessage(error.message,"error");
 }
 }
 
 async function changeAdminCredentials(){
+
 try{
+
 const currentPassword=document.getElementById("currentPassword").value;
 const newUserId=document.getElementById("newAdminId").value.trim();
 const newPassword=document.getElementById("newAdminPassword").value;
@@ -383,12 +431,15 @@ body:JSON.stringify({currentPassword,newUserId,newPassword})
 });
 
 alert("Admin details updated. Please login again.");
+
 logout();
 
 }catch(error){
 showMessage(error.message,"error");
 }
 }
+
+/* PLAYER ID SEARCH + LIVE BETTING HISTORY */
 
 async function loadBetHistory(showAll=false,silent=false){
 
@@ -398,11 +449,59 @@ historyMode=showAll?"all":"player";
 
 if(!historyMode||historyLoading)return;
 
-const playerId=document.getElementById("historyPlayerId").value.trim();
+const enteredId=document.getElementById("historyPlayerId").value.trim();
 
-if(historyMode==="player"&&!playerId){
-if(!silent)showMessage("Enter Player ID first.","error","historyMessage");
+let actualPlayerId="";
+
+if(historyMode==="player"){
+
+if(!enteredId){
+if(!silent){
+showMessage("Enter Player ID first.","error","historyMessage");
+}
 return;
+}
+
+/*
+Find player using either their normal Player ID
+or their internal database UUID.
+*/
+
+let player=players.find(p=>
+String(p.user_id||"").toLowerCase()===enteredId.toLowerCase()||
+String(p.id||"").toLowerCase()===enteredId.toLowerCase()
+);
+
+/* Refresh player list once if not already found */
+
+if(!player&&!silent){
+
+await loadPlayers();
+
+player=players.find(p=>
+String(p.user_id||"").toLowerCase()===enteredId.toLowerCase()||
+String(p.id||"").toLowerCase()===enteredId.toLowerCase()
+);
+
+}
+
+if(!player){
+
+if(!silent){
+showMessage(
+"Player not found. Check the Player ID in Player Management.",
+"error",
+"historyMessage"
+);
+}
+
+return;
+}
+
+/* Backend expects the internal UUID */
+
+actualPlayerId=player.id;
+
 }
 
 const tbody=document.getElementById("historyTable");
@@ -415,9 +514,12 @@ tbody.innerHTML='<tr><td colspan="8">Loading...</td></tr>';
 historyLoading=true;
 
 try{
+
 const query=new URLSearchParams({limit:"200"});
 
-if(historyMode==="player")query.set("playerId",playerId);
+if(historyMode==="player"){
+query.set("playerId",actualPlayerId);
+}
 
 const data=await api("/admin/card-bets?"+query.toString());
 
@@ -432,14 +534,25 @@ document.getElementById("pendingBets").textContent=s.pendingBets||0;
 const bets=data.bets||[];
 
 if(!bets.length){
-tbody.innerHTML='<tr><td colspan="8">No records found.</td></tr>';
-}else{
-tbody.innerHTML=bets.map(b=>{
-const result=String(b.result||"PENDING").toUpperCase();
-const badge=result==="WIN"?"win":result==="LOSS"?"loss":"pending";
-const date=b.createdAt?new Date(b.createdAt).toLocaleString():"-";
 
-return `<tr>
+tbody.innerHTML='<tr><td colspan="8">No records found.</td></tr>';
+
+}else{
+
+tbody.innerHTML=bets.map(b=>{
+
+const result=String(b.result||"PENDING").toUpperCase();
+
+const badge=
+result==="WIN"?"win":
+result==="LOSS"?"loss":"pending";
+
+const date=b.createdAt
+?new Date(b.createdAt).toLocaleString()
+:"-";
+
+return `
+<tr>
 <td>${escapeHTML(b.playerId)}</td>
 <td>${escapeHTML(b.playerName)}</td>
 <td>${escapeHTML(b.roundNumber)}</td>
@@ -448,29 +561,50 @@ return `<tr>
 <td><span class="badge ${badge}">${escapeHTML(result)}</span></td>
 <td>${Number(b.payout||0)}</td>
 <td>${escapeHTML(date)}</td>
-</tr>`;
+</tr>
+`;
+
 }).join("");
+
 }
 
 document.getElementById("historyLastUpdated").textContent=
 new Date().toLocaleTimeString();
 
 if(!silent){
-showMessage("Loaded "+bets.length+" records. Live updates enabled.","success","historyMessage");
+
+showMessage(
+"Loaded "+bets.length+" records. Live updates enabled.",
+"success",
+"historyMessage"
+);
+
 }
 
 }catch(error){
+
 if(!silent){
+
 tbody.innerHTML='<tr><td colspan="8">Could not load history.</td></tr>';
+
 showMessage(error.message,"error","historyMessage");
+
 }else{
+
 document.getElementById("historyLastUpdated").textContent=
-"Update failed: "+error.message;
+"Update failed";
+
 }
+
 }finally{
+
 historyLoading=false;
+
 }
+
 }
+
+/* GAME SETTINGS */
 
 const SETTING_FIELDS=[
 "card_pay",
@@ -483,26 +617,38 @@ const SETTING_FIELDS=[
 ];
 
 async function loadSettings(){
+
 try{
+
 const data=await api("/admin/card-settings");
+
 const s=data.settings||{};
 
 SETTING_FIELDS.forEach(key=>{
+
 const defaultValue=key==="player_win_probability"?30:0;
+
 document.getElementById(key).value=s[key]??defaultValue;
+
 });
 
 document.getElementById("todayStats").textContent=
 JSON.stringify(data.today||{},null,2);
 
 }catch(error){
+
 document.getElementById("todayStats").textContent=error.message;
+
 showMessage(error.message,"error");
+
 }
+
 }
 
 async function saveSettings(){
+
 try{
+
 const settings={};
 
 SETTING_FIELDS.forEach(key=>{
@@ -527,20 +673,25 @@ body:JSON.stringify(settings)
 });
 
 showMessage("Settings saved successfully.");
+
 await loadSettings();
 
 }catch(error){
 showMessage(error.message,"error");
 }
+
 }
+
+/* AUTOMATIC LIVE REFRESH */
 
 checkAdmin();
 
-// Refresh betting history every 3 seconds after the admin selects a history view.
 setInterval(()=>{
+
 if(historyMode!==null){
 loadBetHistory(historyMode==="all",true);
 }
+
 },3000);
 
 </script></body>

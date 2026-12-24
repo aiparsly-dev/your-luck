@@ -226,6 +226,7 @@ app.post("/admin/account/credentials", auth, adminOnly, async (req, res) => {
         .maybeSingle();
 
       if (checkError) throw checkError;
+
       if (existing) {
         return res.status(409).json({ error: "This User ID is already taken." });
       }
@@ -738,8 +739,6 @@ app.post("/admin/card-settings", auth, adminOnly, async (req, res) => {
       update[key] = value;
     }
 
-    // Player probability must be between 0 and 100.
-    // It is stored only and does not control game outcomes.
     if (
       update.player_win_probability < 0 ||
       update.player_win_probability > 100
@@ -779,6 +778,132 @@ app.post("/admin/card-settings", auth, adminOnly, async (req, res) => {
 
     res.status(500).json({
       error: "Could not update settings."
+    });
+  }
+});
+
+// ADMIN: ROYAL CARD WHEEL BETTING HISTORY
+app.get("/admin/card-bets", auth, adminOnly, async (req, res) => {
+  try {
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit, 10) || 200, 1),
+      1000
+    );
+
+    const playerId = req.query.playerId || null;
+
+    if (playerId && !validId(playerId)) {
+      return res.status(400).json({
+        error: "Invalid player ID."
+      });
+    }
+
+    let query = db
+      .from("card_wheel_bets")
+      .select("user_id,round_number,selection,amount,pay,paid,won,created_at")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (playerId) {
+      query = query.eq("user_id", playerId);
+    }
+
+    const { data: allBets, error } = await query;
+
+    if (error) throw error;
+
+    const playerIds = [
+      ...new Set((allBets || []).map(bet => bet.user_id))
+    ];
+
+    const playerMap = new Map();
+
+    if (playerIds.length > 0) {
+      const { data: players, error: playerError } = await db
+        .from("users")
+        .select("id,user_id,display_name")
+        .in("id", playerIds);
+
+      if (playerError) throw playerError;
+
+      for (const player of players || []) {
+        playerMap.set(player.id, player);
+      }
+    }
+
+    const bets = (allBets || []).map(bet => {
+      const player = playerMap.get(bet.user_id);
+      const amount = Number(bet.amount || 0);
+      const payout = Number(bet.won || 0);
+      const paid = bet.paid === true;
+
+      return {
+        playerId: player?.id || bet.user_id,
+        playerName: player?.display_name || "Unknown player",
+        roundNumber: bet.round_number,
+        selection: bet.selection,
+        amount,
+        result: !paid
+          ? "Pending"
+          : payout > 0
+            ? "Win"
+            : "Loss",
+        payout,
+        net: paid ? payout - amount : null,
+        createdAt: bet.created_at
+      };
+    });
+
+    const totalPointsBet = (allBets || []).reduce(
+      (sum, bet) => sum + Number(bet.amount || 0),
+      0
+    );
+
+    const totalPointsWon = (allBets || []).reduce(
+      (sum, bet) =>
+        sum + (bet.paid ? Number(bet.won || 0) : 0),
+      0
+    );
+
+    const totalPointsLost = (allBets || []).reduce(
+      (sum, bet) =>
+        sum + (
+          bet.paid && Number(bet.won || 0) <= 0
+            ? Number(bet.amount || 0)
+            : 0
+        ),
+      0
+    );
+
+    const pendingBets = (allBets || []).filter(
+      bet => bet.paid !== true
+    ).length;
+
+    res.json({
+      summary: {
+        totalBets: (allBets || []).length,
+        totalPointsBet,
+        totalPointsWon,
+        totalPointsLost,
+        pendingBets,
+        netPoints: (allBets || []).reduce(
+          (sum, bet) =>
+            sum + (
+              bet.paid
+                ? Number(bet.won || 0) - Number(bet.amount || 0)
+                : 0
+            ),
+          0
+        )
+      },
+      bets
+    });
+
+  } catch (error) {
+    console.error("Royal Card Wheel bet history error:", error);
+
+    res.status(500).json({
+      error: "Could not load Royal Card Wheel bet history."
     });
   }
 });
